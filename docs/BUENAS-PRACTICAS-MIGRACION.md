@@ -141,6 +141,10 @@ puede borrar, una validación que falta, un efecto que PHP no dispara), se pregu
     su prueba roja y su control (regla 27), o se anota en `PENDIENTES.md` con la razon para dejarlo. Nunca "no es de hoy" como
     cierre. Paso en la prueba de M3.4.2: el aviso de React por el `<script>` del tema y el autocompletado de Chrome en el login
     del panel se dieron por "de antes"; el primero era ademas la causa de que el panel quedara sin tema (BUG-565).
+35. **Antes de proponer una regla que cambie lo que ve una persona, se busca en `decisiones.md`** (Kamilo 2026-11-28) y en
+    la propuesta se cita la fila que aplica o se dice que no hay ninguna. Paso con BUG-583: el 2026-10-23 (BUG-424) ya estaba
+    escrito que el rol del modulo es solo navegacion, y la regla del 2026-11-25 lo contradijo cerrando por rol sin que nadie lo
+    revisara; un vendedor habria perdido agenda, speakers y desafio.
 
 ## Seguridad
 
