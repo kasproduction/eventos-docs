@@ -3,6 +3,24 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-11-28 — M4a.5a: rol solo menu, modulo sin fila, la e2e del tema (sesion 52)
+
+### BUG-588: La e2e del tema empujaba /admin/login antes de que Next terminara de hidratar /es/login (RESUELTO 2026-11-28)
+- **Severidad propuesta:** BAJA (pruebas; la prueba fallaba siempre en local)
+- **Que pasa:** `tema.spec.ts` "de la webapp al panel sin recargar" hacia `router.push("/admin/login")` apenas cargaba `/es/login`. Next
+  hidrata la pagina con un `history.replaceState` propio y un push antes de eso se pierde: la URL nunca cambiaba y la prueba caia por
+  tiempo. **No era la Api de C# en 5230 apagada** (lo sospeche en la sesion 51 sin confirmarlo): el login del panel no la llama.
+- **Visto:** 2026-11-28, en la e2e completa de la webapp (roja tambien sin los cambios del dia). Confirmado con un diagnostico que
+  anoto los documentos, el historial y las navegaciones: una sola carga de `/es/login` mas el `replaceState` de Next; esperando a que
+  la pagina se asiente, el push llega a `/admin/login`.
+- **Arreglado en:** webapp `210c1bc` (`irSinRecargar` espera `networkidle` antes de navegar).
+- **Prueba:** `tema.spec.ts` 4/4 dos veces; roja tres veces seguidas sin la espera (control).
+
+### BUG-583 (avance, sesion 52)
+- **El rol deja de cerrar** (decision Kamilo 2026-11-28: es solo menu, como en PHP): C# `2fb6ae7` (backend `4d86c51`), webapp
+  `7f223ee` (fuera de la lista se le pregunta a la API), app `499dad3` (solo el 403 del modulo de la pantalla). **Modulo sin fila:**
+  C# `0b8ae0d` lo cierra con el mismo 403.
+
 ## 2026-11-28 — M4a.5a, la puerta de los modulos (sesion 50)
 
 ### BUG-587: La webapp guarda speakers una vez por evento y se lo entrega a quien tiene el modulo cerrado (RESUELTO 2026-11-28, sesion 51)
