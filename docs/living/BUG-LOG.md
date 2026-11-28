@@ -3,6 +3,43 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-11-28 — M4a.5a, la puerta de los modulos (sesion 50)
+
+### BUG-587: La webapp guarda speakers una vez por evento y se lo entrega a quien tiene el modulo cerrado (ABIERTO 2026-11-28)
+- **Severidad propuesta:** MEDIA (los datos que la API cierra salen igual por la webapp)
+- **Que pasa:** `lib/marco.ts` guarda "lo que es igual para todos" una sola vez por evento (`enCompartido`, clave `entidad:{evento}:todos`):
+  speakers, agenda, en vivo, destacados, patrocinadores y muro. La primera persona que entra llena la copia con su token y las demas
+  la reciben sin que la API las vea. Con un modulo apagado o de otro rol (BUG-583), o solo para un grupo o con check-in (BUG-424),
+  quien no lo ve recibe la copia que dejo quien si lo ve. Cerrar la ruta en C# no lo cierra en la webapp.
+- **Visto:** 2026-11-28, con la e2e de M4a.5a. Probado solo con speakers; agenda, patrocinadores y muro comparten el mismo patron
+  (leido en el codigo, sin prueba).
+- **Prueba:** `modulo-cerrado.spec.ts` › `speakers guardado por otra persona no le llega a quien tiene el modulo cerrado` (roja: ve
+  los 6 speakers; en `fallasConocidas.ts` como falla esperada).
+- **Por decidir (Kamilo):** junto con BUG-586; bloquea el cruce de M4a.5b.
+
+### BUG-586: La webapp y la app no tratan el 403 MODULE_NOT_AVAILABLE como "el modulo ya no esta" (ABIERTO 2026-11-28)
+- **Severidad propuesta:** ALTA (al apagar un modulo, quien lo tiene abierto ve un error o datos que ya no le tocan)
+- **Que pasa, probado:**
+  - **Webapp** (e2e con el mock, `modulo-cerrado.spec.ts`): ninguna pantalla mira la lista de modulos (solo el menu la usa). Con el
+    403, speakers, anuncios y documentos muestran su vacio ("Sin speakers, aun no se han publicado speakers para este evento"), como
+    si el modulo existiera. Sin error en pantalla. Con la pantalla abierta, al llegar el aviso, la lista se va y queda ese vacio. El
+    layout pide anuncios y documentos a todos aunque no esten en su lista (`GET /announcements` y `/documents` con 403).
+  - **App** (emulador Android, Expo Go, PHP local con anuncios y documentos solo con check-in para Laura, que no llego; PHP ya da
+    ese mismo 403): documentos abierto en frio muestra "No se pudieron cargar los documentos." con Reintentar (error en pantalla).
+    Anuncios abierto, al volver a pedir (lo mismo que hace el aviso): recibe el 403 (anotado por la consola de la app) y deja la
+    lista vieja en pantalla. La app tambien pide anuncios con el modulo cerrado.
+- **Visto:** 2026-11-28, al cumplir la condicion de BUG-583 (Kamilo: confirmar con prueba, no con lectura).
+- **Prueba:** webapp, `modulo-cerrado.spec.ts` (5 rojas, en `fallasConocidas.ts`). App: sin pruebas automaticas (no tiene corredor
+  de pruebas); se probo en el emulador, con capturas.
+- **Por decidir (Kamilo):** que ve la persona cuando el modulo ya no esta (salir al inicio o un aviso en la pantalla), con labs.
+  Bloquea el cruce de M4a.5b (condicion de BUG-583: el cliente se arregla primero).
+
+### BUG-583 (avance 2026-11-28)
+- **C# hecho** (M4a.5a): `ConAudienciaDelModulo` cierra tambien lo que `ModuleController` saca de la lista: apagado (para todos,
+  tambien los admins, como la lista) y de otro rol (los admins del evento pasan). Prueba `FiltrosDeAccesoTest` (roja sin la condicion
+  nueva) y contratos `... C# cierra` de speakers y anuncios (rojos con la puerta vieja). Contra PHP siguen los dos snapshots de 200.
+- **Condicion de los clientes no cumplida:** BUG-586 y BUG-587. El cruce espera.
+
 ## 2026-11-26 — M4a.4, el aviso a la webapp (sesion 49)
 
 ### BUG-585: Moderar el muro desde el panel de C# avisaba al socket antes de soltar la copia de la webapp (RESUELTO 2026-11-26)

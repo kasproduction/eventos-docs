@@ -138,6 +138,25 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
     `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
 
+## SESION 2026-11-28 (Opus 5.5, 50) — M4a.5a: LA PUERTA DE LOS MODULOS EN C#; LOS CLIENTES NO TRATAN EL 403 (BUG-586 Y 587)
+
+- Runner del MSI de las sesiones 48 y 49 en verde (C# 438, PHP 1375, contratos 124/124, cruzadas 126, e2e 22).
+- Decisiones Kamilo: seguir con la fase 4 (sin cliente a la vista; plan B = snapshot de agosto con el parche). M4a.5 partida en a
+  (BUG-583 y los clientes) y b (cruce y medicion en el MSI). Condicion nueva: confirmar con prueba, no con lectura, que webapp y app
+  tratan el 403 `MODULE_NOT_AVAILABLE` como "el modulo ya no esta"; los contratos que cambian a 403 van al Anexo B con BUG-583.
+- Hecho: C# `b7006d1` (la puerta cierra lo apagado, para todos, y lo de otro rol, salvo los admins; como la lista de
+  `ModuleController`). Backend `cc07f9a` (solo pruebas: los dos snapshots de 200 quedan solo-php; contra C# "... C# cierra" con el
+  403; nuevo el vendedor con su rol). Web `7622ebf` (e2e `modulo-cerrado.spec.ts`, 6 rojas como fallas conocidas). Anexo B.
+- **La condicion de los clientes NO se cumple, probado:** webapp (e2e) muestra el vacio del modulo ("Sin speakers"), pide anuncios y
+  documentos a todos y reparte su copia de speakers a quien lo tiene cerrado (BUG-587); app (emulador, PHP local con check-in como
+  puerta) muestra "No se pudieron cargar los documentos" con Reintentar, o deja la lista vieja de anuncios tras el 403 (BUG-586).
+- Pruebas: `FiltrosDeAccesoTest` 16/16 (roja sin la condicion nueva); contratos contra C# 125 (2 solo-php saltados; los dos "C#
+  cierra" rojos con la puerta vieja); suite de C# sin base 708 (0 fallas) y con base las de contenido, documentos, autenticacion y
+  datos 80/80; e2e de la webapp de las pantallas tocadas 52 (con las 6 esperadas).
+- Despliegue: sin pasos nuevos.
+- **Sigue:** decidir con Kamilo que ve la persona cuando el modulo ya no esta (decisiones.md, Abiertas), con labs; despues el arreglo
+  de webapp y app (BUG-586 y 587, sus pruebas como control) y M4a.5b (cruce y medicion, con el MSI prendido).
+
 ## SESION 2026-11-26 (Opus 5.5, 49) — M4a.4: EL AVISO A LA WEBAPP PROBADO EN LAS 10 ENTIDADES, CON EL ORDEN; BUG-585
 
 - Decisiones Kamilo: el aviso ya existia en C# (M2.3.1): M4a.4 se cierra con una cruzada por entidad y el orden (webapp antes que el

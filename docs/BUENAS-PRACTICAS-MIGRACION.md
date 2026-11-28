@@ -528,6 +528,14 @@ de los 330 snapshots y del codigo PHP:
     frenaba 5 por minuto); con la cuenta ya bloqueada, 423 y esa sesion tambien se cierra; el mismo codigo repetido en la misma ventana de
     30 s cuenta una vez; un codigo bueno deja los fallidos en cero. "Quitar la confianza" pasa de enlace subrayado a boton de texto.
     Sin consumidores externos al momento del cambio (pantalla del admin nuevo).
+  - 2026-11-28 (M4a.5a, BUG-583; Kamilo 2026-11-25): la ruta de un modulo apagado o de otro rol responde 403
+    `{"code":"MODULE_NOT_AVAILABLE","message":"Este contenido no esta disponible para ti."}`, el mismo que PHP da por check-in o grupo.
+    PHP la deja pasar con 200 (solo cierra por presencia y grupos). La regla es la de la lista de `ModuleController`: apagado se cierra
+    para todos (tambien los admins del evento) y de otro rol se cierra salvo para los admins. Vale para todas las rutas de
+    `AudienciaDelModulo` que atiende C#, tambien el ZIP de documentos (ya cruzado). Contratos que cambian (BUG-583): `GET
+    events/{id}/speakers (modulo apagado, ana)` y `GET events/{id}/announcements (modulo de otro rol, ana)` quedan solo contra PHP
+    (snapshot de 200); contra C# corren `... C# cierra` (403). Consumidores: webapp y app, que todavia no lo tratan como "el modulo
+    ya no esta" (BUG-586) y la webapp reparte su copia de speakers a quien no lo ve (BUG-587): el cruce espera esos arreglos.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
