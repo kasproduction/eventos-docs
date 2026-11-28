@@ -534,8 +534,8 @@ de los 330 snapshots y del codigo PHP:
     para todos (tambien los admins del evento) y de otro rol se cierra salvo para los admins. Vale para todas las rutas de
     `AudienciaDelModulo` que atiende C#, tambien el ZIP de documentos (ya cruzado). Contratos que cambian (BUG-583): `GET
     events/{id}/speakers (modulo apagado, ana)` y `GET events/{id}/announcements (modulo de otro rol, ana)` quedan solo contra PHP
-    (snapshot de 200); contra C# corren `... C# cierra` (403). Consumidores: webapp y app, que todavia no lo tratan como "el modulo
-    ya no esta" (BUG-586) y la webapp reparte su copia de speakers a quien no lo ve (BUG-587): el cruce espera esos arreglos.
+    (snapshot de 200); contra C# corren `... C# cierra` (403). Consumidores: webapp y app lo tratan como "el modulo ya no esta"
+    desde el 2026-11-28 (BUG-586: vuelven al inicio con el aviso) y la webapp ya no reparte su copia a quien no ve el modulo (BUG-587).
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

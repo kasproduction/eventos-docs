@@ -5,7 +5,7 @@
 
 ## 2026-11-28 — M4a.5a, la puerta de los modulos (sesion 50)
 
-### BUG-587: La webapp guarda speakers una vez por evento y se lo entrega a quien tiene el modulo cerrado (ABIERTO 2026-11-28)
+### BUG-587: La webapp guarda speakers una vez por evento y se lo entrega a quien tiene el modulo cerrado (RESUELTO 2026-11-28, sesion 51)
 - **Severidad propuesta:** MEDIA (los datos que la API cierra salen igual por la webapp)
 - **Que pasa:** `lib/marco.ts` guarda "lo que es igual para todos" una sola vez por evento (`enCompartido`, clave `entidad:{evento}:todos`):
   speakers, agenda, en vivo, destacados, patrocinadores y muro. La primera persona que entra llena la copia con su token y las demas
@@ -15,9 +15,14 @@
   (leido en el codigo, sin prueba).
 - **Prueba:** `modulo-cerrado.spec.ts` › `speakers guardado por otra persona no le llega a quien tiene el modulo cerrado` (roja: ve
   los 6 speakers; en `fallasConocidas.ts` como falla esperada).
-- **Por decidir (Kamilo):** junto con BUG-586; bloquea el cruce de M4a.5b.
+- **Arreglado en:** webapp `a9d12c2` (decision 2026-11-28 y "sin preguntar" en decisiones.md): `enCompartidoDelModulo` en
+  `lib/modules.ts` entrega la copia compartida solo a quien tiene el modulo en su lista (la de cada persona); si la lista no llega,
+  pide con su token sin la copia. La usan agenda, speakers, patrocinadores, muro y ranking (en vivo y destacados no tienen modulo).
+- **Prueba:** e2e de las cinco copias en `modulo-cerrado.spec.ts` (rojas antes: las cinco filtraban; desafio con la posicion "#4 / 4"
+  porque sin datos la pantalla pinta una demo en desarrollo que tambien trae "3.250") y tres unitarias en `compartido.test.ts`
+  (control: sin la revision, dos rojas).
 
-### BUG-586: La webapp y la app no tratan el 403 MODULE_NOT_AVAILABLE como "el modulo ya no esta" (ABIERTO 2026-11-28)
+### BUG-586: La webapp y la app no tratan el 403 MODULE_NOT_AVAILABLE como "el modulo ya no esta" (RESUELTO 2026-11-28, sesion 51)
 - **Severidad propuesta:** ALTA (al apagar un modulo, quien lo tiene abierto ve un error o datos que ya no le tocan)
 - **Que pasa, probado:**
   - **Webapp** (e2e con el mock, `modulo-cerrado.spec.ts`): ninguna pantalla mira la lista de modulos (solo el menu la usa). Con el
@@ -31,14 +36,20 @@
 - **Visto:** 2026-11-28, al cumplir la condicion de BUG-583 (Kamilo: confirmar con prueba, no con lectura).
 - **Prueba:** webapp, `modulo-cerrado.spec.ts` (5 rojas, en `fallasConocidas.ts`). App: sin pruebas automaticas (no tiene corredor
   de pruebas); se probo en el emulador, con capturas.
-- **Por decidir (Kamilo):** que ve la persona cuando el modulo ya no esta (salir al inicio o un aviso en la pantalla), con labs.
-  Bloquea el cruce de M4a.5b (condicion de BUG-583: el cliente se arregla primero).
+- **Decision (Kamilo 2026-11-28):** vuelve al inicio con el aviso corto "Este módulo ya no está disponible."; sin lab.
+- **Arreglado en:** webapp `7815e99` (`exigirModulo` en las 16 pantallas de modulo, `moduloAbierto` en el marco y el inicio, aviso
+  `AvisoDeModulo` en es, en y pt) y app `4192d33` (`GuardiaDeModulos` en el layout de (app) por la lista y por el 403 que avisa
+  `lib/api.ts`; los hooks de rutas de modulo no piden si no esta en la lista).
+- **Prueba:** webapp `modulo-cerrado.spec.ts` 10/10 (control sin la guardia: rojas). App en el emulador (PHP local, 403 por check-in):
+  anuncios abierto recibe el 403 y vuelve al inicio con el aviso; documentos en frio no se pinta ni pide `/documents` (grabacion
+  cuadro a cuadro); el inicio ya no pide anuncios ni documentos. El control rojo de la app es la prueba de la sesion 50.
 
 ### BUG-583 (avance 2026-11-28)
 - **C# hecho** (M4a.5a): `ConAudienciaDelModulo` cierra tambien lo que `ModuleController` saca de la lista: apagado (para todos,
   tambien los admins, como la lista) y de otro rol (los admins del evento pasan). Prueba `FiltrosDeAccesoTest` (roja sin la condicion
   nueva) y contratos `... C# cierra` de speakers y anuncios (rojos con la puerta vieja). Contra PHP siguen los dos snapshots de 200.
 - **Condicion de los clientes no cumplida:** BUG-586 y BUG-587. El cruce espera.
+- **2026-11-28 (sesion 51):** condicion cumplida (BUG-586 y BUG-587 resueltos). Queda el cruce en M4a.5b, con su dale.
 
 ## 2026-11-26 — M4a.4, el aviso a la webapp (sesion 49)
 

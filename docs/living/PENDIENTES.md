@@ -23,7 +23,7 @@
 
 | Area | Avance | Que falta |
 |---|---|---|
-| **Migracion a .NET** (roadmap 176/238) | Fase 0 41/41; fase 1 31/33; fase 2 78/80 (el panel de EventOS reemplazo a Filament, que quedo de solo lectura); fase 3 20/21 (tiempo real en el hub de C#, Node descartado); fase 4 6/50 | Fases 1 y 2: lo que pide servidor (M1.2.5, M1.5.6, M2.9.3, M2.10.1). Fase 3: M3.4.2b, la app en iPhone (build por EAS o subir de SDK, §7). Fase 4: M4a.5a con C# hecho (BUG-583); por decidir los clientes (BUG-586 y 587, decisiones.md) antes de M4a.5b (cruzar y medir); 4a en 5/7 |
+| **Migracion a .NET** (roadmap 176/238) | Fase 0 41/41; fase 1 31/33; fase 2 78/80 (el panel de EventOS reemplazo a Filament, que quedo de solo lectura); fase 3 20/21 (tiempo real en el hub de C#, Node descartado); fase 4 6/50 | Fases 1 y 2: lo que pide servidor (M1.2.5, M1.5.6, M2.9.3, M2.10.1). Fase 3: M3.4.2b, la app en iPhone (build por EAS o subir de SDK, §7). Fase 4: M4a.5a hecha (C# y clientes: BUG-583, 586 y 587); sigue M4a.5b (cruzar y medir en el MSI) con su dale; 4a en 5/7 |
 | Modulos del asistente (webapp W.0-W.18 + W.X) | 550/585 = **94%** | W.19 Spatial Player (mejora) y QA presencial |
 | Registro publico, landing y widget | 27/32 = **84%** | Llaves reales de Turnstile, toggle de tema para el demo, menores (§4) |
 | Admin del organizador | Panel de EventOS en C# (fase 2, local hecho 2026-11-22) | 14 faltas contra Filament para despues de la fase 4 (§8); lo de servidor |
@@ -439,7 +439,7 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 ---
 
-## 8. ADMIN Y MODULOS DEL ORGANIZADOR **[congelado hasta admin .NET, salvo Mission Control iPad]**
+## 8. ADMIN Y MODULOS DEL ORGANIZADOR **[el panel de EventOS ya reemplazo a Filament (fase 2); lo que falta frente a Filament se decide al cerrar la fase 4 (roadmap, 4f)]**
 
 - [ ] **Despues de la fase 4 (Kamilo 2026-11-24): lo que falta del panel frente a Filament** (lab "Panel nuevo contra Filament"):
       campana de notificaciones; buscador global; subir archivos arrastrando (Speakers, Sponsors, Anuncios, Slides, Destacados,
@@ -471,12 +471,11 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 ---
 
-## 9. MANUAL DEL ORGANIZADOR — EN PAUSA (decision Kamilo 2026-07-19) **[congelado hasta admin .NET: documenta pantallas que se van]**
+## 9. MANUAL DEL ORGANIZADOR — **es la Ayuda dentro del panel de EventOS (M2.8.4, 22 capitulos)**
 
 > 2026-11-22: el manual ya es la Ayuda dentro del panel (M2.8.4 hecha, 22 capitulos). Quedan solo las dos tareas de abajo.
 > Se retoma al final, pre-produccion (primero bugs/funcionalidad/deploy).
-> Ventana operativa: `docs/roadmaps/ROADMAP-MANUAL.md` (5/35 — quedan M1-M7:
-> 22 paginas + capturas + deploy del sitio + links contextuales en admin).
+> `docs/roadmaps/ROADMAP-MANUAL.md` queda como historia (el sitio aparte de Starlight no se hace: el manual vive en el panel, 2026-11-28).
 
 - [ ] Al retomar: re-escribir el piloto de Encuestas con el tono aprobado
       (natural, humanizado, sin tecnicismos — feedback Kamilo) y producir
@@ -513,6 +512,8 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 ## 11. DEUDA TECNICA
 
+- Hecho 2026-11-28: borrada la rama `feature/magic-link-auth` del backend en GitHub y en local (ya estaba unida a main, 0 commits sin unir).
+
 - [ ] **Corrida del MSI mas corta en cada push** (para un hueco, Kamilo 2026-11-25): el orden inverso de los contratos de PHP (SQLite, ~50 s) y la revision de la Ayuda del panel (~3 min) salen de la corrida de cada push de `verificar.sh` y pasan a una corrida diaria, o a correr solo cuando cambia lo suyo (los contratos o el sembrado de PHP para el orden inverso; el panel o la Ayuda para la Ayuda). Tiempos medidos en `NEXT-SESSION.md` (sesion 44). Cuidar que la diaria avise si sale roja (hoy el rojo se ve porque frena el push).
 
 - [ ] **E2e del admin con varios trabajadores** (tarea chica, Kamilo 2026-11-05): hoy `pnpm e2e:admin` corre en serie (~8 min, 67 pruebas) porque todas comparten una base (`eventos_cruzadas_pruebas`), una Api de C# (5092) y la base 15 de Redis. Dar a cada trabajador de Playwright su base, su puerto de C# y su base de Redis propios, reusando el aislamiento de `~/.claude/skills/metodo-kasproduction/scripts/crear-worktree.sh` (bases, puerto y prefijo por copia). Cuidar el registro de C# por trabajador (`REGISTRO_CSHARP`, BUG-524).
@@ -526,8 +527,8 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] `eventos-app` `ProfileScreen.tsx:769` y `:894`: color morado fijo donde va el accent del evento (deuda de la Fase 3)
 - [ ] `eventos-app` `hooks/useTracker.ts:18`: el tracker no manda a ningun proveedor de analitica
 - Ramas del backend (revisado 2026-11-25): `feature/magic-link-auth` YA ESTA UNIDA a `main` (0 commits delante, 120 detras; su
-  ultimo commit, `a23884a` del 2026-10-22, esta en `main`). Se trabaja y se despliega desde `main`. Queda borrarla en GitHub y en
-  local cuando Kamilo diga. Las ramas viejas de abril (backend, app, socket) no tienen nada que no este en la rama principal.
+  ultimo commit, `a23884a` del 2026-10-22, esta en `main`). Se trabaja y se despliega desde `main`. Borrada en GitHub y en
+  local el 2026-11-28 (Kamilo). Las ramas viejas de abril (backend, app, socket) no tienen nada que no este en la rama principal.
 
 ### Optimistic UI restantes (~3-4h) — pre-stress polish **[los que tocan el socket, congelados hasta decidir SignalR]**
 
@@ -559,7 +560,7 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 ---
 
-## 12. DIFERIDO A FASE 2 Y NICE TO HAVE (no antes del 6 de diciembre salvo que un cliente lo pida)
+## 12. DIFERIDO Y NICE TO HAVE (despues de la migracion, salvo que un cliente lo pida; el evento del 6 de diciembre se cayo)
 
 - [ ] **Rebotes y entregas de Resend por webhook** (mejora posible, sin tarea; Kamilo 2026-10-30): C# manda por el SMTP de Resend y solo sabe si el servidor acepto el correo, no si rebota ni si llega. Un webhook de Resend a C# dejaria el estado de entrega en `email_logs` y avisaria de direcciones que rebotan.
 
@@ -659,7 +660,7 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 - [ ] **Mejoras de producto de los puntos (despues de la fase 5, decision Kamilo 2026-11-03).** Al portar `PointsService::tryAward` a C# (M2.6.5a) las reglas quedan identicas a PHP; cualquier cambio de producto (que hacer con acciones sin referencia que hoy no se deduplican, topes por semana, devolver puntos al ocultar un post, si rechazar una foto ya aprobada deberia quitar sus puntos (M2.6.5b los deja, decision Kamilo 2026-11-03), etc.) se discute despues de la fase 5. Incluye posiciones, bonos y acciones nuevas.
 
-## 13. DESPUES DEL 6 DE DICIEMBRE — infraestructura (`ROADMAP-INFRAESTRUCTURA.md:260`)
+## 13. INFRAESTRUCTURA DESPUES DE LA MIGRACION (`ROADMAP-INFRAESTRUCTURA.md:260`; el evento del 6 de diciembre se cayo)
 
 - [ ] Cache de `auth/me` en Next · precarga completa · `data:sync` en vez de `data:invalidate` (refrescar solo lo que cambio) **[congelado hasta SignalR: cambia el protocolo del socket]**
 - [ ] Consultas duplicadas de auth · COUNT de branding · re-medir el techo publicado por endpoint

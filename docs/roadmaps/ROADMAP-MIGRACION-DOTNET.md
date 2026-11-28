@@ -13,12 +13,8 @@
 > medio sobre la misma base de datos y el mismo dominio. En ejecucion: fases 0 y 2 cerradas en lo local, fase 1 tambien
 > (las tareas que piden el servidor quedan abiertas hasta que Kamilo lo prenda).
 >
-> **Estimacion en sesiones (Kamilo 2026-11-22, despues de la retro de la fase 2).** La unidad es la sesion; el calendario
-> sale a 5 sesiones por semana. Referencia medida: la fase 2 se planeo en 10 a 12 semanas (50 a 60 sesiones) y costo unas
-> 39, entre 0,65 y 0,78 del plan; ese factor se aplica a lo que falta. Fase 3: 20 a 23 sesiones (4 a 5 semanas). Fase 4: 88
-> a 105 (18 a 21 semanas). Fase 5: 10 a 12 (2 a 2,5 semanas). Total que falta: 118 a 140 sesiones, unas 24 a 28 semanas.
-> Riesgo de pasarse en 3 y 4: los clientes (webapp, app, kiosko) exigen respuestas identicas a las de hoy y la app se
-> prueba en celulares reales. Se revisa en la retro de cada fase.
+> **Sin estimacion ni fechas (Kamilo 2026-11-28):** las estimaciones de las fases 0 a 3 fallaron todas y hoy no hay cliente
+> ni fecha que necesite una. El avance se mide por el contador de cada fase.
 >
 > **Por que se migra (lo medido, no lo supuesto).** Agosto de 2026, droplet de 4 vCPU, 300 personas activas: Laravel
 > gastaba 1,0 nucleo, Next 0,4, MySQL 0,3. PHP era el 60% de la carga. Antes de cachear el marco la maquina iba al 61%
@@ -94,12 +90,13 @@ por usuario virtual). Instalacion pendiente para el arranque de la fase 1 (decis
 |---|---|---|---|
 | 0 | **2026-10-24** (real) | Lo de hoy, con seguridad al dia | PHP + Node |
 | 1 | **2026-11-22** (real, en lo local; falta la medicion en el servidor, M2.10.1) | **Admin enterprise nuevo** + webapp + app | PHP (API publica) + C# (admin y Worker) + Next |
-| 2 | ~2026-12-21 a 12-28 (fase 3, desde el 2026-11-23) | Lo mismo, con el tiempo real sin Node | PHP (API publica) + C# (admin + hub) |
-| 3 | ~2027-04-23 a 05-21 (fase 4) | Lo mismo | C# casi todo, PHP solo Data Center y exports |
-| 4 | ~2027-05-07 a 06-04 (fase 5) | Lo mismo | Solo C# + Next. Filament, Node, PM2, Horizon y PHP-FPM apagados |
+| 2 | Hecho en local 2026-11-23; falta M3.5.2 con el servidor | Lo mismo, con el tiempo real sin Node | PHP (API publica) + C# (admin + hub) |
+| 3 | Sin fecha; el avance se mide por el contador (fase 4) | Lo mismo | C# casi todo, PHP solo Data Center y exports |
+| 4 | Sin fecha; el avance se mide por el contador (fase 5) | Lo mismo | Solo C# + Next. Filament, Node, PM2, Horizon y PHP-FPM apagados |
 
-Las fechas por venir salen de la estimacion en sesiones de arriba a 5 por semana; se corrigen en cada retro. El plan
-original (agosto a octubre de 2026) era de 54 semanas realistas y 30 a 34 optimistas (`migracion-dotnet.md` seccion 5).
+Los hitos que faltan no llevan fecha (Kamilo 2026-11-28): las estimaciones de las fases 0 a 3 fallaron todas y hoy no hay
+cliente ni fecha que necesite una. El plan original (agosto a octubre de 2026) era de 54 semanas realistas y 30 a 34
+optimistas (`migracion-dotnet.md` seccion 5).
 
 ## DECISIONES DE KAMILO
 
@@ -516,7 +513,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [x] M4a.2b Resto del contenido (10 rutas): sponsors (shared + mine), documentos, FAQ, paginas (lista y una), highlights, anuncios por rol, branding, modulos **[local]** — **Hecho 2026-11-25** (C# `d27a038`, `1fd9eb4`; backend `0e6c219` y `bfcf843`, solo pruebas): `Contenido/ContenidoDelAsistente`; 26 contratos nuevos y 2 escenarios (`contenido-completo`, `modulos-por-audiencia`), lo que alguien no ve probado por la lista y por la ruta directa donde PHP la tiene; 38 rojas contra C# como control y 111/111 despues de toda la suite de C# con base (437). Caches `dotnet:` soltadas al instante por el panel (5 pruebas, control sin el canal); `CacheDelEvento` pasa a Trabajos. BUG-582 (PaginasTest movia el orden del seeder). Sin cruce: va en M4a.5
 - [x] M4a.3 `GET /events/{id}/mine?piezas=` (`LoMioService`, 6 piezas con estado por pieza) **[local]** — **Hecho 2026-11-26** (C# `b679a9d`, backend `2163187`, solo pruebas): `Contenido/LoMioDelAsistente`; 11 contratos nuevos y el escenario `lo-mio-completo` (muro de mas de 20 y oculta, empate en el ranking, puntos de otro evento, acciones de puntos apagadas, por rol, con textos y nuevas, sin registro, piezas malas, evento que no existe, id que no es numero), 12 rojas contra C# como control y 124/124 despues de toda la suite de C# con base. La mezcla de puntos es la de PHP (no la del panel). Una pieza rota sale con el nombre del error de C# (Kamilo, decisiones.md), probada en `LoMioDelAsistenteTest` con control. BUG-584 (PHP no ordena los likes). Sin cruce: va en M4a.5
 - [x] M4a.4 Aviso a la webapp (`POST /api/internal/invalidate` con `WEBAPP_INTERNAL_SECRET`) para las entidades del marco **[local]** — **Hecho 2026-11-26** (C# `baef75a`, backend `5f04da1`, solo pruebas): el aviso ya existia desde M2.3.1 (`AvisosDeCambios`), asi que se cerro con pruebas: `tests/Cruzadas/AvisosALaWebappTest`, una por cada una de las 10 entidades que cambia el panel, con el orden (la webapp suelta antes del aviso al socket) en las 10 (Kamilo). Control: con el orden roto, 9 rojas; el muro salio rojo de entrada (BUG-585, arreglado en C#). El aviso para una sola persona va en M4b.5. Suite de C# con base 704, contratos 124/124, cruzadas 126/126
-- [ ] M4a.5 Cruce de rutas tras snapshots verdes; medir `e3-agenda-storm.js` contra C# **[local+medir]** — **Incluye BUG-583 (Kamilo 2026-11-25):** al cruzar, la ruta de un modulo apagado o de otro rol se cierra en C# con el 403 `MODULE_NOT_AVAILABLE` de PHP; antes, confirmar que la webapp y la app no piden rutas de modulos que no ven (si alguna lo hace, se arregla el cliente primero) — **Avance 2026-11-28 (M4a.5a, C# `b7006d1`, backend `cc07f9a`, web `7622ebf`):** la puerta de C# cierra lo apagado y lo de otro rol con el 403 de PHP (prueba y contratos con control; Anexo B). La condicion de los clientes NO se cumple, probado: la webapp muestra el vacio del modulo y pide anuncios y documentos a todos, y reparte su copia de speakers a quien no lo ve; la app muestra "No se pudieron cargar" o deja la lista vieja (BUG-586 y 587). Por decidir que ve la persona (decisiones.md); despues el arreglo de los clientes y M4a.5b (cruce y medicion)
+- [ ] M4a.5 Cruce de rutas tras snapshots verdes; medir `e3-agenda-storm.js` contra C# **[local+medir]** — **Incluye BUG-583 (Kamilo 2026-11-25):** al cruzar, la ruta de un modulo apagado o de otro rol se cierra en C# con el 403 `MODULE_NOT_AVAILABLE` de PHP; antes, confirmar que la webapp y la app no piden rutas de modulos que no ven (si alguna lo hace, se arregla el cliente primero) — **Avance 2026-11-28 (M4a.5a, C# `b7006d1`, backend `cc07f9a`, web `7622ebf`):** la puerta de C# cierra lo apagado y lo de otro rol con el 403 de PHP (prueba y contratos con control; Anexo B). La condicion de los clientes NO se cumple, probado: la webapp muestra el vacio del modulo y pide anuncios y documentos a todos, y reparte su copia de speakers a quien no lo ve; la app muestra "No se pudieron cargar" o deja la lista vieja (BUG-586 y 587). **2026-11-28 (sesion 51): clientes arreglados** (BUG-587 web `a9d12c2`; BUG-586 web `7815e99` y app `4192d33`): vuelven al inicio con "Este módulo ya no está disponible.", no piden rutas de modulos fuera de la lista y la copia compartida solo llega a quien ve el modulo. M4a.5a hecha; queda M4a.5b (cruce y medicion en el MSI) con su dale
 - [ ] M4a.6 Quitar los controladores PHP del modulo una semana despues **[local]**
 
 ### 4b. Perfil, social y gamificacion (5 semanas) — 0/9
@@ -570,6 +567,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 
 ### 4f. Cierre de la fase (hito 3) — 0/2
 - [ ] M4f.1 Medicion del hito 3 en el servidor real (C# casi todo) con los k6 de agosto; numero anotado aqui **[servidor]**
+Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filament entran (PENDIENTES §8, lab Panel nuevo contra Filament)
 - [ ] M4f.2 Retro de la fase 4 **[local]**
 
 

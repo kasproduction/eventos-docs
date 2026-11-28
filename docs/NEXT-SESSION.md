@@ -138,6 +138,25 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
     `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
 
+## SESION 2026-11-28 (Opus 5.5, 51) — M4a.5a CERRADA: BUG-587 Y BUG-586 EN WEBAPP Y APP; DECISIONES DELEGADAS PARA LA FASE 4
+
+- Decisiones Kamilo: el modulo que ya no esta vuelve al inicio con "Este módulo ya no está disponible." (sin lab); BUG-587 primero.
+  Regla de **decisiones delegadas** para lo que queda de la fase 4 (decisiones.md): sin preguntar en lo verificable contra PHP, cada
+  una marcada "sin preguntar"; los cruces (M4a.5b, M4b.8, M4c.9) con su dale uno por uno; despues de M4a.5b, el bloque 4b entero.
+  Sin estimaciones ni fechas en el roadmap. Rama `feature/magic-link-auth` borrada (GitHub y local).
+- Hecho: web `a9d12c2` (BUG-587: la copia compartida de agenda, speakers, patrocinadores, muro y ranking solo a quien tiene el modulo
+  en su lista) y `7815e99` (BUG-586: 16 pantallas vuelven al inicio con el aviso; el marco y el inicio no piden modulos fuera de la
+  lista). App `4192d33` (BUG-586: `GuardiaDeModulos` por la lista y por el 403; los hooks no piden modulos fuera de la lista).
+- "Sin preguntar": la llave de la copia es la lista de modulos de cada persona. Para revisar al cerrar el bloque (no bloquea): un
+  modulo sin fila en el evento queda cerrado en los clientes y abierto en la API (decisiones.md, Abiertas).
+- Pruebas: vitest 871; `modulo-cerrado.spec.ts` 10/10 con controles (las cinco copias rojas antes del arreglo; la guardia, roja sin
+  ella); e2e completa de la webapp 244, 1 saltada, **1 roja de antes**: `tema.spec.ts` "de la webapp al panel sin recargar" (termina en
+  `/es/login` en vez de `/admin/login`; roja tambien sin los cambios de hoy; sospecha sin confirmar: la Api de C# en 5230 apagada en
+  local). App en el emulador Android con grabacion (pantalla abierta y en frio). `tsc` limpio en webapp y app.
+- Despliegue: sin pasos nuevos (la webapp y la app salen con su despliegue normal).
+- **Sigue:** M4a.5b (cruzar las 26 rutas de 4a, Nginx real del MSI, `medir-cruce.sh` y `e3-agenda-storm.js`) **con el dale de Kamilo**;
+  ahi prende el MSI. Antes, mirar el runner del MSI de `b7006d1` (sesion 50).
+
 ## SESION 2026-11-28 (Opus 5.5, 50) — M4a.5a: LA PUERTA DE LOS MODULOS EN C#; LOS CLIENTES NO TRATAN EL 403 (BUG-586 Y 587)
 
 - Runner del MSI de las sesiones 48 y 49 en verde (C# 438, PHP 1375, contratos 124/124, cruzadas 126, e2e 22).
