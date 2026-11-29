@@ -5,7 +5,7 @@
 
 ## 2026-11-28 — M4a.5b: la tormenta de la agenda y el tope del hub (sesion 53)
 
-### BUG-593: En el peor caso de la agenda, el canario espera 2,7 s mientras 2000 clientes piden la agenda a la vez (ABIERTO)
+### BUG-593: En el peor caso de la agenda, el canario espera 2,7 s mientras 2000 clientes piden la agenda a la vez (ARREGLADO en webapp y app 2026-11-29; falta medirlo en el MSI)
 - **Severidad propuesta:** MEDIA (solo al crear o borrar una sesion con el evento en vivo; mover una sesion va por `data:sync` y sale en verde)
 - **Que pasa:** con `data:invalidate` de la agenda, los 2000 clientes la piden a los 800 ms exactos (el debounce del cliente, sin
   reparto: `useDataInvalidation.ts`). C# los atiende todos sin errores y el ultimo tiene la agenda a los 4,0 s (PHP en agosto: 52 s
@@ -14,6 +14,13 @@
 - **Salidas posibles (sin decidir):** repartir el refresco en el cliente (un retraso al azar despues del debounce, como ya hace el
   `connect`), o que crear y borrar una sesion tambien manden el dato (`data:sync`, hoy solo lo hace mover: tocaria PHP). La primera
   es solo de webapp y app.
+- **Arreglo (2026-11-29, salida que eligio Kamilo el 2026-11-28):** despues del debounce de 800 ms, la agenda espera un rato
+  al azar de hasta 5 s; lo demas sigue a los 800 ms. Webapp `b6d182f` (`useGlobalSocket.tsx`: un solo debounce para avisos y
+  encuestas; si en la tanda viene otra entidad, el refresco sale enseguida y trae la agenda con lo demas), 18 pruebas, control
+  con el reparto en 0: 6 rojas. App `dae8e80` (`lib/repartoDeAvisos.ts`, que usa `useDataInvalidation.ts`), prueba
+  `hooks/__tests__/reparto-de-avisos.test.mjs`, control: rojo. Lo que la prueba no cubre: que el hook de la app use la
+  funcion (lo garantiza tsc; no se probo en el emulador). **Falta:** repetir `scripts/tormenta-agenda-msi.sh` "invalidar" con
+  el mismo reparto en el simulador (que hoy pide a los 800 ms exactos) y ver el canario en verde, en la subida de 2b.
 
 ### BUG-592: Las pantallas del operador gastan el tope de 5 conexiones del primer admin del evento (ABIERTO)
 - **Severidad propuesta:** ALTA (con dos salas a la vez, la sexta pantalla queda sin tiempo real)
