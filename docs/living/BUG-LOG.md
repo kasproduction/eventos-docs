@@ -3,6 +3,30 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-11-29 — M4b.2b: el reinicio de los contratos y el OpenAPI de lo cruzado (sesion 54)
+
+### BUG-595: El OpenAPI de C# no describe las 25 lecturas de 4a que se cruzaron en M4a.5b (ABIERTO)
+- **Severidad propuesta:** MEDIA (pruebas en rojo en el runner; ningun cliente lee el OpenAPI, pero es el contrato escrito de la API)
+- **Que pasa:** `OpenApiContraPhpTest` compara cada ruta de `proxy/rutas-csharp.tsv` con el `api.json` de PHP. Las 25 lecturas de
+  4a (agenda, tracks, speakers, sponsors, paginas, onboarding, branding, modules, landing, `mine`, `presets`...) salen sin
+  parametros (ni el `eventId`: lo lee el filtro `EventoDeLaPeticion`) y sin la forma de la respuesta (`Results.Json` de un objeto
+  anonimo). Rojo desde `ae3f515` (M4a.5b, ya subido): el runner del MSI lo tiene que estar marcando desde el 2026-11-28.
+- **Visto:** 2026-11-29, suite de C# sin base antes de subir 2b; igual en el commit anterior y con la base.
+- **Salida propuesta:** declarar en cada endpoint sus parametros y su respuesta con tipos (como las rutas del panel), sin cambiar lo
+  que responde (los contratos lo cuidan). Lo mismo les va a pasar al muro, fotos e historias y el perfil cuando se crucen.
+
+### BUG-594: El reinicio de contratos y cruzadas copiaba sin hora las columnas con DEFAULT CURRENT_TIMESTAMP (ARREGLADO)
+- **Severidad propuesta:** MEDIA (solo pruebas: podia esconder o inventar diferencias con PHP)
+- **Que pasa:** `ReinicioDeContratos` copia la base de referencia saltando las columnas generadas con `extra NOT LIKE '%GENERATED%'`
+  (desde M2.6.5c, por `reward_redemptions.event_photo_prize_id`). MySQL 8 marca `DEFAULT CURRENT_TIMESTAMP` como `DEFAULT_GENERATED`:
+  el `created_at` de 28 tablas (historias, anuncios, documentos, encuestas, preguntas, favoritas...) quedaba con la hora real y no
+  con la del seeder.
+- **Visto:** 2026-11-29, 5 contratos de 2b rojos contra C#: la historia sembrada de Ana salia `«ahora»` y, con fecha del 29 de
+  noviembre, no contaba para el limite del dia del 6 de diciembre (201 en vez de 429).
+- **Arreglo:** `extra NOT IN ('VIRTUAL GENERATED', 'STORED GENERATED')`. Prueba nueva en `ReinicioDeContratosTest`: cada tabla con
+  filas en la referencia queda igual (`CHECKSUM TABLE`); sin el arreglo, roja con announcements, attendee_stories, documents,
+  lead_edits, live_poll_votes y mas. La lista entera de contratos se repite despues del arreglo.
+
 ## 2026-11-28 — M4a.5b: la tormenta de la agenda y el tope del hub (sesion 53)
 
 ### BUG-593: En el peor caso de la agenda, el canario espera 2,7 s mientras 2000 clientes piden la agenda a la vez (ARREGLADO en webapp y app 2026-11-29; falta medirlo en el MSI)
