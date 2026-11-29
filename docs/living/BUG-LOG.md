@@ -5,6 +5,16 @@
 
 ## 2026-11-28 — M4a.5a: rol solo menu, modulo sin fila, la e2e del tema (sesion 52)
 
+### BUG-589: probar-proxy-local.sh se colgaba en el MSI y dejaba su Nginx vivo (RESUELTO 2026-11-28)
+- **Severidad propuesta:** BAJA (scripts de prueba; no toca lo que ve nadie)
+- **Que pasa:** en Ubuntu, `curl -X HEAD` espera el cuerpo que anuncia la cabecera y la prueba no terminaba; ademas `nginx -s stop`
+  sin su pid apuntaba al Nginx del sistema y el de la prueba seguia ocupando el puerto. Los scripts del MSI no tenian permiso de
+  ejecucion en git.
+- **Visto:** 2026-11-28, al probar el cruce de las 28 lecturas de 4a detras del Nginx del MSI (regla 29).
+- **Arreglado en:** C# `1d2008e` (`--head`, tope de 20 s por pedido, permisos) y `a505acc` (el pid en la carpeta de la prueba).
+- **Prueba:** la ida y vuelta del cruce de 4a termino en el MSI con el arreglo. **Control sin registro** (se perdio el chat en el
+  apagado del PC): repetir con `-X HEAD` en el MSI cuando el runner y la medicion esten quietos.
+
 ### BUG-588: La e2e del tema empujaba /admin/login antes de que Next terminara de hidratar /es/login (RESUELTO 2026-11-28)
 - **Severidad propuesta:** BAJA (pruebas; la prueba fallaba siempre en local)
 - **Que pasa:** `tema.spec.ts` "de la webapp al panel sin recargar" hacia `router.push("/admin/login")` apenas cargaba `/es/login`. Next
