@@ -541,6 +541,14 @@ de los 330 snapshots y del codigo PHP:
     PHP (snapshot de 200); contra C# corre `... C# cierra` (403). El de otro rol (`announcements (modulo de otro rol, ana)`) es igual en
     los dos. Consumidores: webapp y app lo tratan como "el modulo ya no esta"
     desde el 2026-11-28 (BUG-586: vuelven al inicio con el aviso) y la webapp ya no reparte su copia a quien no ve el modulo (BUG-587).
+  - 2026-11-28 (M4b.1, perfil; sin preguntar, regla de lo que no tiene consumidor): IDENTICO a ProfileController,
+    RegistrationFieldController::myFields/updateMyFields y OnboardingController::myInterests/updateInterests/storeSurvey en formas,
+    mensajes, orden de los filtros, TrimStrings y ConvertEmptyStringsToNull (tambien dentro de `fields`), lo que no borra un null, los
+    campos que no se pueden editar y el json_encode de una lista. C# ARREGLA: `PUT /me/onboarding-data` mezcla por clave (BUG-590:
+    array_merge renumeraba las claves de numeros y el dato perdia a que se referia); ningun cliente usa la ruta (la app y la webapp
+    guardan por `/me/registration-fields`). Contrato que cambia: `PUT me/onboarding-data con claves de numeros...` solo contra PHP;
+    contra C# corre `... C# las conserva`. El avatar sale con el urlencode de PHP en el perfil y en el muro del panel (BUG-591, ahi
+    era distinto para nombres con parentesis, `!` o `*`). La foto va a R2 si esta configurado y la vieja se borra tambien ahi.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

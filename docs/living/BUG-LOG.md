@@ -3,6 +3,28 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-11-28 — M4b.1: el perfil del asistente en C# (sesion 52)
+
+### BUG-590: Guardar los datos del onboarding renumeraba las claves de numeros (RESUELTO EN C# 2026-11-28)
+- **Severidad propuesta:** BAJA (ningun cliente usa la ruta hoy)
+- **Que pasa:** `PUT /me/onboarding-data` hace `array_merge($actual, $fields)`; con claves de numeros (`{"12": "M"}`, la forma de los
+  campos del onboarding por id) PHP las renumera y guarda `{"0": "M"}`: el dato pierde a que campo se referia. Si todas las claves
+  quedan seguidas desde 0, se guarda como lista.
+- **Visto:** 2026-11-28, en el contrato nuevo de M4b.1 con claves de numeros (snapshot de PHP).
+- **Arreglado en:** C# (M4b.1): mezcla por clave; lo que PHP ya dejo como lista se lee con sus posiciones como claves. PHP queda igual
+  (congelado, sin consumidor). Anexo B.
+- **Prueba:** contrato `... C# las conserva` (solo contra C#), `PerfilDelAsistenteTest` (lo que PHP dejo como lista) y la cruzada
+  `MiPerfilTest` (PHP lee las claves intactas). Control: sin leer la lista, rojo.
+
+### BUG-591: El avatar del muro del panel no era el de PHP con nombres con parentesis, `!` o `*` (RESUELTO EN C# 2026-11-28)
+- **Severidad propuesta:** BAJA (la imagen sale igual; cambia la URL)
+- **Que pasa:** `User::getAvatarUrlAttribute` usa `urlencode`, que codifica todo menos letras, numeros y `-_.`; C# usaba
+  `WebUtility.UrlEncode`, que deja `(`, `)`, `!` y `*` sin codificar. Una foto `"0"` tambien contaba como foto (PHP la da por falsa).
+- **Visto:** 2026-11-28, en el contrato `PUT me/profile y lo que se lee despues` (nombre "Ana (QA) Torres!").
+- **Arreglado en:** C# `Comun/AvatarDePhp` (perfil y muro del panel).
+- **Prueba:** `PerfilDelAsistenteTest` (urlencode y foto falsa) y la cruzada `MiPerfilTest` (el avatar de PHP y el de C# son el mismo).
+  Control: con `WebUtility.UrlEncode`, rojo.
+
 ## 2026-11-28 — M4a.5a: rol solo menu, modulo sin fila, la e2e del tema (sesion 52)
 
 ### BUG-589: probar-proxy-local.sh se colgaba en el MSI y dejaba su Nginx vivo (RESUELTO 2026-11-28)

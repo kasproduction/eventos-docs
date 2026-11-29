@@ -12,12 +12,14 @@
 
 ## EN CURSO 2026-11-28 noche (sesion 52, tras el apagado del PC a las 18:49): M4a.5b, medicion en el MSI
 
-- Cruce hecho y subido (C# `ae3f515`, 28 rutas en `proxy/rutas-csharp.*`; BUG-589 en `1d2008e` y `a505acc`, **falta anotarlo
-  en BUG-LOG**). Medicion: `/tmp/medir-4a.sh` en el MSI (lee `/tmp/rutas-4a.txt`, escribe `/tmp/medicion-4a.txt`, `FIN` al
-  terminar). Siguio sola tras el apagado. **No toma el candado `/tmp/eventos-msi.lock`**: el CI de la webapp (`ayuda-revisar.sh`,
-  desde 18:58) corrio a la vez, asi que lo medido desde 18:56 (documents, con C# p95 68 ms; faqs y las que siguen hasta que
-  termine el CI) se repite con el MSI quieto. Las 12 primeras (agenda a highlights) estan limpias. Falta tambien `e3-agenda-storm.js`
-  contra C# y anotar con `anotar-medicion.sh`. Al terminar: `sudo systemctl stop eventos-medicion-api`.
+- Cruce hecho y subido (C# `ae3f515`, 28 rutas en `proxy/rutas-csharp.*`; BUG-589 en `1d2008e` y `a505acc`, ya en BUG-LOG).
+  Medicion: las 28 terminaron (`/tmp/medicion-4a.txt` en el MSI, C# de 1 a 23 ms de p95 contra 3 a 8 s de PHP; ninguna peor). Las 7
+  que se cruzaron con el CI (documents, faqs, sponsors x3, branding, modules) se repiten con el candado tomado:
+  `/tmp/medicion-4a-repetida.txt` (`FIN` al terminar). Despues: anotar las 28 con `anotar-medicion.sh` (las 7 con la cifra repetida)
+  y `sudo systemctl stop eventos-medicion-api`. `e3-agenda-storm.js`: su parte HTTP es la rafaga de `medir-cruce.sh` (la de la
+  agenda: PHP 7065 ms, C# 12 ms), ver MEDICION-PHP-VS-CSHARP.md.
+- **M4b.1 hecha** (C# `b1dcec7` y backend `c80b4b7`, los dos SIN SUBIR: se suben juntos al final, despues de la medicion, para que el
+  runner no la ensucie). Sigue M4b.2 (muro, fotos, historias, calificaciones y preguntas, ~28 rutas).
 - Hallazgo, sin decidir: el tope de 5 conexiones del hub cuenta por cuenta, y `TokenDeOperador::emitir` le da los tokens de
   Mission Control, monitor de chat, control de asistencia y display al PRIMER admin del evento, no a quien los abre: todas las
   pantallas del operador de todas las salas suman en el cupo de una sola persona.
