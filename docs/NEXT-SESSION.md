@@ -10,6 +10,29 @@
 
 ---
 
+## EN CURSO 2026-11-28 noche (sesion 53): M4b.2a casi cerrada, M4b.2b escrita sin correr
+
+- **Decisiones (Kamilo, decisiones.md):** pantallas del operador fuera del tope de 5, con cupo por sesion (BUG-592, se hace en C#);
+  BUG-593 con la salida simple (webapp y app reparten el pedido de la agenda con una espera al azar solo al crear o borrar una
+  sesion, al terminar 2a); M4b.2 partida en a (muro), b (fotos e historias) y c (preguntas y calificaciones), de corrido.
+- **Hecho:** M4a.5 cerrada (28 rutas medidas, CPU por pedido primero; E3 con `scripts/tormenta-agenda-msi.sh`: mover una sesion
+  en verde, el peor caso con el canario en rojo, BUG-593). C# `ed6dafc` y `333dafb`, backend `050379e` (los dos de M4b.2 SIN
+  SUBIR: 2b sin probar, el runner los marcaria). Apagado del PC: fue el boton sostenido 4 s (corte de hardware); el boton quedo
+  en "no hacer nada" en los tres planes y por politica (HKLM, aplicada por Kamilo).
+- **M4b.2a (muro):** 43 contratos verdes contra C# (control 42/42 rojos), MuroDelAsistenteTest 5/5 con base (control 3 rojos),
+  cruzada 3/3 (control 3 rojos), suite sin base 331. Diferencia anotada: desempate por id con la misma hora (regla 4).
+  **Falta:** la corrida de TODA la lista de contratos contra C# (quedo corriendo al cerrar; repetirla:
+  `scripts/contratos-contra-csharp.sh ../eventos-backend > log`, tarda mas de 10 min), y repetir los del muro porque despues se
+  saco `ReglasDelSocial` (lo comun con fotos e historias).
+- **M4b.2b (fotos e historias):** contratos de PHP congelados (36, `FotosEHistoriasTest`), C# escrito y compilado
+  (`FotosDelAsistente`, `HistoriasDelAsistente`, escenarios espejo). **Falta:** correr sus contratos contra C# y el control,
+  `tests/Tests/Social/FotosEHistoriasTest.cs` con base, la cruzada `FotosEHistoriasDelAsistenteTest`, y la suite.
+- **Sigue:** 1) toda la lista de contratos contra C#; 2) cerrar 2a (roadmap y commit si algo cambia); 3) BUG-593 (webapp
+  `useGlobalSocket.tsx`/`AgendaView.tsx` y app `hooks/useDataInvalidation.ts`: espera al azar de pocos segundos despues del
+  debounce solo con `data:invalidate` de la agenda); 4) terminar 2b; 5) 2c. Subir C# y backend juntos al cerrar 2b.
+
+---
+
 ## EN CURSO 2026-11-28 noche (sesion 52, tras el apagado del PC a las 18:49): M4a.5b, medicion en el MSI
 
 - Cruce hecho y subido (C# `ae3f515`, 28 rutas en `proxy/rutas-csharp.*`; BUG-589 en `1d2008e` y `a505acc`, ya en BUG-LOG).
