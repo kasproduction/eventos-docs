@@ -3,6 +3,29 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-11-28 — M4a.5b: la tormenta de la agenda y el tope del hub (sesion 53)
+
+### BUG-593: En el peor caso de la agenda, el canario espera 2,7 s mientras 2000 clientes piden la agenda a la vez (ABIERTO)
+- **Severidad propuesta:** MEDIA (solo al crear o borrar una sesion con el evento en vivo; mover una sesion va por `data:sync` y sale en verde)
+- **Que pasa:** con `data:invalidate` de la agenda, los 2000 clientes la piden a los 800 ms exactos (el debounce del cliente, sin
+  reparto: `useDataInvalidation.ts`). C# los atiende todos sin errores y el ultimo tiene la agenda a los 4,0 s (PHP en agosto: 52 s
+  con 3000), pero un usuario cualquiera que navega en ese momento espera: canario p95 2664 ms (en reposo 39 ms), veredicto ROJO.
+- **Visto:** 2026-11-28, `scripts/tormenta-agenda-msi.sh` en el MSI, corrida "invalidar" (crudos en `/srv/eventos-medicion/tormenta`).
+- **Salidas posibles (sin decidir):** repartir el refresco en el cliente (un retraso al azar despues del debounce, como ya hace el
+  `connect`), o que crear y borrar una sesion tambien manden el dato (`data:sync`, hoy solo lo hace mover: tocaria PHP). La primera
+  es solo de webapp y app.
+
+### BUG-592: Las pantallas del operador gastan el tope de 5 conexiones del primer admin del evento (ABIERTO)
+- **Severidad propuesta:** ALTA (con dos salas a la vez, la sexta pantalla queda sin tiempo real)
+- **Que pasa:** `TokenDeOperador::emitir` (PHP) da los tokens de Mission Control, display, monitor de chat y control de asistencia al
+  primer admin del evento, y el hub de C# (`ConexionesDelHub`, M3.1.3) cuenta el tope por cuenta: todas las pantallas de todas las
+  salas suman en el cupo de una sola persona. En Node no se veia porque el tope era por proceso.
+- **Visto:** 2026-11-28, al revisar el tope de 5 de M3.1.3.
+- **Decision:** Kamilo 2026-11-28 (decisiones.md): las pantallas del operador cuentan aparte, con cupo por sesion como el tablero de
+  Event Pulse; el 5 queda solo para personas.
+- **Arreglo previsto:** en C#: la clave de la conexion de un token con `operador:*` y `sesion:{id}` sale de la sesion y no de la
+  persona. PHP no cambia. Con prueba roja (seis pantallas de dos salas con el mismo dueño) y control.
+
 ## 2026-11-28 — M4b.1: el perfil del asistente en C# (sesion 52)
 
 ### BUG-590: Guardar los datos del onboarding renumeraba las claves de numeros (RESUELTO EN C# 2026-11-28)
