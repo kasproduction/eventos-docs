@@ -16,8 +16,9 @@
   Medicion: las 28 terminaron (`/tmp/medicion-4a.txt` en el MSI, C# de 1 a 23 ms de p95 contra 3 a 8 s de PHP; ninguna peor). Las 7
   que se cruzaron con el CI (documents, faqs, sponsors x3, branding, modules) se repiten con el candado tomado:
   `/tmp/medicion-4a-repetida.txt` (`FIN` al terminar). Despues: anotar las 28 con `anotar-medicion.sh` (las 7 con la cifra repetida)
-  y `sudo systemctl stop eventos-medicion-api`. `e3-agenda-storm.js`: su parte HTTP es la rafaga de `medir-cruce.sh` (la de la
-  agenda: PHP 7065 ms, C# 12 ms), ver MEDICION-PHP-VS-CSHARP.md.
+  y `sudo systemctl stop eventos-medicion-api`. **Falta `e3-agenda-storm.js` de verdad** (Node con el hub,
+  no k6): `medir-cruce.sh` solo cubre su parte HTTP (la agenda: PHP 7065 ms, C# 12 ms). Necesita miles de tokens (`tokens.json`; con
+  las 10 personas del seeder el tope de 5 por persona deja 50 conexiones), el hub de C# del MSI y mover una sesion mientras corre.
 - **M4b.1 hecha** (C# `b1dcec7` y backend `c80b4b7`, los dos SIN SUBIR: se suben juntos al final, despues de la medicion, para que el
   runner no la ensucie). Sigue M4b.2 (muro, fotos, historias, calificaciones y preguntas, ~28 rutas).
 - Hallazgo, sin decidir: el tope de 5 conexiones del hub cuenta por cuenta, y `TokenDeOperador::emitir` le da los tokens de
