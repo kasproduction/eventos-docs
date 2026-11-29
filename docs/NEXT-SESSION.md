@@ -10,6 +10,20 @@
 
 ---
 
+## EN CURSO 2026-11-28 noche (sesion 52, tras el apagado del PC a las 18:49): M4a.5b, medicion en el MSI
+
+- Cruce hecho y subido (C# `ae3f515`, 28 rutas en `proxy/rutas-csharp.*`; BUG-589 en `1d2008e` y `a505acc`, **falta anotarlo
+  en BUG-LOG**). Medicion: `/tmp/medir-4a.sh` en el MSI (lee `/tmp/rutas-4a.txt`, escribe `/tmp/medicion-4a.txt`, `FIN` al
+  terminar). Siguio sola tras el apagado. **No toma el candado `/tmp/eventos-msi.lock`**: el CI de la webapp (`ayuda-revisar.sh`,
+  desde 18:58) corrio a la vez, asi que lo medido desde 18:56 (documents, con C# p95 68 ms; faqs y las que siguen hasta que
+  termine el CI) se repite con el MSI quieto. Las 12 primeras (agenda a highlights) estan limpias. Falta tambien `e3-agenda-storm.js`
+  contra C# y anotar con `anotar-medicion.sh`. Al terminar: `sudo systemctl stop eventos-medicion-api`.
+- Hallazgo, sin decidir: el tope de 5 conexiones del hub cuenta por cuenta, y `TokenDeOperador::emitir` le da los tokens de
+  Mission Control, monitor de chat, control de asistencia y display al PRIMER admin del evento, no a quien los abre: todas las
+  pantallas del operador de todas las salas suman en el cupo de una sola persona.
+
+---
+
 ## PRUEBA DE M3.4.2: LA APP CON EL HUB EN ANDROID Y EN IPHONE (Kamilo, 2026-11-24)
 
 > **2026-11-24 (sesion 42): Android HECHO** en el emulador `Medium_Phone` (Android Studio, Expo Go del SDK 55) con la webapp como
