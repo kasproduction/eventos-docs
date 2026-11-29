@@ -21,13 +21,12 @@
   en "no hacer nada" en los tres planes y por politica (HKLM, aplicada por Kamilo).
 - **M4b.2a (muro):** 43 contratos verdes contra C# (control 42/42 rojos), MuroDelAsistenteTest 5/5 con base (control 3 rojos),
   cruzada 3/3 (control 3 rojos), suite sin base 331. Diferencia anotada: desempate por id con la misma hora (regla 4).
-  **Falta:** la corrida de TODA la lista de contratos contra C# (quedo corriendo al cerrar; repetirla:
-  `scripts/contratos-contra-csharp.sh ../eventos-backend > log`, tarda mas de 10 min), y repetir los del muro porque despues se
-  saco `ReglasDelSocial` (lo comun con fotos e historias).
+  La lista entera de contratos contra C# paso al cerrar: 228 verdes, 2 saltadas, 0 rojas (698 s; compilada ANTES de sacar
+  `ReglasDelSocial`). **Falta:** repetir los del muro con el codigo de ahora (lo comun con fotos e historias salio despues).
 - **M4b.2b (fotos e historias):** contratos de PHP congelados (36, `FotosEHistoriasTest`), C# escrito y compilado
   (`FotosDelAsistente`, `HistoriasDelAsistente`, escenarios espejo). **Falta:** correr sus contratos contra C# y el control,
   `tests/Tests/Social/FotosEHistoriasTest.cs` con base, la cruzada `FotosEHistoriasDelAsistenteTest`, y la suite.
-- **Sigue:** 1) toda la lista de contratos contra C#; 2) cerrar 2a (roadmap y commit si algo cambia); 3) BUG-593 (webapp
+- **Sigue:** 1) los contratos del muro contra C# otra vez (tras `ReglasDelSocial`); 2) cerrar 2a (roadmap y commit si algo cambia); 3) BUG-593 (webapp
   `useGlobalSocket.tsx`/`AgendaView.tsx` y app `hooks/useDataInvalidation.ts`: espera al azar de pocos segundos despues del
   debounce solo con `data:invalidate` de la agenda); 4) terminar 2b; 5) 2c. Subir C# y backend juntos al cerrar 2b.
 
