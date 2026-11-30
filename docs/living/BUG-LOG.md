@@ -20,7 +20,7 @@
   niveles distintos); control: un campo de la sesion cambiado da rojo. `login-slides`, `onboarding` y `landing` van como
   excepcion con motivo (los snapshots de PublicoTest dicen lo mismo que C#; Scramble no lo ve o lo dice de mas). Los tipos de
   las formas son los de Scramble (un `JsonResource` sale como texto): la prueba solo compara nombres. **Para lo que sigue:**
-  al cruzar el muro, fotos, historias y el perfil (M4b.6), generar su forma con el mismo script antes de agregarlos a
+  al cruzar el muro, fotos, historias y el perfil (M4b.8), generar su forma con el mismo script antes de agregarlos a
   `proxy/rutas-csharp.tsv`.
 
 ### BUG-594: El reinicio de contratos y cruzadas copiaba sin hora las columnas con DEFAULT CURRENT_TIMESTAMP (ARREGLADO)
