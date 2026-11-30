@@ -10,6 +10,30 @@
 
 ---
 
+## 2026-11-30 (sesion 55): M4b.3 y M4b.4 hechas (puntos con una sola configuracion, encuestas del asistente); BUG-596
+
+- **Decisiones (Kamilo, decisiones.md):** SQLite se queda en las pruebas de PHP hasta la fase 5. M4b.3: la configuracion de puntos
+  es una sola para el motor y la pantalla (si difiere de PHP, arreglado con su nombre). M4b.4: la opcion de encuesta apagada no la
+  ve ni la vota el asistente (sus votos quedan), en el panel el interruptor "Activa" de Intereses sin lab, y ese interruptor queda
+  escondido hasta el cruce de las encuestas (anotado en M4b.8, con su API).
+- **Hecho:** BUG-596 (el paso de orden inverso de los contratos fallaba en sqlite con perfil-completo; el runner del MSI estaba
+  rojo por eso): backend `e3750c0`. BUG-593, el simulador de la tormenta reparte como los clientes y el script mide con y sin
+  reparto: backend `9bc7789`, C# `facbec1` (falta correrla en el MSI). M4b.3: C# `661cd57`, backend `5bd6e22`
+  (`ConfiguracionDePuntos`, una sola verdad para el motor, "lo mio" y las 6 rutas; los dos contratos de lo mio completo pasan a
+  solo PHP con su par de C#). M4b.4: C# `54f664b`, backend `11d5e08` (migracion `2026_11_30_120000`).
+- **Pruebas:** lista entera de contratos contra C# 412 verdes, 8 saltadas (solo PHP), 0 rojas (1091 s). M4b.3: 31 contratos rojos
+  sin portar y verdes despues, prueba con base (3 controles), cruzada 1/1 (control rojo). M4b.4: 32 contratos igual, 3 con base
+  (4 controles), cruzada 1/1 (control rojo). Orden inverso de PHP (sqlite): 589 verdes antes del ajuste de varias opciones, y
+  el archivo de encuestas 26 verdes despues. Suite de C# sin base 334 verdes y la de las listas precargadas roja por el entorno
+  (con base pasa). La corrida del runner de la subida de ayer cayo solo por BUG-596; su suite de C# dio 0 rojas (BUG-595 ok).
+- **Despliegue:** paso 4, una migracion mas (22 desde agosto: `2026_11_30_120000`, `live_poll_options.active`).
+- **Sigue:** 1) mirar el runner de esta subida (deberia pasar el orden inverso y llegar a los contratos y cruzadas contra C#);
+  2) BUG-593 en el MSI: `preparar-medicion-msi.sh` y despues `nohup scripts/tormenta-agenda-msi.sh > /tmp/tormenta-agenda.txt 2>&1 &`
+  (tres corridas: mover, invalidar con reparto y sin reparto), sin esperarla; 3) M4b.5 (networking). Revisar con Kamilo al
+  cerrar 4b: modulo sin fila en el evento (decisiones.md, Abiertas).
+
+---
+
 ## 2026-11-29 (sesion 54): M4b.2 hecha (muro, fotos, historias, preguntas y calificaciones en C#); BUG-593, BUG-594 y BUG-595
 
 - **Decisiones:** ninguna nueva de Kamilo ("dale, sigue con el plan": 2a, BUG-593, 2b y 2c de corrido y una subida al final).
@@ -147,13 +171,14 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 3. **Antes de migrar:** `SELECT COUNT(*) FROM outbox_emails WHERE sent_at IS NULL` tiene que dar 0 (lo que quede se pierde al
    salir el job de PHP; M2.3.6a).
 4. **Migraciones de Laravel** (`php artisan migrate --force`, con `APP_URL` ya bien puesto) y `php artisan db:seed
-   --class=EmailTemplateSeeder` (plantillas nuevas: 2FA del staff, bienvenida, aprobacion del registro). Son 21 desde agosto:
+   --class=EmailTemplateSeeder` (plantillas nuevas: 2FA del staff, bienvenida, aprobacion del registro). Son 22 desde agosto:
    `2026_09_26_100000` a `2026_09_29_300001` (2FA del staff, 8), `2026_10_12_100000`, `2026_10_23_100000/110000/120000`,
    `2026_10_25_120000/130000` (outbox), `2026_10_26_100000` (rol organizador), `2026_10_30_120000` (keyvisuals),
    `2026_10_31_100000` (`skipped` en email_logs), `2026_11_01_120000` (cuerpo y cabeceras de webhook_logs),
    `2026_11_03_120000` (premio unico por foto: se detiene con aviso si ya hay fotos premiadas dos veces),
    `2026_11_05_120000` (roles vacios a null e imagenes de premios a `APP_URL/storage/...`: por eso `APP_URL` antes) y
-   `2026_11_06_120000` (`events.badge_tags`). Todas van ANTES del C# nuevo.
+   `2026_11_06_120000` (`events.badge_tags`) y `2026_11_30_120000` (`live_poll_options.active`, M4b.4: C# no muestra la opcion
+   apagada; la columna nace en 1 para todas). Todas van ANTES del C# nuevo.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
    viejo del staff que da 401 y correr `php artisan security:check` contra el `.env` real (S.7.2); confirmar que el super_admin
    puede entrar.

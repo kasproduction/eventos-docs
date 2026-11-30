@@ -568,6 +568,15 @@ de los 330 snapshots y del codigo PHP:
     con enabled "si") solo contra PHP; contra C# corren `...: C# sigue al motor`. Prueba: `Gamificacion/PuntosDelAsistenteTest`
     (el motor no da y la pantalla no anuncia; los puntos como texto valen lo mismo en los dos), con tres controles. El motor de C# queda
     tambien mas cerca del de PHP en roles y puntos raros (antes comparaba roles como texto exacto y leia "25 puntos" como 0).
+  - 2026-11-30 (M4b.4, encuestas del asistente): IDENTICO a PollController (vote, activePoll, surveys, postEventSurvey) en formas,
+    mensajes (la opcion ajena da el 404 sin id), el {} de un json(null) y el orden de las validaciones. C# ARREGLA (Kamilo 2026-11-30):
+    una opcion apagada (`live_poll_options.active`, migracion acordada) no sale para el asistente (rutas y `poll:*` del panel) y
+    votarla es como votar una ajena (404 en opcion unica, se ignora en varias); sus votos siguen en los resultados y en my_answers.
+    Contratos que cambian: `GET poll/active con una opcion apagada` y `POST vote a una opcion apagada` solo contra PHP; contra C#
+    corren `...: C# no la muestra...` y `...: C# responde como a una opcion ajena`. Arreglo interno: el voto bloquea la fila de la
+    persona en la transaccion (dos votos a la vez en opcion unica dejaban dos en PHP). Desempates por id (regla 4): encuestas con la
+    misma hora de activacion, respuestas de my_answers (el contrato de varias se salta en el orden inverso por eso). Los avisos
+    `poll:updated` van por el IHubContext. El interruptor del panel y su API van en M4b.8 (PHP no respeta `active` hasta el cruce).
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
