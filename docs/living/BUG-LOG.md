@@ -5,7 +5,7 @@
 
 ## 2026-11-29 — M4b.2b: el reinicio de los contratos y el OpenAPI de lo cruzado (sesion 54)
 
-### BUG-595: El OpenAPI de C# no describe las 25 lecturas de 4a que se cruzaron en M4a.5b (ABIERTO)
+### BUG-595: El OpenAPI de C# no describe las 25 lecturas de 4a que se cruzaron en M4a.5b (ARREGLADO)
 - **Severidad propuesta:** MEDIA (pruebas en rojo en el runner; ningun cliente lee el OpenAPI, pero es el contrato escrito de la API)
 - **Que pasa:** `OpenApiContraPhpTest` compara cada ruta de `proxy/rutas-csharp.tsv` con el `api.json` de PHP. Las 25 lecturas de
   4a (agenda, tracks, speakers, sponsors, paginas, onboarding, branding, modules, landing, `mine`, `presets`...) salen sin
@@ -14,6 +14,14 @@
 - **Visto:** 2026-11-29, suite de C# sin base antes de subir 2b; igual en el commit anterior y con la base.
 - **Salida propuesta:** declarar en cada endpoint sus parametros y su respuesta con tipos (como las rutas del panel), sin cambiar lo
   que responde (los contratos lo cuidan). Lo mismo les va a pasar al muro, fotos e historias y el perfil cuando se crucen.
+- **Arreglo (C# `36f6428`):** el documento v1 declara el parametro del camino que lee un filtro; `?favorites` atado como texto;
+  `.Produces<Forma...>()` con records generados del `api.json` de PHP (`scripts/generar-formas-de-php.py`); 403, 404 y 422 donde
+  PHP los declara. La prueba deja de recorrer un componente que ya esta en el camino (la recursion speaker y sesiones cortaba en
+  niveles distintos); control: un campo de la sesion cambiado da rojo. `login-slides`, `onboarding` y `landing` van como
+  excepcion con motivo (los snapshots de PublicoTest dicen lo mismo que C#; Scramble no lo ve o lo dice de mas). Los tipos de
+  las formas son los de Scramble (un `JsonResource` sale como texto): la prueba solo compara nombres. **Para lo que sigue:**
+  al cruzar el muro, fotos, historias y el perfil (M4b.6), generar su forma con el mismo script antes de agregarlos a
+  `proxy/rutas-csharp.tsv`.
 
 ### BUG-594: El reinicio de contratos y cruzadas copiaba sin hora las columnas con DEFAULT CURRENT_TIMESTAMP (ARREGLADO)
 - **Severidad propuesta:** MEDIA (solo pruebas: podia esconder o inventar diferencias con PHP)
