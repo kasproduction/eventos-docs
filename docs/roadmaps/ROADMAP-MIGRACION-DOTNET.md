@@ -528,7 +528,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [ ] M4b.5 Networking (11): directorio con bloqueos, solicitudes con `networking:notify` dirigido y correo por outbox, sugeridos por intereses **[local]** — **Incluye el aviso a la webapp para una sola persona (Kamilo 2026-11-26, desde M4a.4):** `AvisosDeCambios` de C# todavia no manda `attendeeId`; al portar las solicitudes de contacto, `contact-requests` se suelta como en `NetworkingController` de PHP (lineas 309, 341, 507 y 508: a quien recibe, a quien responde y a los dos al bloquear), con su prueba cruzada (la webapp recibe `{entity, eventId, attendeeId}`) y la clave exacta por persona en la webapp (`lib/marco.ts`)
 - [ ] M4b.6 Premios y pasaporte: canje con transaccion y lock (RedLock), token HMAC de canje, `ExpireRedemptionsJob` en Hangfire, `my-prizes`, `my-redemptions`, sellos **[local]**
 - [ ] M4b.7 Juegos a demanda por QR (B.2) y triple estado de la ficha de sesion (B.4) nacen aqui con DTO desde el dia uno (PENDIENTES §5) **[local]**
-- [ ] M4b.8 Cruce de rutas tras snapshots; medir `e5-e6-fotos-y-control.js` (subidas masivas a R2) **[local+medir]**
+- [ ] M4b.8 Cruce de rutas tras snapshots; medir `e5-e6-fotos-y-control.js` (subidas masivas a R2) **[local+medir]** — **Al cruzar las encuestas (Kamilo 2026-11-30): prender el interruptor Activa de las opciones de encuesta en el panel** (queda escondido desde M4b.4 porque PHP no respeta `active`). Antes de agregar cada ruta a `proxy/rutas-csharp.tsv`, su forma OpenAPI con `scripts/generar-formas-de-php.py` (BUG-595)
 - [ ] M4b.9 Quitar PHP del modulo **[local]**
 
 ### 4c. Autenticacion, registro y correo (5 semanas) — 0/10
