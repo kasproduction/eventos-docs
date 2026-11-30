@@ -10,7 +10,32 @@
 
 ---
 
-## EN CURSO 2026-11-28 noche (sesion 53): M4b.2a casi cerrada, M4b.2b escrita sin correr
+## 2026-11-29 (sesion 54): M4b.2 hecha (muro, fotos, historias, preguntas y calificaciones en C#); BUG-593, BUG-594 y BUG-595
+
+- **Decisiones:** ninguna nueva de Kamilo ("dale, sigue con el plan": 2a, BUG-593, 2b y 2c de corrido y una subida al final).
+  Sin preguntar (regla de decisiones delegadas, en el Anexo B y el BUG-LOG): el OpenAPI de C# describe las lecturas cruzadas con
+  records generados del api.json de PHP (`scripts/generar-formas-de-php.py`); en 2c, voto y calificacion con INSERT IGNORE (409 y
+  no 500 en el choque); el token de Mission Control en 2c se prueba en C# con base y no en un contrato (no hay tokens de operador
+  en el mundo de contratos).
+- **Hecho:** M4b.2a cerrada (42 contratos del muro contra C# con el codigo final). BUG-593 en la webapp `b6d182f` y la app
+  `dae8e80` (la agenda se pide con una espera al azar de hasta 5 s despues del debounce). M4b.2b: C# `f00365f`, backend `e91e2db`.
+  BUG-594 (el reinicio de contratos copiaba sin hora el created_at de 28 tablas), en `f00365f`. BUG-595 (el OpenAPI de las 25
+  lecturas de 4a cruzadas en M4a.5b; el runner del MSI estaba rojo desde `ae3f515`): C# `36f6428`. M4b.2c, 10 rutas: C#
+  `14225f9`, backend `7ef5b14`. Todo subido (C#, backend, webapp, app y docs).
+- **Pruebas:** lista entera de contratos contra C# 350 verdes, 2 saltadas, 0 rojas (918 s). 2b: 48 contratos (control 48 rojos),
+  3 con base (3 controles), cruzada 2/2 (control 2). 2c: 74 contratos rojos sin portar y verdes despues, 5 con base (5 controles),
+  cruzada 2/2 (control 2). OpenApiContraPhpTest verde (control: un campo de la sesion cambiado da rojo). Webapp 883 (control 6
+  rojos); app, su prueba de `lib/repartoDeAvisos.ts` (control rojo; el hook no se probo en el emulador). Suite de C# sin base 334
+  verdes y 1 roja: `Las_listas_precargadas_son_las_de_PHP`, que sin base falla por el entorno (MySQL de Laragon prendido le niega
+  el host) y con base pasa.
+- **Despliegue:** sin pasos nuevos (la webapp y la app salen con su despliegue de siempre; las rutas nuevas de C# no estan cruzadas).
+- **Sigue:** 1) mirar el resultado del runner del MSI de esta subida (deberia volver verde con BUG-595); 2) BUG-593 en el MSI:
+  repetir `scripts/tormenta-agenda-msi.sh` "invalidar" con el mismo reparto en el simulador (hoy pide a los 800 ms exactos) y ver
+  el canario; 3) M4b.3 (puntos completos). Revisar con Kamilo al cerrar 4b: modulo sin fila en el evento (decisiones.md, Abiertas).
+
+---
+
+## 2026-11-28 noche (sesion 53): M4b.2a casi cerrada, M4b.2b escrita sin correr
 
 - **Decisiones (Kamilo, decisiones.md):** pantallas del operador fuera del tope de 5, con cupo por sesion (BUG-592, se hace en C#);
   BUG-593 con la salida simple (webapp y app reparten el pedido de la agenda con una espera al azar solo al crear o borrar una
