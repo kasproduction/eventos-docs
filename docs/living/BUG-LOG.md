@@ -3,6 +3,16 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-11-30 — El runner del MSI (sesion 55)
+
+### BUG-596: El paso de orden inverso de los contratos (sqlite) fallaba con el escenario perfil-completo (ARREGLADO, de pruebas)
+- **Severidad propuesta:** BAJA (solo pruebas: el runner del MSI salia rojo y tapaba lo demas)
+- **Que pasa:** `verificar.sh` corre `CONTRATO_ORDEN_INVERSO=1 pest tests/Contratos` en sqlite; el escenario `perfil-completo` (M4b.1)
+  inserta campos `checkbox_group`, que el enum de field_type de sqlite no tiene (CHECK constraint failed). 14 rojas en PerfilTest.
+- **Visto:** 2026-11-30, log de la corrida 46218705016 del runner (la de `ed6dafc`); la lista contra MySQL pasaba entera.
+- **Arreglo:** backend `e3750c0`: `escenario()` salta en ese paso los escenarios que usan tipos solo de MySQL (como ya hacia
+  PublicoTest con `searchable_select`). Local: 538 verdes y 19 saltadas; el control es la corrida roja del runner.
+
 ## 2026-11-29 — M4b.2b: el reinicio de los contratos y el OpenAPI de lo cruzado (sesion 54)
 
 ### BUG-595: El OpenAPI de C# no describe las 25 lecturas de 4a que se cruzaron en M4a.5b (ARREGLADO)

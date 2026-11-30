@@ -557,6 +557,17 @@ de los 330 snapshots y del codigo PHP:
     con los mismos votos y la misma hora, calificaciones con la misma hora. C# ARREGLA lo interno (regla 4): el voto y la
     calificacion van con INSERT IGNORE sobre su llave unica, asi que dos a la vez cuentan uno y la segunda calificacion es 409
     (en PHP la segunda chocaba con la llave y daba 500). Los avisos `question:*` van por el IHubContext, no por la fachada.
+  - 2026-11-30 (M4b.3, rutas publicas de puntos; decision de Kamilo): una sola configuracion de puntos para el motor y para lo que
+    la persona ve (`Trabajos/Gamificacion/ConfiguracionDePuntos`): la mezcla de `getConfig` (array_replace_recursive; como las de
+    fabrica no traen listas, la lista de roles guardada queda entera y la mezcla por posicion de PHP no llega a pasar), los roles
+    con el in_array flojo y los puntos con el (int) de PHP. IDENTICO a GamificationController en formas, mensajes, filtros (/me/points
+    sin aprobacion), el top 50 con el id menor primero y la posicion de quien queda fuera. C# ARREGLA (Kamilo 2026-11-30): una accion
+    vale solo con `enabled === true`, como el motor de PHP; la pantalla de PHP (/me/points, las reglas) aceptaba tambien "1" o 1 y
+    anunciaba puntos que su motor no daba. Contratos que cambian: `GET me/points ... (puntos config rara)` y `GET gamification/rules
+    ... (puntos config rara)` y los dos `GET events/{id}/mine (lo mio completo, ...)` de M4a.3 (su escenario guarda rate_session
+    con enabled "si") solo contra PHP; contra C# corren `...: C# sigue al motor`. Prueba: `Gamificacion/PuntosDelAsistenteTest`
+    (el motor no da y la pantalla no anuncia; los puntos como texto valen lo mismo en los dos), con tres controles. El motor de C# queda
+    tambien mas cerca del de PHP en roles y puntos raros (antes comparaba roles como texto exacto y leia "25 puntos" como 0).
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
