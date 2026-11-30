@@ -549,6 +549,14 @@ de los 330 snapshots y del codigo PHP:
     guardan por `/me/registration-fields`). Contrato que cambia: `PUT me/onboarding-data con claves de numeros...` solo contra PHP;
     contra C# corre `... C# las conserva`. El avatar sale con el urlencode de PHP en el perfil y en el muro del panel (BUG-591, ahi
     era distinto para nombres con parentesis, `!` o `*`). La foto va a R2 si esta configurado y la vieja se borra tambien ahi.
+  - 2026-11-29 (M4b.2c, preguntas y calificaciones; sin preguntar): IDENTICO a QuestionController, RatingController y
+    SpeakerRatingController (los consumen la webapp, la app y Mission Control) en formas, mensajes y orden de los filtros: la
+    validacion antes del 404 del speaker, el 403 de moderar antes del 422, el autor que no sale si es anonima, `my-ratings` vacio
+    como lista, el `upvotes: null` de la pregunta recien hecha (create sin volver a leer la fila; tambien en `question:submitted`) y
+    las palabras bloqueadas con el strtolower de PHP (solo baja A-Z: GROSERÍA no es grosería). Desempates por id (regla 4): preguntas
+    con los mismos votos y la misma hora, calificaciones con la misma hora. C# ARREGLA lo interno (regla 4): el voto y la
+    calificacion van con INSERT IGNORE sobre su llave unica, asi que dos a la vez cuentan uno y la segunda calificacion es 409
+    (en PHP la segunda chocaba con la llave y daba 500). Los avisos `question:*` van por el IHubContext, no por la fachada.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
