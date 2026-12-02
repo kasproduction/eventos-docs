@@ -508,6 +508,8 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
   `APP_QR_SECRET` y los secretos internos, que caen al valor por defecto `change_this_secret_in_production`
   (`docs/contratos/variables.md`). Y los 13 hallazgos por verificar del inventario del admin
   (`docs/contratos/acciones-admin.md`, seccion Hallazgos).
+  Anotado por Kamilo (2026-12-02, M4c.1): `POST /auth/check-email` dice si un correo existe (`active`/`not_found`/`pending_activation`);
+  se porto identico a C# porque cambiarlo es redisenar la entrada de la webapp y la app. Revisar aqui si se cambia y como.
 
 ---
 

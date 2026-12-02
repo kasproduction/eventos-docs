@@ -3,6 +3,17 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-02 — M4c.1: entrada de la persona (sesion 58)
+
+### BUG-606: Con la cuenta bloqueada, el login dice siempre "Intenta en 1 minutos" (RESUELTO en C#; PHP queda igual)
+- **Severidad propuesta:** BAJA (texto; el bloqueo dura lo que debe)
+- **Que pasa:** `AuthController::login` calcula los minutos con `now()->diffInMinutes($user->locked_until)`; en Carbon 3 sale con
+  signo y el `max(1, ...)` lo deja en 1 siempre, con "minutos" en plural aunque falten 29.
+- **Visto:** 2026-12-02, escribiendo los contratos de M4c.1 (el 423 con el bloqueo puesto).
+- **Arreglo (C#, M4c.1):** los minutos que faltan hasta el fin del bloqueo, hacia arriba, y "1 minuto" en singular. Prueba:
+  `Tests/Auth/EntradaDelAsistenteTest.Con_el_bloqueo_puesto_dice_los_minutos_que_faltan` (20 minutos a los 10, "1 minuto" a los 29,5);
+  control: minutos fijos en 1, rojo. Va en el Anexo B junto con el bloqueo por quien intenta.
+
 ## 2026-12-01 — M4b.5: networking del asistente (sesion 56)
 
 ### BUG-605: En el emulador, la opcion elegida del selector de asistencia sale con esquinas cuadradas despues de un toque (ABIERTO)

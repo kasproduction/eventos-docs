@@ -603,6 +603,20 @@ de los 330 snapshots y del codigo PHP:
     solo contra PHP; contra C# corren `...: C# responde REWARD_NOT_AVAILABLE y no descuenta` y `...: C# responde como a un canje que no existe y
     no lo confirma`. VencerCanjes no es recurrente hasta el cruce (M4b.8): hoy vence el programador de PHP y dos a la vez devolverian dos veces.
     Desempates por id (regla 4): catalogo con el mismo orden y costo, canjes y premios con la misma hora, stands del pasaporte con el mismo orden.
+  - 2026-12-02 (M4c.1, entrada de la persona, con la parte de M4c.2 que el login necesita): IDENTICO a AuthController (`check-email`,
+    `verify-identity`, `login`) en formas, textos y codigos (`staff_uses_panel`, `email_not_verified`), limitadores `login` y `entry_check`,
+    el tope por red que cuenta solo fallos (429 con Retry-After), la cuenta desactivada (403 despues de comprobar la clave), el correo de
+    verificacion de BUG-404 (`email_verification`, enlace firmado como `URL::temporarySignedRoute` con la APP_KEY: lo acepta el `signed` de
+    PHP), las invitaciones de stand por correo enlazadas al entrar y el token de Sanctum (`id|40+crc32b`, sha256, `mobile`, `["*"]`, vence con
+    `Sanctum:Expiracion`) con su ficha `socketauth:t:*` (`FichaDelSocket`, la misma que escribe la puerta del socket). `check-email` sigue
+    diciendo si el correo existe (Kamilo: cambiarlo es redisenar la entrada; va a la revision de seguridad). C# ARREGLA (Kamilo 2026-12-02):
+    (1) los cinco fallos bloquean a QUIEN INTENTA (su red y el correo juntos, en Redis `entrada:fallos:*` y `entrada:bloqueo:*`), no la
+    cuenta: desde el mismo equipo se ve igual ("N intentos restantes" y el 423 de 30 minutos), pero desde otra red la persona entra. C# no lee
+    ni escribe `failed_login_attempts` ni `locked_until`. Un correo que no existe tampoco se bloquea (igual a PHP). (2) BUG-606: con el
+    bloqueo puesto dice los minutos que faltan ("1 minuto" en singular); PHP dice siempre "1 minutos". Contratos en par: `con la cuenta
+    bloqueada por PHP` y `con 4 fallos de la cuenta en PHP` solo contra PHP; contra C# corren `C# no mira el bloqueo de la cuenta que dejo
+    PHP` y `C# no cuenta los fallos de la cuenta que dejo PHP`. Prueba con base: `Tests/Auth/EntradaDelAsistenteTest` (otra red entra, los
+    minutos que faltan, el token y su ficha); control: bloqueo por cuenta y minutos fijos, rojo.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
