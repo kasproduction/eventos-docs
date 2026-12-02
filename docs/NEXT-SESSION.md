@@ -10,6 +10,30 @@
 
 ---
 
+## 2026-12-01 (sesion 56): M4b.5 y M4b.6 hechas (networking, premios y pasaporte); BUG-593 medido; BUG-597, BUG-598 y BUG-599
+
+- **Decisiones (Kamilo, decisiones.md):** sugeridos de networking con el avatar del nombre (como el resto de la app). M4b.6: confirmar un
+  canje solo el operador del evento del canje (regla 26); el vencimiento solo devuelve puntos al canje que sigue pendiente; el canje
+  revisa el rol; premio que no esta o no es para tu rol = 404 REWARD_NOT_AVAILABLE. Para M4b.8 (roadmap): antes de cruzar, cada codigo
+  de error de C# en 4b con su texto en la app y la webapp, sin mensajes genericos (la persona nunca ve un 404).
+- **Hecho:** M4b.5: C# `4f190b6`, backend `819e336` (11 rutas, networking:notify por el hub, `contact-requests` a la webapp con
+  attendeeId, BUG-597 resuelto en C#). M4b.6: C# `69f769f`, backend `41c105d` (6 rutas; `VencerCanjes` listo pero NO recurrente hasta
+  el cruce; BUG-599 resuelto en C#; el servidor de contratos recibe `App__QrSecret`, tambien en verificar.sh). BUG-598: C# `e837e07`
+  (el runner cortaba a los 30 min y nunca llegaba a C#, cruzadas ni e2e: tope 120; script de la tormenta con permiso de ejecucion).
+  BUG-593 medido en el MSI: canario p95 53 ms con el reparto (VERDE), 2779 ms sin el (ROJO, el control).
+- **Pruebas:** lista entera de contratos contra C# 524 verdes, 18 saltadas, 0 rojas (1735 s). M4b.5: 78 contratos rojos sin portar y
+  75 verdes despues (5 solo PHP), con base 4/4 (5 controles), cruzada 2/2 (control rojo), par de la foto con control. M4b.6: 37 rojos
+  sin portar y 37 verdes (5 solo PHP), con base 3/3 (3 controles), par del rol (control), cruzada 1/1 (control). Orden inverso de
+  PHP: networking 65 verdes y 2 saltados, premios 33. Suite de C# sin base 331; transversales con base 162/162. Runner de la subida
+  `46794166139` en curso (primera corrida con el tope de 120 min).
+- **Despliegue:** nada nuevo (sin migraciones). Al cruzar premios (M4b.8): registrar `VencerCanjes` y quitar `ExpireRedemptionsJob` de
+  PHP en el mismo paso (anotado en el roadmap).
+- **Sigue:** 1) mirar el runner `46794166139` (deberia ser la primera corrida entera desde el 2026-11-28); 2) M4b.7 (juegos a demanda
+  por QR y triple estado de la ficha de sesion): son funciones nuevas, primero propuesta con "que es y que cambia para ti" y labs si
+  hay pantalla, NO de corrido. Revisar con Kamilo al cerrar 4b: modulo sin fila en el evento (decisiones.md, Abiertas).
+
+---
+
 ## 2026-11-30 (sesion 55): M4b.3 y M4b.4 hechas (puntos con una sola configuracion, encuestas del asistente); BUG-596
 
 - **Decisiones (Kamilo, decisiones.md):** SQLite se queda en las pruebas de PHP hasta la fase 5. M4b.3: la configuracion de puntos
