@@ -577,6 +577,20 @@ de los 330 snapshots y del codigo PHP:
     persona en la transaccion (dos votos a la vez en opcion unica dejaban dos en PHP). Desempates por id (regla 4): encuestas con la
     misma hora de activacion, respuestas de my_answers (el contrato de varias se salta en el orden inverso por eso). Los avisos
     `poll:updated` van por el IHubContext. El interruptor del panel y su API van en M4b.8 (PHP no respeta `active` hasta el cruce).
+  - 2026-12-01 (M4b.5, networking del asistente): IDENTICO a NetworkingController (directorio, sugeridos, perfil, solicitudes, mis
+    listas y bloqueos) en formas, mensajes, codigos (FORBIDDEN, NOT_FOUND, INVALID_TARGET, CONTACT_BLOCKED, CONTACT_ALREADY_SENT,
+    ALREADY_RESPONDED, DAILY_LIMIT, EVENT_LIMIT), el orden de las validaciones, el % sin escapar en la busqueda, 
+    la solicitud de vuelta que se crea aunque la otra persona ya mando una. El perfil y la respuesta no nombran
+    evento: se busca el asistente o la solicitud cruzando eventos para saber a que evento va la peticion (AccesoDeLaPeticion, como el
+    registro de /me/*), lo mismo que para el exists:attendees de la validacion. C# ARREGLA (internos, sin consumidor que los vea, BUG-597):
+    dos solicitudes iguales a la vez dan el 409 de la repetida (PHP: el 500 del indice unico); dos respuestas a la vez dejan una y los
+    puntos de connect una vez (PHP: las dos la aceptaban); bloquear a alguien que no existe es el 404 NOT_FOUND y dos bloqueos a la vez
+    dejan uno (PHP: el 500 de la llave foranea y del indice unico). C# ARREGLA (Kamilo 2026-12-01): en los sugeridos, quien no tiene foto sale con el avatar del nombre como en el resto de la app (PHP la daba cruda, null); contrato en par: `GET suggested-contacts por intereses...` solo contra PHP y `GET suggested-contacts: C# da el avatar del nombre...` contra C#. El aviso a la webapp de `contact-requests` lleva attendeeId (la
+    webapp ya lo leia) y networking:notify va por el IHubContext. Desempates por id (regla 4): mis contactos (sin orden en PHP; el
+    contrato de dos contactos se salta en el orden inverso), recibidas, enviadas y bloqueados con la misma hora, sugeridos con el mismo
+    numero de intereses y sus tags por la fila de intereses (el GROUP_CONCAT; su contrato tambien se salta en el orden inverso).
+    Contratos en par (modulo sin fila en el evento, decision 2026-11-28): los 4 `... de un evento donde no esta (403)` solo contra PHP;
+    contra C# corre `Networking en un evento sin la fila del modulo: C# lo cierra con MODULE_NOT_AVAILABLE`.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

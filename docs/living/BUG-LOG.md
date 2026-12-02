@@ -3,6 +3,21 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-01 — M4b.5: networking del asistente (sesion 56)
+
+### BUG-597: Networking de PHP: carreras y un id que no existe terminan en 500 o en puntos dobles (RESUELTO EN C#)
+- **Severidad propuesta:** BAJA (ningun cliente manda dos veces lo mismo a la vez ni un id inventado; en un evento con mucha gente las
+  carreras si pueden pasar con un doble toque)
+- **Que pasa (NetworkingController de PHP):** dos `POST /contacts/request` iguales a la vez pasan los dos la revision de la repetida y la
+  segunda choca con el indice unico (500). Dos `PUT /contacts/request/{id}` a la vez leen `pending` los dos y aceptan dos veces (avisos y
+  push dobles). `POST /contacts/block/{id}` con un id que no existe es el 500 de la llave foranea, y dos bloqueos a la vez el del indice
+  unico (firstOrCreate sin candado).
+- **Visto:** 2026-12-01, inventario de M4b.5 leyendo el controlador.
+- **Arreglo (C#, M4b.5):** la repetida concurrente responde el 409 CONTACT_ALREADY_SENT; la respuesta solo cambia la solicitud que sigue
+  pendiente (la otra es el 409 ALREADY_RESPONDED) y los puntos salen una vez; bloquear a quien no existe es el 404 NOT_FOUND y el
+  bloqueo concurrente deja uno. Prueba: `Networking/NetworkingDelAsistenteTest` (con base), un control rojo por cada proteccion.
+  PHP sigue igual hasta el cruce (M4b.8). Anexo B.
+
 ## 2026-11-30 — El runner del MSI (sesion 55)
 
 ### BUG-596: El paso de orden inverso de los contratos (sqlite) fallaba con el escenario perfil-completo (ARREGLADO, de pruebas)
