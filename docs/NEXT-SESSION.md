@@ -10,6 +10,31 @@
 
 ---
 
+## 2026-12-02 (sesion 58): M4c.1 y M4c.3 hechas (entrada, sesion y clave, activar y corregir el correo en C#); BUG-606
+
+- **Decisiones (Kamilo, decisiones.md):** M4c.1 con la parte de M4c.2 que el login necesita; el bloqueo de los cinco fallos es de quien
+  intenta (red y correo), no de la cuenta (Anexo B); `check-email` sigue diciendo si el correo existe y va a la auditoria de seguridad
+  (PENDIENTES). M4c.3 partida en 3a y 3b; el enlace magico se toma en una sola operacion (Anexo B). `POST /auth/register` pasa a M4c.4
+  (mismo `AuthService::register` que el registro publico; decision mia de orden, sin cambio de producto).
+- **Hecho:** M4c.1: C# `ebc9709` (EntradaDelAsistente, EmisionDeTokens, FichaDelSocket compartida, EnlaceFirmadoDeLaravel; BUG-606
+  resuelto en C#), backend `f76e761` (EntradaTest, escenarios, cruzada). M4c.3a: C# `6ce3c57` (SesionYClaveDelAsistente), backend
+  `13f0b06`. M4c.3b sin el registro: C# `6d6256c` (CuentaDelAsistente), backend `82644a8`. Ninguna ruta cruzada en el proxy todavia
+  (se cruzan en M4c.9). Roadmap 186/238, fase 4c 1/10 (M4c.3 abierta solo por el registro).
+- **Pruebas:** contratos contra C# de la entrada 37 (control 37 rojos), de 3a 46 (control 45 rojos), de 3b 19 (control 19 rojos); con base
+  `Tests/Auth` 8/8 (bloqueo por red, minutos que faltan, token y ficha, 20 pedidos a la vez con el mismo enlace, tope de 3 enlaces) con
+  controles rojos; 7 cruzadas nuevas con control rojo; C# sin base 332, con base (Auth, TiempoReal, Correo) 108; contratos de Auth
+  contra PHP en MySQL 106 (2 solo de C#). Runner `46967444816` (sesion 57) verde; runner `46999315356` en curso con todo esto.
+- **Trampas vistas:** las cruzadas corren PHP con bcrypt (phpunit.xml) y produccion y C# usan argon2id: la cruzada que cruza claves pone
+  PHP en argon2id; la plantilla `magic_link` la siembra `SistemaSeeder`, no `ContratoSeeder`; Iris ya tiene 3 enlaces sembrados (con el
+  reloj real de las cruzadas cuentan en la hora); el tope `magic_verify` de `local` queda en Redis entre corridas de una prueba; el log de
+  `api-cruzadas.log` se corta al cerrar el servidor (para ver un error, levantarlo a mano con las mismas variables).
+- **Despliegue:** sin pasos nuevos (nada cruzado).
+- **Sigue:** 1) mirar el runner `46999315356`; 2) M4c.4: registro de la app y registro publico (Turnstile, cupo con lock, codigo,
+  handoff, `welcome_access`), primero los contratos del hueco; 3) pendientes de la sesion 57: M4b.9 (preguntar antes, es PHP) y BUG-605
+  en un telefono real.
+
+---
+
 ## 2026-12-02 (sesion 57): M4b.7a y M4b.8 hechas (Asistire presencialmente; textos de error, cruce de 4b); BUG-600 a BUG-605
 
 - **Decisiones (Kamilo, decisiones.md):** M4b.7 partida: 7a ficha de sesion con dos estados (lab opcion C), "Asistire" solo avisa y
