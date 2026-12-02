@@ -617,6 +617,16 @@ de los 330 snapshots y del codigo PHP:
     bloqueada por PHP` y `con 4 fallos de la cuenta en PHP` solo contra PHP; contra C# corren `C# no mira el bloqueo de la cuenta que dejo
     PHP` y `C# no cuenta los fallos de la cuenta que dejo PHP`. Prueba con base: `Tests/Auth/EntradaDelAsistenteTest` (otra red entra, los
     minutos que faltan, el token y su ficha); control: bloqueo por cuenta y minutos fijos, rojo.
+  - 2026-12-02 (M4c.3a, sesion y clave): IDENTICO a AuthController (`magic-link`, `verify-magic-link`, `refresh`, `logout`,
+    `verify-email` en sus dos formas, `forgot-password`, `reset-password`), MagicLinkService (15 minutos, 3 por hora, staff sin enlace, respuesta
+    igual exista o no el correo, enlace a `/verify?token=...&event=...` de la webapp) y CorreoComprobado (la primera comprobacion cierra los
+    tokens, sus fichas y la clave de antes): formas, textos, codigos (`token_invalid`, `token_used`, `token_expired`, `user_unavailable`,
+    `staff_uses_panel`), el redirect de Symfony, el codigo de restablecer en `password_reset_tokens` (hash de Laravel, 60 minutos) y los correos
+    `magic_link` y `password_reset` (cruzada: salen iguales a los de PHP). PHP mira `users.banned_at`, una columna que no existe: no hay nada
+    que copiar (el baneo es por evento, `check.ban`). C# ARREGLA (Kamilo 2026-12-02): el enlace magico se toma en una sola operacion
+    (`UPDATE ... WHERE used_at IS NULL`) antes de dar el token; de varios pedidos a la vez con el mismo enlace entra uno y los demas reciben el
+    410 `token_used` (PHP revisaba y marcaba en dos pasos: entraban todos). Prueba: `Tests/Auth/SesionYClaveTest` (20 a la vez: 1 token);
+    control: sin la condicion, entran los 20.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
