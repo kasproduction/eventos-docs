@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab M4b.7a: ficha de sesion con asistencia presencial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: "Urbanist", system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  [data-theme="noir"] {
+    --page: #0a0a0a;
+    --ag-surface-card: #181818;
+    --ag-surface-medium: #1f1f1f;
+    --ag-surface-high: #262626;
+    --ag-border-strong: rgba(255,255,255,0.12);
+    --ag-fg: #f5f5f4;
+    --ag-fg-dim: #a8a8a3;
+    --ag-fg-mute: #6b6b66;
+    --ag-heart: #ff5d6c;
+    --accent: #ffffff;
+    --accent-on: #0a0a0a;
+    --tech-bg: rgba(96,165,250,0.12);
+    --tech: #93c5fd;
+    --panel-shadow: 0 24px 60px -16px rgba(0,0,0,0.55);
+    --chip-shadow: none;
+    --menu-bg: #222222;
+  }
+  [data-theme="lux"] {
+    --page: #f6f8fa;
+    --ag-surface-card: #ffffff;
+    --ag-surface-medium: rgba(0,0,0,0.03);
+    --ag-surface-high: rgba(0,0,0,0.06);
+    --ag-border-strong: transparent;
+    --ag-fg: #1a1b1e;
+    --ag-fg-dim: #4a4b50;
+    --ag-fg-mute: #7c7d82;
+    --ag-heart: #ff5d6c;
+    --accent: #1a1a1a;
+    --accent-on: #ffffff;
+    --tech-bg: #eff6ff;
+    --tech: #1d4ed8;
+    --panel-shadow: 0 16px 36px rgba(0,0,0,0.12), 0 6px 12px rgba(0,0,0,0.06);
+    --chip-shadow: 0 2px 6px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --menu-bg: #ffffff;
+  }
+  [data-theme="lux"] .dp-meta-card,
+  [data-theme="lux"] .dp-action,
+  [data-theme="lux"] .att-card,
+  [data-theme="lux"] .seg { background: #ffffff; box-shadow: var(--chip-shadow); }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ag-fg);
+    font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
+    transition: background 300ms var(--ease-out);
+  }
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 28px 40px 8px; max-width: 1480px; margin: 0 auto;
+  }
+  .top h1 { font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.02em; margin: 0; }
+  .top p { margin: 6px 0 0; color: var(--ag-fg-dim); font-size: 14px; max-width: 760px; line-height: 1.5; }
+  .theme {
+    display: inline-flex; padding: 4px; border-radius: 12px; background: var(--ag-surface-medium); box-shadow: var(--chip-shadow);
+  }
+  .theme button {
+    border: 0; background: transparent; color: var(--ag-fg-dim); font: 600 13px var(--font-sans);
+    padding: 8px 16px; border-radius: 9px; cursor: pointer;
+  }
+  .theme button.on { background: var(--accent); color: var(--accent-on); }
+  .grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px;
+    padding: 24px 40px 56px; max-width: 1480px; margin: 0 auto;
+  }
+  .col h2 { font-family: var(--font-display); font-weight: 800; font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  .col .how { color: var(--ag-fg-dim); font-size: 13.5px; line-height: 1.5; margin: 6px 0 16px; min-height: 60px; }
+
+  /* Panel de la ficha: copia de agenda.css (.detail, dp-*) */
+  .detail {
+    background: var(--ag-surface-card); border: 1px solid var(--ag-border-strong);
+    border-radius: 22px; box-shadow: var(--panel-shadow); overflow: visible; position: relative;
+  }
+  .dp-header { display: flex; align-items: center; gap: 10px; padding: 16px 20px 0; }
+  .dp-back {
+    width: 30px; height: 30px; border-radius: 10px; border: 0; background: var(--ag-surface-medium);
+    color: var(--ag-fg-dim); display: grid; place-items: center;
+  }
+  .dp-headtitle { font: 700 13px var(--font-sans); color: var(--ag-fg-dim); }
+  .dp-body { padding: 4px 22px 22px; }
+  .dp-badges { display: flex; gap: 7px; margin-top: 12px; }
+  .dp-badge { padding: 5px 10px; border-radius: 8px; font: 700 11px var(--font-sans); letter-spacing: 0.04em; background: var(--tech-bg); color: var(--tech); }
+  .dp-title { font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1.2; letter-spacing: -0.022em; margin: 14px 0 0; }
+  .dp-meta-card { background: var(--ag-surface-medium); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; margin-top: 18px; }
+  .dp-meta-row { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .dp-meta-row svg { color: var(--ag-fg-mute); flex-shrink: 0; }
+  .dp-meta-row .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dp-actions { display: grid; gap: 8px; margin-top: 14px; grid-template-columns: 1fr 1fr; }
+  .dp-actions.three { grid-template-columns: 1fr 1fr 1fr; }
+  .dp-action {
+    position: relative; padding: 11px 8px; border-radius: 12px; background: var(--ag-surface-medium); color: var(--ag-fg);
+    border: none; cursor: pointer; font: 600 12px var(--font-sans);
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background 200ms var(--ease-out), color 200ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .dp-action:hover { background: var(--ag-surface-high); }
+  .dp-action:active { transform: scale(0.96); }
+  .dp-action.fav.active { color: var(--ag-heart); }
+  .dp-action.fav.active svg { fill: currentColor; }
+  .dp-action.go.active { background: var(--accent); color: var(--accent-on); }
+  .dp-section { letter-spacing: 0.18em; font: 700 10.5px var(--font-display); color: var(--ag-fg-mute); margin: 22px 0 10px; }
+  .dp-about { background: var(--ag-surface-medium); border-radius: 13px; padding: 14px 16px; color: var(--ag-fg-dim); font-size: 13px; line-height: 1.55; }
+  [data-theme="lux"] .dp-about { background: #ffffff; box-shadow: var(--chip-shadow); }
+
+  /* Menu de calendario */
+  .cal-wrap { position: relative; }
+  .cal-wrap .dp-action { width: 100%; height: 100%; }
+  .menu {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; min-width: 210px;
+    background: var(--menu-bg); border: 1px solid var(--ag-border-strong); border-radius: 14px; padding: 6px;
+    box-shadow: 0 18px 40px -12px rgba(0,0,0,0.45);
+    opacity: 0; transform: translateY(-4px) scale(0.98); transform-origin: top right; pointer-events: none;
+    transition: opacity 160ms var(--ease-out), transform 200ms var(--ease-out);
+  }
+  [data-theme="lux"] .menu { box-shadow: 0 16px 36px rgba(0,0,0,0.12), 0 6px 12px rgba(0,0,0,0.06); }
+  .menu.open { opacity: 1; transform: none; pointer-events: auto; }
+  .menu button {
+    width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--ag-fg);
+    font: 600 13px var(--font-sans); padding: 10px 12px; border-radius: 9px; cursor: pointer; text-align: left;
+  }
+  .menu button:hover { background: var(--ag-surface-high); }
+  .menu button svg { color: var(--ag-fg-mute); }
+
+  /* B: bloque propio */
+  .att-card { background: var(--ag-surface-medium); border-radius: 14px; padding: 14px 16px; margin-top: 10px; display: flex; align-items: center; gap: 14px; cursor: pointer; }
+  .att-card .txt { flex: 1; }
+  .att-card .t1 { font-weight: 700; font-size: 13.5px; }
+  .att-card .t2 { color: var(--ag-fg-mute); font-size: 12.5px; margin-top: 3px; line-height: 1.4; }
+  .switch { width: 42px; height: 26px; border-radius: 99px; background: var(--ag-surface-high); position: relative; flex-shrink: 0; transition: background 220ms var(--ease-out); }
+  [data-theme="lux"] .switch { background: rgba(0,0,0,0.12); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform 260ms var(--ease-out); }
+  .att-card.on .switch { background: var(--accent); }
+  [data-theme="noir"] .att-card.on .switch::after { background: #0a0a0a; }
+  .att-card.on .switch::after { transform: translateX(16px); }
+
+  /* C: selector */
+  .seg { margin-top: 14px; background: var(--ag-surface-medium); border-radius: 13px; padding: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--ag-fg-dim); font: 600 12px var(--font-sans); padding: 10px 6px; border-radius: 10px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px; transition: background 200ms var(--ease-out), color 200ms var(--ease-out);
+  }
+  .seg button:hover { color: var(--ag-fg); }
+  .seg button.on { background: var(--ag-surface-high); color: var(--ag-fg); }
+  [data-theme="lux"] .seg button.on { background: rgba(0,0,0,0.06); }
+  .seg button.on.fav { color: var(--ag-heart); }
+  .seg button.on.fav svg { fill: currentColor; }
+  .seg button.on.go { background: var(--accent); color: var(--accent-on); }
+  .seg-note { color: var(--ag-fg-mute); font-size: 12px; margin-top: 8px; text-align: center; }
+  .cal-row { margin-top: 8px; }
+  .cal-row .dp-action { width: 100%; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 16px); opacity: 0;
+    background: var(--accent); color: var(--accent-on); font: 600 13px var(--font-sans); padding: 11px 18px; border-radius: 12px;
+    transition: opacity 200ms var(--ease-out), transform 260ms var(--ease-out); pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .rules { max-width: 1480px; margin: 0 auto; padding: 0 40px 48px; color: var(--ag-fg-dim); font-size: 13.5px; line-height: 1.6; }
+  .rules h3 { font-family: var(--font-display); font-weight: 800; font-size: 15px; color: var(--ag-fg); margin: 0 0 6px; }
+  .rules ul { margin: 0; padding-left: 18px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; max-width: 520px; } }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>Ficha de sesion: En mi agenda y Asistire presencialmente</h1>
+      <p>Tres formas de poner el segundo estado en la ficha de la webapp. Todo se puede tocar: los botones cambian, los conteos suben y bajan, y Calendario abre el menu con Google, Outlook y otros calendarios. La app sigue la forma que escojas.</p>
+    </div>
+    <div class="theme" role="tablist">
+      <button class="on" data-t="noir">Noir</button>
+      <button data-t="lux">Lux</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="col" data-dir="A">
+      <h2>A. Tres botones en la fila</h2>
+      <p class="how">Asistire entra como un boton mas, al lado de En mi agenda. Calendario abre un menu. Es el cambio mas chico frente a hoy.</p>
+      <div class="detail"></div>
+    </section>
+    <section class="col" data-dir="B">
+      <h2>B. Bloque propio con interruptor</h2>
+      <p class="how">La fila queda como hoy. Debajo, un bloque explica para que sirve marcar que vas en persona. Se lee mejor, ocupa mas.</p>
+      <div class="detail"></div>
+    </section>
+    <section class="col" data-dir="C">
+      <h2>C. Selector de dos posiciones</h2>
+      <p class="how">Un solo control: En mi agenda o Asistire presencialmente. Escoger Asistire la deja tambien en tu agenda. Calendario queda abajo, a lo ancho.</p>
+      <div class="detail"></div>
+    </section>
+  </div>
+
+  <div class="rules">
+    <h3>Reglas que asume el lab</h3>
+    <ul>
+      <li>Marcar Asistire presencialmente tambien la guarda en tu agenda; quitarla de tu agenda quita Asistire.</li>
+      <li>Los dos conteos se ven en la ficha: cuantos la tienen en su agenda y cuantos van en persona.</li>
+      <li>En una sesion que ya paso no se puede marcar Asistire; en una solo virtual el boton no aparece.</li>
+    </ul>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const I = {
+  heart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  pin: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
+  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  cal: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
+  cal16: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
+  clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  map16: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
+  users: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  heart16: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+  x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+  dl: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>',
+  ext: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+};
+
+const state = {
+  A: { agenda: false, va: false, nAgenda: 124, nVa: 48, menu: false },
+  B: { agenda: false, va: false, nAgenda: 124, nVa: 48, menu: false },
+  C: { agenda: false, va: false, nAgenda: 124, nVa: 48, menu: false },
+};
+
+function meta(s) {
+  return `<div class="dp-badges" style="padding:0"><span class="dp-badge">Tecnologia</span></div>
+  <h2 class="dp-title">Arquitecturas de pago en tiempo real para la banca abierta</h2>
+  <div class="dp-meta-card">
+    <div class="dp-meta-row">${I.cal16}Jueves 4 de diciembre</div>
+    <div class="dp-meta-row">${I.clock}10:30 a 11:15</div>
+    <div class="dp-meta-row">${I.map16}Auditorio principal</div>
+    <div class="dp-meta-row">${I.heart16}<span><span class="num">${s.nAgenda}</span> la tienen en su agenda</span></div>
+    <div class="dp-meta-row">${I.users}<span><span class="num">${s.nVa}</span> van en persona</span></div>
+  </div>`;
+}
+function calMenu(d, s) {
+  return `<div class="menu${s.menu ? ' open' : ''}">
+    <button data-a="g" data-d="${d}">${I.ext}Google Calendar</button>
+    <button data-a="o" data-d="${d}">${I.ext}Outlook</button>
+    <button data-a="i" data-d="${d}">${I.dl}Otro calendario</button>
+  </div>`;
+}
+function about() {
+  return `<div class="dp-section">ACERCA DE</div>
+  <div class="dp-about">Como se disenan los pagos inmediatos entre bancos: colas, conciliacion y que pasa cuando un nodo cae a mitad de la transferencia.</div>`;
+}
+function agendaBtn(d, s) {
+  return `<button class="dp-action fav${s.agenda ? ' active' : ''}" data-a="agenda" data-d="${d}">${I.heart}${s.agenda ? 'En mi agenda' : 'Agregar a mi agenda'}</button>`;
+}
+
+function render(d) {
+  const s = state[d];
+  const el = document.querySelector(`[data-dir="${d}"] .detail`);
+  let body = '';
+  if (d === 'A') {
+    body = `<div class="dp-actions three">
+      ${agendaBtn(d, s)}
+      <button class="dp-action go${s.va ? ' active' : ''}" data-a="va" data-d="${d}">${s.va ? I.check : I.pin}${s.va ? 'Voy en persona' : 'Asistire'}</button>
+      <div class="cal-wrap"><button class="dp-action" data-a="cal" data-d="${d}">${I.cal}Calendario</button>${calMenu(d, s)}</div>
+    </div>`;
+  } else if (d === 'B') {
+    body = `<div class="dp-actions">
+      ${agendaBtn(d, s)}
+      <div class="cal-wrap"><button class="dp-action" data-a="cal" data-d="${d}">${I.cal}Calendario</button>${calMenu(d, s)}</div>
+    </div>
+    <div class="att-card${s.va ? ' on' : ''}" data-a="va" data-d="${d}" role="switch" aria-checked="${s.va}">
+      <div class="txt"><div class="t1">Asistire presencialmente</div><div class="t2">Le avisa al organizador cuanta gente llega a la sala.</div></div>
+      <div class="switch"></div>
+    </div>`;
+  } else {
+    const which = s.va ? 'va' : (s.agenda ? 'agenda' : '');
+    body = `<div class="seg">
+      <button class="fav${which === 'agenda' ? ' on' : ''}" data-a="seg-agenda" data-d="${d}">${I.heart}En mi agenda</button>
+      <button class="go${which === 'va' ? ' on' : ''}" data-a="seg-va" data-d="${d}">${which === 'va' ? I.check : I.pin}Asistire presencialmente</button>
+    </div>
+    <div class="seg-note">${which === 'va' ? 'Esta en tu agenda y el organizador sabe que vas.' : which === 'agenda' ? 'Toca de nuevo para quitarla de tu agenda.' : 'Todavia no esta en tu agenda.'}</div>
+    <div class="cal-wrap cal-row"><button class="dp-action" data-a="cal" data-d="${d}">${I.cal}Agregar al calendario</button>${calMenu(d, s)}</div>`;
+  }
+  el.innerHTML = `<header class="dp-header"><button class="dp-back" aria-label="Cerrar">${I.x}</button><div class="dp-headtitle">Sesion</div></header>
+    <div class="dp-body">${meta(s)}${body}${about()}</div>`;
+}
+
+function setAgenda(s, on) {
+  if (on === s.agenda) return;
+  s.agenda = on; s.nAgenda += on ? 1 : -1;
+  if (!on && s.va) { s.va = false; s.nVa -= 1; }
+}
+function setVa(s, on) {
+  if (on === s.va) return;
+  s.va = on; s.nVa += on ? 1 : -1;
+  if (on) setAgenda(s, true);
+}
+
+let tt;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]');
+  Object.keys(state).forEach((k) => {
+    if (state[k].menu && (!b || b.dataset.d !== k || !['cal', 'g', 'o', 'i'].includes(b.dataset.a))) { state[k].menu = false; render(k); }
+  });
+  if (!b) return;
+  const d = b.dataset.d, s = state[d], a = b.dataset.a;
+  if (a === 'agenda') { setAgenda(s, !s.agenda); toast(s.agenda ? 'Guardada en tu agenda' : 'Quitada de tu agenda'); }
+  else if (a === 'va') { setVa(s, !s.va); toast(s.va ? 'Listo, el organizador sabe que vas' : 'Ya no figuras en la sala'); }
+  else if (a === 'seg-agenda') {
+    if (s.va) { setVa(s, false); toast('Sigue en tu agenda, sin asistencia presencial'); }
+    else { setAgenda(s, !s.agenda); toast(s.agenda ? 'Guardada en tu agenda' : 'Quitada de tu agenda'); }
+  }
+  else if (a === 'seg-va') { setVa(s, !s.va); toast(s.va ? 'Listo, el organizador sabe que vas' : 'Sigue en tu agenda, sin asistencia presencial'); }
+  else if (a === 'cal') { s.menu = !s.menu; }
+  else if (a === 'g') { s.menu = false; toast('Abriendo Google Calendar'); }
+  else if (a === 'o') { s.menu = false; toast('Abriendo Outlook'); }
+  else if (a === 'i') { s.menu = false; toast('Descargando el archivo del calendario'); }
+  render(d);
+});
+
+document.querySelectorAll('.theme button').forEach((b) => b.addEventListener('click', () => {
+  document.documentElement.dataset.theme = b.dataset.t;
+  document.querySelectorAll('.theme button').forEach((x) => x.classList.toggle('on', x === b));
+}));
+
+['A', 'B', 'C'].forEach(render);
+</script>
+</body>
+</html>

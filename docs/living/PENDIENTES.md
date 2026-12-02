@@ -201,10 +201,15 @@ primer paso el dia que se prenda el servidor.
   (trivia, memoria, ahorcado, reflejos), un intento que suma al mismo ranking, repeticiones por
   diversion, recuperar partida si se cae la red, modo vista previa para staff, silenciar sonido.
   Sin socket, 3-4 peticiones por juego. Base a revisar: golden tickets, pasaporte, trivia. Lab antes de codigo.
+  **Aplazado (Kamilo 2026-12-02):** despues de la fase 4 de la migracion, salvo que un cliente lo pida. Ya decidido:
+  primero trivia de varias preguntas (sale de la trivia de stand) y memoria; ahorcado y reflejos despues; se configura en
+  el panel de EventOS (no en Filament); nace en C# con DTO. Labs (juego y configuracion) antes de codigo.
 - [ ] **B.3 Cero friccion de entrada.** El QR del stand suma con la sesion que ya existe; nunca otro
   login (Bintec Play no dejo entrar a Kamilo).
 - [ ] **B.4 Ficha de sesion:** triple estado (me interesa / favorito / asistire presencialmente) y
   Outlook Calendar ademas de Google. Verificar que tenemos hoy antes de agregar.
+  **2026-12-02 (Kamilo): es M4b.7 del roadmap de la migracion.** Dos estados, no tres: "En mi agenda" (el favorito de hoy)
+  y "Asistire presencialmente" (solo avisa y se cuenta en Data Center, sin cupo). Hoy hay: favorito y `.ics`; Google en la webapp.
 - [~] **B.5 Cabeceras de seguridad:** revisadas 2026-10-21 (M0.1.5): la webapp tiene CSP, X-Frame-Options, nosniff,
   Referrer-Policy y HSTS; la API ademas `Permissions-Policy`. Falta `Permissions-Policy` en la webapp (`camera=(self)` por el
   escaner QR, QA en telefono). Cedula como contraseña no aplica: el registro es sin contraseña.

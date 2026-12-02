@@ -5,6 +5,30 @@
 
 ## 2026-12-01 — M4b.5: networking del asistente (sesion 56)
 
+### BUG-600: La webapp dice "Pregunta enviada" aunque el servidor la rechace (ABIERTO, M4b.8)
+- **Severidad propuesta:** MEDIA (la persona cree que su pregunta llego y no llego: contenido no permitido, tope diario, 403)
+- **Que pasa:** `hooks/streaming/useQnA.ts:165-186` no revisa la respuesta y `QAPanel.tsx:47-51` borra el texto y muestra "Pregunta enviada. Aparece publica cuando un moderador la apruebe." siempre.
+- **Visto:** 2026-12-02, inventario de errores de 4b en los clientes (M4b.8). Pasa igual con PHP y con C#.
+- **Arreglo propuesto:** con la revision de textos de M4b.8 (espera el visto bueno de Kamilo a los textos).
+
+### BUG-601: La app dice "Gracias por tu evaluacion" aunque calificar falle (ABIERTO, M4b.8)
+- **Severidad propuesta:** MEDIA (exito falso; la calificacion no queda)
+- **Que pasa:** `useSessionRating.ts:43-52` devuelve false en el error pero `session/[id].tsx:161-163` y `AgendaScreen.tsx:945-947` no lo miran; calificar desde el streaming y calificar un speaker no dicen nada. En la webapp movil `rating-pop.tsx:119` hace try/finally sin catch.
+- **Visto:** 2026-12-02, inventario de M4b.8.
+- **Arreglo propuesto:** con la revision de textos de M4b.8.
+
+### BUG-602: El texto de los errores de canjear premios nunca se muestra en la webapp (ABIERTO, M4b.8)
+- **Severidad propuesta:** BAJA (sale "No se pudo canjear el premio." en vez de "No tienes puntos suficientes.")
+- **Que pasa:** `DesafioView.tsx:221-231` y `DesafioM.tsx:194-205` buscan el codigo en `code`, pero PHP (y C#, identico) lo manda en `message` (`abort_if(..., 'INSUFFICIENT_POINTS')`); `desafio-client.ts:71` lee `payload.code`, siempre vacio.
+- **Visto:** 2026-12-02, inventario de M4b.8.
+- **Arreglo propuesto:** con la revision de textos de M4b.8.
+
+### BUG-603: La persona ve codigos crudos o textos de servidor en ingles en 4b (ABIERTO, M4b.8)
+- **Severidad propuesta:** MEDIA (Kamilo 2026-12-01: "una app nunca responde 404")
+- **Que pasa:** la app muestra "No se pudo enviar: CONTACT_BLOCKED" (`NetworkingScreen.tsx:104`) y "INSUFFICIENT_POINTS" al canjear (`leaderboard.tsx:334`); la webapp muestra "Backend error 422" en networking (los proxys de Next solo pasan `message` y networking manda solo `code`: `lib/api.ts:104`) y "No query results for model [App\Models\ContactRequest] N" al responder una solicitud que ya no esta; varias pantallas pasan "Too Many Attempts." de un 429. Ademas hay errores en silencio: votar una encuesta cerrada queda como respondida, la foto de perfil de la app no revisa `res.ok`, responder, bloquear y desbloquear en la app no avisan.
+- **Visto:** 2026-12-02, inventario de M4b.8 (tabla completa en `docs/contratos/textos-de-error-4b.md`).
+- **Arreglo propuesto:** un traductor de errores por cliente (codigo y texto de la API a un texto en espanol), los proxys de Next pasan `code`, y los silencios avisan; textos para el visto bueno de Kamilo.
+
 ### BUG-599: Premios de PHP: confirmar canjes de otro evento, premio entregado con puntos devueltos y canje que ignora el rol (RESUELTO EN C#)
 - **Severidad propuesta:** ALTA (seguridad y puntos: un operador de un evento toca canjes de otro; un premio puede salir gratis)
 - **Que pasa (RewardController y RewardService de PHP):** (1) `POST /rewards/confirm` acepta a quien sea admin, admin_content o vendedor en

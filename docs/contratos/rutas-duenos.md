@@ -43,6 +43,7 @@
 | GET | `/api/v1/events/{eventId}/registration-fields` | C# | 2026-11-28 | MSI 2026-11-28: CPU por pedido PHP 25,55 ms / C# 1,85 ms; p95 sostenida PHP 4046 ms / C# 2 ms (con PHP saturado a esa carga: su p95 es la cola, no el tiempo de un pedido) |
 | GET | `/api/v1/events/{eventId}/onboarding-fields` | C# | 2026-11-28 | MSI 2026-11-28: CPU por pedido PHP 25,39 ms / C# 1,81 ms; p95 sostenida PHP 4047 ms / C# 2 ms (con PHP saturado a esa carga: su p95 es la cola, no el tiempo de un pedido) |
 | GET | `/api/v1/events/{eventId}/onboarding` | C# | 2026-11-28 | MSI 2026-11-28: CPU por pedido PHP 25,75 ms / C# 1,83 ms; p95 sostenida PHP 4151 ms / C# 2 ms (con PHP saturado a esa carga: su p95 es la cola, no el tiempo de un pedido) |
+| PUT | `/api/v1/events/{eventId}/agenda/{sessionId}/in-person` | C# | 2026-12-02 | solo C# (M4b.7a, PHP no la tiene) |
 
 Ademas, todo `/api/admin/v1/*` es de C# (API del admin nuevo, M2.1.4): Nginx manda el prefijo entero
 (`proxy/nginx-api.conf`), sin pasar por esta tabla.
