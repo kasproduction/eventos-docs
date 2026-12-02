@@ -591,6 +591,18 @@ de los 330 snapshots y del codigo PHP:
     numero de intereses y sus tags por la fila de intereses (el GROUP_CONCAT; su contrato tambien se salta en el orden inverso).
     Contratos en par (modulo sin fila en el evento, decision 2026-11-28): los 4 `... de un evento donde no esta (403)` solo contra PHP;
     contra C# corre `Networking en un evento sin la fila del modulo: C# lo cierra con MODULE_NOT_AVAILABLE`.
+  - 2026-12-01 (M4b.6, premios y pasaporte del asistente): IDENTICO a RewardController, RewardService y PassportController (catalogo, canjear,
+    confirmar, mis premios, mis canjes y pasaporte) en formas, mensajes (`{"message": "CODIGO"}`), el 422 `event_id required`, el pendiente
+    vencido que sale `expired` con su token, el filtro de rol del catalogo (sin rol o sin lista, para todos; lista vacia, para nadie) y el
+    token HMAC con APP_QR_SECRET. C# ARREGLA (Kamilo 2026-12-01): (1) confirmar solo lo hace un operador (admin, admin_content o vendedor) del
+    evento del canje (regla 26); el de otro evento recibe el 404 REDEMPTION_NOT_FOUND (el `is_super_admin` de PHP lee una columna que no existe);
+    (2) el vencimiento (`Trabajos/Gamificacion/VencerCanjes`) solo vence y devuelve puntos al canje que sigue pendiente, y confirmar solo cambia
+    el que sigue pendiente (dos a la vez: uno); (3) canjear un premio apagado, de otro evento, que no existe o que no es para el rol de la
+    persona es el 404 REWARD_NOT_AVAILABLE (PHP: el 500 "No se pudo procesar el canje. Intenta de nuevo." y sin mirar el rol). Contratos en par:
+    `POST redeem de un premio de otro rol`, `apagado`, `de otro evento` y `que no existe`, y `POST rewards/confirm de un operador de otro evento`,
+    solo contra PHP; contra C# corren `...: C# responde REWARD_NOT_AVAILABLE y no descuenta` y `...: C# responde como a un canje que no existe y
+    no lo confirma`. VencerCanjes no es recurrente hasta el cruce (M4b.8): hoy vence el programador de PHP y dos a la vez devolverian dos veces.
+    Desempates por id (regla 4): catalogo con el mismo orden y costo, canjes y premios con la misma hora, stands del pasaporte con el mismo orden.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

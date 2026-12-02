@@ -5,6 +5,28 @@
 
 ## 2026-12-01 — M4b.5: networking del asistente (sesion 56)
 
+### BUG-599: Premios de PHP: confirmar canjes de otro evento, premio entregado con puntos devueltos y canje que ignora el rol (RESUELTO EN C#)
+- **Severidad propuesta:** ALTA (seguridad y puntos: un operador de un evento toca canjes de otro; un premio puede salir gratis)
+- **Que pasa (RewardController y RewardService de PHP):** (1) `POST /rewards/confirm` acepta a quien sea admin, admin_content o vendedor en
+  CUALQUIER evento, sin comparar con el evento del canje; su `is_super_admin` lee una columna que no existe. (2) `expirePending` lista los
+  pendientes vencidos y los cambia sin mirar si siguen pendientes: una confirmacion en el mismo instante deja el premio entregado y los
+  puntos devueltos. (3) El canje no revisa el rol del premio (el catalogo lo esconde, el canje lo acepta). (4) Un premio apagado, de otro
+  evento o que no existe da el 500 "No se pudo procesar el canje. Intenta de nuevo.".
+- **Visto:** 2026-12-01, inventario y contratos de M4b.6.
+- **Arreglo (C#, M4b.6, decisiones de Kamilo 2026-12-01):** confirmar solo el operador del evento del canje (404 REDEMPTION_NOT_FOUND al de otro);
+  vencer y confirmar solo cambian el canje que sigue pendiente; el canje revisa el rol; premio que no esta o no es para tu rol: 404
+  REWARD_NOT_AVAILABLE (el texto en la webapp y la app va en la revision de M4b.8). Prueba: `Gamificacion/PremiosDelAsistenteTest` (con base,
+  3 controles) y los contratos en par (1 control). PHP sigue igual hasta el cruce. Anexo B.
+
+### BUG-598: El runner del MSI se cancela a los 30 minutos y nunca llega a C#, cruzadas ni e2e (ARREGLADO, de pruebas)
+- **Severidad propuesta:** ALTA (de pruebas: desde el 2026-11-28 ninguna subida se verifico entera en el MSI)
+- **Que pasa:** `verificar.yml` tenia `timeout-minutes: 30`; la verificacion entera ya pasa de una hora (contratos de PHP 10 min, orden
+  inverso, suite de PHP, C# con base, la lista contra C# ~22 min, cruzadas y e2e). Las corridas 46349737807 (dos veces) terminaron
+  "cancelled" en la suite de PHP, sin ningun rojo. El orden inverso ya pasa (BUG-596 arreglado: 589 verdes, 25 saltadas).
+- **Visto:** 2026-12-01, log del runner relanzado.
+- **Arreglo:** C# `e837e07`: tope de 120 minutos. De paso, `scripts/tormenta-agenda-msi.sh` con permiso de ejecucion en git (el
+  `git pull` del MSI lo dejaba sin el y la tormenta de BUG-593 no arrancaba). Se confirma con la corrida de la subida de hoy.
+
 ### BUG-597: Networking de PHP: carreras y un id que no existe terminan en 500 o en puntos dobles (RESUELTO EN C#)
 - **Severidad propuesta:** BAJA (ningun cliente manda dos veces lo mismo a la vez ni un id inventado; en un evento con mucha gente las
   carreras si pueden pasar con un doble toque)
