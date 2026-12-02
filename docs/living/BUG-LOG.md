@@ -5,6 +5,15 @@
 
 ## 2026-12-01 — M4b.5: networking del asistente (sesion 56)
 
+### BUG-605: En el emulador, la opcion elegida del selector de asistencia sale con esquinas cuadradas despues de un toque (ABIERTO)
+- **Severidad propuesta:** BAJA (cosmetico; la funcion anda)
+- **Que pasa:** en la app (Android, emulador Medium_Phone), "En mi agenda" o "Asistiré presencialmente" elegidos salen redondeados al
+  abrir la ficha, pero despues de tocarlos el fondo queda con esquinas cuadradas. Probado sin efecto: fondo siempre puesto, `key` para
+  volver a montar, Pressable en vez de ScalePress, borde transparente con overflow, y una capa de fondo fija que solo cambia de
+  opacidad. Las demas piezas redondeadas de la pantalla se ven bien (tienen borde).
+- **Visto:** 2026-12-02, probando M4b.7a en el emulador (capturas en la sesion 57).
+- **Falta:** verlo en un telefono real; si pasa tambien, buscar la causa en la capa nativa antes de otro intento.
+
 ### BUG-604: La medicion PHP contra C# del MSI media sobre todo rechazos 429 (ARREGLADO, de pruebas)
 - **Severidad propuesta:** ALTA (de pruebas: las cifras que se anotaron para cruzar no median la ruta)
 - **Que pasa:** `scripts/medir-cruce.sh` usaba los 10 bearers de ContratoSeeder; con el tope de la API (300 por minuto por persona,
