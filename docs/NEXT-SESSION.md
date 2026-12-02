@@ -10,6 +10,30 @@
 
 ---
 
+## 2026-12-02 (sesion 57): M4b.7a y M4b.8 hechas (Asistire presencialmente; textos de error, cruce de 4b); BUG-600 a BUG-605
+
+- **Decisiones (Kamilo, decisiones.md):** M4b.7 partida: 7a ficha de sesion con dos estados (lab opcion C), "Asistire" solo avisa y
+  se cuenta (en la agenda del panel; Data Center despues), Outlook de trabajo y el resto por .ics; 7b juegos por QR aplazado despues de
+  la fase 4 (trivia y memoria primero, en el panel). Textos de error de 4b aprobados (`docs/contratos/textos-de-error-4b.md`). Las
+  rutas que escriben se cruzan si las lecturas de su modulo salen mejor que PHP y se miden en M4f.1; quitar `ExpireRedemptionsJob` de
+  `routes/console.php` es la regla 4; las cifras de 4a se REEMPLAZAN con el metodo nuevo; a la retro: el medidor no avisaba cuando
+  su medicion era invalida.
+- **Hecho:** M4b.7a: C# `0fdd537` (PUT in-person, conteos en la agenda y el panel), backend `6c316b8` (migracion in_person, 12
+  contratos solo-csharp, cruzada), web `a47da7a`, app `1c691f5` y `413829a`. M4b.8: textos de error web `8e4cd8e` y app `733a30c`
+  (BUG-600 a 603); OpenAPI de las 62 rutas de 4b C# `7982cda` y `ef0cd49` (BUG-595); interruptor Activa de las opciones de encuesta C#
+  `4d74f7a` y web `a54c753`; `VencerCanjes` recurrente C# `35d43ff` y backend `ae15ca8`; BUG-604 (la medicion media rechazos 429) C#
+  `f6795a4` y `5fafafe`; cruce de las 62 rutas y cifras nuevas de 4a C# `6219784`. Roadmap 185/238, fase 4b 8/9.
+- **Pruebas:** C# sin base 332, con base 469/469 (antes del cruce); contratos de PHP contra MySQL 707 verdes; contratos de agenda contra
+  C# 31 verdes (control 11 rojos); cruzada de Asistire 1/1 (control rojo); webapp 901 verdes; OpenApiContraPhpTest con las 100 rutas.
+  Medicion en el MSI con 300 personas sinteticas: 33 lecturas de 4b y 28 de 4a, 0 % de errores, CPU por pedido PHP 33-42 ms / C#
+  4-9 ms. Ida y vuelta del cruce con el Nginx local. App probada en el emulador (BUG-605 abierto). Runner `46967444816` en curso.
+- **Despliegue:** paso 4 (migracion `2026_12_02_120000`) y paso 10 (desde M4b.8 el vencimiento de canjes lo hace el Worker).
+- **Sigue:** 1) mirar el runner `46967444816`; 2) M4b.9 (quitar PHP del modulo, una semana despues del cruce: preguntar antes, es PHP);
+  3) BUG-605 en un telefono real; 4) a mejorar: `probar-cruce-local.sh` saca un respaldo por cada ruta que escribe (la ida y vuelta de
+  62 rutas tardo 25 min): uno por lote.
+
+---
+
 ## 2026-12-01 (sesion 56): M4b.5 y M4b.6 hechas (networking, premios y pasaporte); BUG-593 medido; BUG-597, BUG-598 y BUG-599
 
 - **Decisiones (Kamilo, decisiones.md):** sugeridos de networking con el avatar del nombre (como el resto de la app). M4b.6: confirmar un

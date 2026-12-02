@@ -157,7 +157,7 @@ primer paso el dia que se prenda el servidor.
 
 ## 5. WEBAPP
 
-### BINTEC 2026 — lo que sale de la referencia (Kamilo 2026-10-14) — 0/6
+### BINTEC 2026 — lo que sale de la referencia (Kamilo 2026-10-14) — 1/6 (B.4 en COMPLETADO)
 
 > Fuente de todo: `docs/analysis/REFERENCIA-BINTEC-2026.md`. Decision de enfoque (Kamilo):
 > menos features nuevas, mas que lo existente cargue liviano y entre sin friccion.
@@ -206,10 +206,6 @@ primer paso el dia que se prenda el servidor.
   el panel de EventOS (no en Filament); nace en C# con DTO. Labs (juego y configuracion) antes de codigo.
 - [ ] **B.3 Cero friccion de entrada.** El QR del stand suma con la sesion que ya existe; nunca otro
   login (Bintec Play no dejo entrar a Kamilo).
-- [ ] **B.4 Ficha de sesion:** triple estado (me interesa / favorito / asistire presencialmente) y
-  Outlook Calendar ademas de Google. Verificar que tenemos hoy antes de agregar.
-  **2026-12-02 (Kamilo): es M4b.7 del roadmap de la migracion.** Dos estados, no tres: "En mi agenda" (el favorito de hoy)
-  y "Asistire presencialmente" (solo avisa y se cuenta en Data Center, sin cupo). Hoy hay: favorito y `.ics`; Google en la webapp.
 - [~] **B.5 Cabeceras de seguridad:** revisadas 2026-10-21 (M0.1.5): la webapp tiene CSP, X-Frame-Options, nosniff,
   Referrer-Policy y HSTS; la API ademas `Permissions-Policy`. Falta `Permissions-Policy` en la webapp (`camera=(self)` por el
   escaner QR, QA en telefono). Cedula como contraseña no aplica: el registro es sin contraseña.

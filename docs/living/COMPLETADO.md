@@ -8,6 +8,12 @@
 
 ---
 
+## 2026-12-02: ficha de sesion con En mi agenda / Asistire presencialmente (B.4, M4b.7a)
+
+- [x] **B.4 Ficha de sesion** (de PENDIENTES §5): dos estados, "En mi agenda" y "Asistire presencialmente" (decision de Kamilo: no tres),
+  con los dos conteos en la ficha y en la agenda del panel, y "Agregar al calendario" con Google, Outlook de trabajo y otro calendario.
+  Cerrada por M4b.7a del roadmap de la migracion (C# `0fdd537`, backend `6c316b8`, web `a47da7a`, app `1c691f5` y `413829a`). BUG-605 abierto.
+
 ## 2026-11-25: movidos de PENDIENTES en la reconciliacion contra el roadmap y el BUG-LOG (solo documentacion)
 
 - **§1 B3.4** Replica de lectura: el `DbContext` de solo lectura `ReportesDb` (conexion `reports`) existe desde M1.2.4 (`3aa3075`,
