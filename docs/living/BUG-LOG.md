@@ -84,7 +84,7 @@
 
 ## 2026-11-28 — M4a.5b: la tormenta de la agenda y el tope del hub (sesion 53)
 
-### BUG-593: En el peor caso de la agenda, el canario espera 2,7 s mientras 2000 clientes piden la agenda a la vez (ARREGLADO en webapp y app 2026-11-29; falta medirlo en el MSI)
+### BUG-593: En el peor caso de la agenda, el canario espera 2,7 s mientras 2000 clientes piden la agenda a la vez (ARREGLADO en webapp y app 2026-11-29; MEDIDO en el MSI 2026-12-01)
 - **Severidad propuesta:** MEDIA (solo al crear o borrar una sesion con el evento en vivo; mover una sesion va por `data:sync` y sale en verde)
 - **Que pasa:** con `data:invalidate` de la agenda, los 2000 clientes la piden a los 800 ms exactos (el debounce del cliente, sin
   reparto: `useDataInvalidation.ts`). C# los atiende todos sin errores y el ultimo tiene la agenda a los 4,0 s (PHP en agosto: 52 s
@@ -100,6 +100,9 @@
   `hooks/__tests__/reparto-de-avisos.test.mjs`, control: rojo. Lo que la prueba no cubre: que el hook de la app use la
   funcion (lo garantiza tsc; no se probo en el emulador). **Falta:** repetir `scripts/tormenta-agenda-msi.sh` "invalidar" con
   el mismo reparto en el simulador (que hoy pide a los 800 ms exactos) y ver el canario en verde, en la subida de 2b.
+- **Medido (2026-12-01, `tormenta-agenda-msi.sh` en el MSI, 2000 conexiones):** mover (data:sync) canario p95 14 ms VERDE; invalidar
+  con el reparto de 5 s: refresco p95 129 ms, canario p95 53 ms VERDE; invalidar sin reparto (el control): refresco p95 3139 ms,
+  canario p95 2779 ms ROJO. El reparto quita la cola sin tocar el servidor.
 
 ### BUG-592: Las pantallas del operador gastan el tope de 5 conexiones del primer admin del evento (ABIERTO)
 - **Severidad propuesta:** ALTA (con dos salas a la vez, la sexta pantalla queda sin tiempo real)
