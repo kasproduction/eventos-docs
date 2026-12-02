@@ -572,7 +572,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ### 4f. Cierre de la fase (hito 3) — 0/2
 - [ ] M4f.1 Medicion del hito 3 en el servidor real (C# casi todo) con los k6 de agosto; numero anotado aqui **[servidor]**
 Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filament entran (PENDIENTES §8, lab Panel nuevo contra Filament)
-- [ ] M4f.2 Retro de la fase 4 **[local]**
+- [ ] M4f.2 Retro de la fase 4 **[local]** — **Contar (Kamilo 2026-12-02, BUG-604):** el medidor del MSI no avisaba cuando su medicion era invalida (con 10 personas, la mitad o mas de los pedidos eran 429 y el resumen no mostraba los errores); se cruzaron 28 rutas de 4a con esas cifras. Desde `f6795a4` la linea trae los errores y dice "MEDICION NO VALIDA" con mas de 1 %
 
 
 ---
