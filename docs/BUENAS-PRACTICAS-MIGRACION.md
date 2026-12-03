@@ -627,6 +627,18 @@ de los 330 snapshots y del codigo PHP:
     (`UPDATE ... WHERE used_at IS NULL`) antes de dar el token; de varios pedidos a la vez con el mismo enlace entra uno y los demas reciben el
     410 `token_used` (PHP revisaba y marcaba en dos pasos: entraban todos). Prueba: `Tests/Auth/SesionYClaveTest` (20 a la vez: 1 token);
     control: sin la condicion, entran los 20.
+  - 2026-12-03 (M4c.4a, registro de la app): IDENTICO a AuthController::register, RegisterRequest y AuthService::register: validacion en el
+    orden de Laravel (sin `bail`; `required` corta el campo), las reglas del evento (cerrado, solo invitacion salvo con restriccion, cupo,
+    ventana), el codigo (normalizado, BUG-402; `isValid` al validar y `registerUse` atomico al gastar), la restriccion por correo con su
+    mensaje y sin token hasta comprobar el correo (BUG-404, `requires_email_verification`), los campos por tipo (`string`, `email`, `numeric`
+    como `is_numeric`, `url` como `Str::isUrl`, `boolean` estricto, `array`) y como se guardan (`true` "1", `false` "0", listas con
+    `json_encode`, claves que no son un campo del evento se ignoran), el cupo recontado con la fila del evento bloqueada, la respuesta del
+    modelo recien creado (`is_active`, `networking_visible` y `has_vendor_access` en null, como PHP), el webhook `attendee.registered`, la
+    version `dc:stats` y los correos `welcome` (con su `.ics`), `registration_pending` y `email_verification` (cruzada: salen iguales a los de
+    PHP). C# ARREGLA (Kamilo 2026-12-03): la regla `date` acepta solo año-mes-dia con hora o sin ella (`ReglasDeLaravel.EsFecha`); PHP acepta
+    todo lo que entiende `strtotime`. Prueba: `Tests/Auth/RegistroTest` (url, numeric y boolean contra lo que da el Validator de PHP; la
+    fecha; 20 a la vez por el ultimo lugar y por el ultimo uso de un codigo: entra uno); controles: sin el `FOR UPDATE` entran los 20, sin la
+    condicion del UPDATE el codigo se gasta 20 veces.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
