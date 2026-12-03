@@ -10,6 +10,31 @@
 
 ---
 
+## 2026-12-03 (sesion 59): M4c.4 hecha (registro de la app, registro publico y pase en C#); M4c.2 y M4c.3 cerradas
+
+- **Decisiones (Kamilo, decisiones.md):** M4c.4 en 4a (app) y 4b (publico, con `POST /public/handoff`, que sume yo); la regla `date`
+  de los campos acepta solo año-mes-dia con hora o sin ella (Anexo B). Mias, en el Anexo B y para revisar: el pase se cobra en una sola
+  operacion (como el enlace magico) y el registro pendiente no crea el token que PHP crea y borra.
+- **Hecho:** 4a: C# `a338182` (`Auth/RegistroDelAsistente`, `Comun/ReglasDeLaravel`, adjuntos en el correo, correos `welcome` con
+  `.ics` y `registration_pending`), backend `be29c65`. 4b: C# `09a5ef8` (`PaseDelRegistro` en la cache de PHP con su `serialize()`,
+  `Turnstile`, `welcome_access` de 24 h, `EmitirEnlaceAsync`), backend `bc6caf0`. Nada cruzado en el proxy (M4c.9). Roadmap 189/238,
+  4c 4/10.
+- **Pruebas:** contratos contra C# 42 (4a, control 40 rojos) y 35 (4b, control 35 rojos); los 181 de 4c juntos en verde; contra PHP en
+  MySQL estables y en SQLite al reves; C# sin base 396, con base (Auth, Correo, TiempoReal, Contratos) 187+; `Tests/Auth/RegistroTest`
+  (url, numeric y boolean contra el Validator de PHP; carreras de 20 por el ultimo cupo y el ultimo codigo, controles: entran los 20) y
+  `RegistroPublicoTest` (Turnstile, 20 a la vez con el mismo pase; controles rojos); 6 cruzadas nuevas con control rojo; cruzadas de
+  Auth y correo 16/16. Runner `47162098571` verde (confirma el arreglo de SQLite); runner `47179075583` en curso con todo esto.
+- **Trampas vistas:** las pruebas de C# con base de Auth (`SesionYClaveTest`) borran los enlaces sembrados de Iris en
+  `eventos_contratos_base`: despues, los contratos de `verify-magic-link` salen rojos en local sin nada roto (resembrar con el tinker de
+  `verificar.sh`). En una cruzada la cache de PHP es `array`: leer lo que deja C# con `Cache::store('redis')`. `/__contratos/correos`
+  ahora trae `adjuntos`.
+- **Despliegue:** paso 7, `Servicios__Turnstile__Secreto` en la Api (la misma `TURNSTILE_SECRET_KEY`).
+- **Sigue:** 1) mirar el runner `47179075583`; 2) M4c.5 (correo en C#: los mailables que faltan con sus plantillas, M2.3.6a ya hizo la
+  base), primero leer que tiene ya C# y que falta, y los contratos o cruzadas del hueco; 3) pendientes de antes: M4b.9 (es PHP: preguntar)
+  y BUG-605 en un telefono real.
+
+---
+
 ## 2026-12-02 (sesion 58): M4c.1 y M4c.3 hechas (entrada, sesion y clave, activar y corregir el correo en C#); BUG-606
 
 - **Decisiones (Kamilo, decisiones.md):** M4c.1 con la parte de M4c.2 que el login necesita; el bloqueo de los cinco fallos es de quien
