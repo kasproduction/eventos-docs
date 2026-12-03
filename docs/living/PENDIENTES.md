@@ -594,6 +594,7 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] Sort server-side wall `?sort=likes_count`
 - [ ] Endpoint paginado leaderboard >50
 - [ ] Evento socket `points:awarded {amount, action, total}` informativo
+- [ ] Idea (de M4c.6, Kamilo 2026-12-03): preferencias de aviso por tipo (`notification_preferences`: anuncios, logistica, marketing, recordatorios del evento). La tabla existe pero PHP nunca tuvo ruta, pantalla ni lector; hoy solo se respeta `push_session_reminders` (C#). Seria una funcion nueva: pantalla en la app y la webapp y que cada envio la lea
 
 ### Analytics tracking — Fase 2 (= decision W.8; no existe infra de analytics aun)
 - [ ] `social.profile_opened` · `connection_sent` · `connection_message_added` · `contact_method_clicked` · `profile_closed` · views por sponsor/speaker/sesion

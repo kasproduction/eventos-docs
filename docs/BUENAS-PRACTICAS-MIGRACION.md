@@ -649,6 +649,14 @@ de los 330 snapshots y del codigo PHP:
     pasos); (2) el registro pendiente no crea el token que PHP crea y borra enseguida (PHP deja viva su ficha `socketauth:t:*` hasta
     que vence; la respuesta es la misma). Pruebas: `Tests/Auth/RegistroPublicoTest` (Turnstile en sus cinco casos; 20 a la vez con el
     mismo pase); controles: Cloudflare caido cierra el registro, rojo; pase en dos pasos, rojo.
+  - 2026-12-03 (M4c.6, recibos de Expo y registro de dos avisos): IDENTICO a CheckExpoReceiptsJob en lo que elige (`pending`, con ticket, de
+    30 segundos a 24 horas), lo que marca (`delivered` con la hora, `failed` con el mensaje o "Expo receipt error"; sin recibo sigue
+    `pending`) y en que si Expo no contesta no cambia nada; corre cada 5 minutos y sale de PHP (un solo dueno, Kamilo). C# ARREGLA: recorre
+    los eventos uno por uno (regla 26) con 300 por evento y en orden de id (PHP: 300 en total sin orden). C# CAMBIA (Kamilo 2026-12-03): el
+    aviso de cambio de horario y el de agenda retrasada dejan su fila en `push_notification_logs` (`session_changed` y `agenda_delayed`,
+    `notification_id` = la sesion; migracion que amplia el enum) y llevan `log_id` en los datos como los anuncios (la app lo marca abierto);
+    PHP no los registraba. Pruebas: `Tests/Trabajos/RecibosDeExpoTest`, `AvisoDeCambioDeHorarioTest`, `Admin/QueLePasoTest`; cruzadas
+    `RecibosDeExpoTest`, `CicloDeLaSesionTest`, `SesionesTest`, `AnunciosTest`.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

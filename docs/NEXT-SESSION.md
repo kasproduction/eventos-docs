@@ -277,7 +277,9 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `2026_11_05_120000` (roles vacios a null e imagenes de premios a `APP_URL/storage/...`: por eso `APP_URL` antes) y
    `2026_11_06_120000` (`events.badge_tags`) y `2026_11_30_120000` (`live_poll_options.active`, M4b.4: C# no muestra la opcion
    apagada; la columna nace en 1 para todas) y `2026_12_02_120000` (`session_favorites.in_person`, M4b.7a: Asistire presencialmente;
-   nace en 0). Todas van ANTES del C# nuevo.
+   nace en 0) y `2026_12_03_120000` (`push_notification_logs.notification_type` suma `session_changed` y `agenda_delayed`, M4c.6: sin
+   ella el aviso de cambio de horario de C# falla al registrar). Todas van ANTES del C# nuevo. **Recibos de Expo (M4c.6):**
+   `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
    viejo del staff que da 401 y correr `php artisan security:check` contra el `.env` real (S.7.2); confirmar que el super_admin
    puede entrar.
