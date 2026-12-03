@@ -667,6 +667,13 @@ de los 330 snapshots y del codigo PHP:
   - 2026-12-03 (M4c.8, token de Expo y Web Push): IDENTICO a ExpoTokenController y WebPushSubscriptionController (validacion con
     `integer` como FILTER_VALIDATE_INT, `exists` que no corre si el campo ya fallo, `url:https`, el 204 sin registro, el updateOrCreate
     por hash que pasa el endpoint a quien lo manda y el borrado solo de la propia).
+  - 2026-12-03 (M4d.1, check-in del evento): IDENTICO a CheckinController y CheckinService (QR fijo primero y dinamico
+    `d.{asistente}.{ventana}.{32 de HMAC}` con las ventanas actual, -1, -2 y +1; reglas en el mismo orden con sus codigos; operadores
+    admin, admin_content y vendedor; Mi QR para todos menos el staff del evento; Idempotency-Key de 24 horas; puntos de check-in; bitacora
+    del asistente; webhook attendee.checked_in; dc:stats; `checkin:update` por el hub). C# ARREGLA (Kamilo 2026-12-03): el ingreso en una sola
+    operacion (de 20 escaneos a la vez entra uno; PHP dejaba entrar a todos y sumaba doble) y el aforo contado en la base (PHP llevaba un
+    contador en Redis que solo subia con este check-in; con el contador vacio, el primer ingreso lo dejaba en 1). Funcion nueva: "Registrar
+    ingreso" en el perfil del asistente.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

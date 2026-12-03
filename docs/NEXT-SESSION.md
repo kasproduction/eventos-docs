@@ -10,6 +10,30 @@
 
 ---
 
+## 2026-12-03 (sesion 61): M4c.7, M4c.8 y M4c.9 hechas (fase 4c cerrada salvo M4c.10) y M4d.1 hecha; BUG-608 y BUG-609
+
+- **Decisiones (Kamilo, decisiones.md):** M4c.7 (un solo dueno de los recordatorios, BUG-608, baneados y preferencia, texto limpio,
+  `agenda_reminder` con migracion); M4c.9 (medir las 2 lecturas y la ola de login a M4f.1, escrita por su nombre); M4d.1 (ingreso en una
+  sola operacion, aforo desde la base, boton "Registrar ingreso"). Para la retro de la fase 4 (M4f.2): lo que depende de la configuracion
+  de la maquina solo se da por verde en el MSI (BUG-607). M4c.10 queda abierta como M4a.6 y M4b.9: una semana despues del cruce en produccion.
+- **Hecho:** BUG-609 C# `e13065b`. M4c.8: C# `b78a4f1`, backend `1da84a5`. M4c.7: C# `896ead5`, backend `004c3b8`, web `391e9ea`. M4c.9: C#
+  `87ffe42` (20 rutas cruzadas, formas del OpenAPI). M4d.1: C# `61a03a7`, backend `7185298`, web `e000bb1` (con el arreglo del type check
+  de Next que tumbo el runner). Roadmap 195/238, 4c 9/10, 4d 1/12.
+- **Pruebas:** runner `47194584136` rojo solo por BUG-609 (carrera de pruebas); runner `47208785627` rojo solo en la revision de la Ayuda por
+  un error de tipos mio en `Emails.tsx` (clave armada con plantilla; `pnpm build` ahora pasa); C#, contratos, cruzadas (162) y PHP en verde en
+  los dos. Local: C# sin base 410, con base (todas) 501 y despues tiempo real, panel y check-in 386; contratos de 4c (181) y de M4d.1 (32) contra
+  C#; cruzadas de recordatorios, avisos del dispositivo y check-in con control rojo; vitest 901. Medicion MSI: `web-push-key` PHP 4623 ms / C# 3 ms
+  (CPU 31,6 / 4,0 ms); `verify-email/{token}` no valida (k6 sigue el 302).
+- **Trampas vistas:** `MSYS_NO_PATHCONV=1` rompe los scripts que llaman a `dotnet` con rutas `/c/...`; `probar-proxy-local.sh` tiene una
+  escritura fija que tiene que seguir en PHP; `tsc` local con `grep -v .next` no ve el type check de mensajes de Next (correr `pnpm build`;
+  borrar `.next/dev` si trae tipos viejos de `next dev`); `ayuda-revisar.sh` no corre en este Windows (composer del lockfile); medir una ruta
+  que redirige da 50 % de errores (k6 sigue el 302); un trabajo que recorre eventos deja el contexto fijado en el ultimo.
+- **Despliegue:** paso 4 suma `2026_12_03_130000`; paso 7 suma `Servicios__WebPush__LlavePublica`; los recordatorios salen de PHP con el C# nuevo.
+- **Sigue:** 1) mirar el runner del push de esta sesion (revisar que la Ayuda pase); 2) M4d.2 (salas y totems, `RoomCheckinService`), primero el
+  hueco; 3) pendientes: M4b.9 (es PHP: preguntar), BUG-605 en un telefono real.
+
+---
+
 ## 2026-12-03 (sesion 60): M4c.5 cerrada sin codigo y M4c.6 hecha (recibos de Expo en C#, registro de dos avisos); BUG-607
 
 - **Decisiones (Kamilo, decisiones.md):** M4c.5 se cierra sin codigo y cada correo que falta queda escrito en su tarea (M4c.7, M4d.5,

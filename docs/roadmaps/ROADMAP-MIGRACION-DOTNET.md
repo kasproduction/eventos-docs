@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 193/238
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 195/238
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -494,7 +494,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 23/50
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 25/50
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -531,7 +531,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [x] M4b.8 Cruce de rutas tras snapshots; medir `e5-e6-fotos-y-control.js` (subidas masivas a R2) **[local+medir]** — **Avance 2026-12-02 (sesion 57):** textos de error aprobados por Kamilo en la webapp (`8e4cd8e`) y la app (`733a30c`), BUG-600 a BUG-603; formas del OpenAPI de las 60 rutas de 4b (C# `7982cda`, OpenApiContraPhpTest de 91 diferencias a 0 con las rutas en la tabla); interruptor Activa de las opciones de encuesta (C# `4d74f7a`, web `a54c753`, sale con el cruce); BUG-604 (la medicion del MSI media rechazos 429: C# `f6795a4`) y medicion de las 35 lecturas de 4b con el metodo nuevo en curso. **Hecha 2026-12-02:** 62 rutas de 4b cruzadas (33 lecturas medidas con el metodo nuevo: 0 % de errores, CPU por pedido PHP 33-42 ms / C# 4-9 ms; 29 escrituras por decision de Kamilo, se miden en M4f.1), ida y vuelta con el Nginx local; las 28 de 4a con cifras nuevas que reemplazan las viejas; `VencerCanjes` recurrente y `ExpireRedemptionsJob` fuera de `routes/console.php` (regla 4); app probada en el emulador (BUG-605 abierto). El `e5-e6-fotos-y-control.js` (subidas masivas a R2) pasa a M4f.1 con las escrituras — **Al cruzar las encuestas (Kamilo 2026-11-30): prender el interruptor Activa de las opciones de encuesta en el panel** (queda escondido desde M4b.4 porque PHP no respeta `active`), con su API: `PUT` de la pregunta acepta `active` por opcion y una opcion con votos se apaga en vez de quitarse (como Intereses). Antes de agregar cada ruta a `proxy/rutas-csharp.tsv`, su forma OpenAPI con `scripts/generar-formas-de-php.py` (BUG-595). **Antes de cruzar (Kamilo 2026-12-01): revisar que cada codigo de error que C# devuelve en 4b tenga su texto en la app y en la webapp, sin mensajes genericos** (la persona nunca ve un 404 ni un codigo; lee que paso en espanol). **Al cruzar premios (M4b.6):** registrar `VencerCanjes` como recurrente cada minuto y quitar `ExpireRedemptionsJob` de `routes/console.php` en el mismo paso (es tocar PHP: se pregunta antes); mientras corran los dos, devolverian dos veces
 - [ ] M4b.9 Quitar PHP del modulo **[local]**
 
-### 4c. Autenticacion, registro y correo (5 semanas) — 8/10
+### 4c. Autenticacion, registro y correo (5 semanas) — 9/10
 - [x] M4c.1 Login con contraseña: bcrypt, conteo de fallos por cuenta (`auth.puerta`), limitadores `login` y `entry_check`, `check-email` y `verify-identity` con las mismas respuestas (`AuthController` 587 lineas, `AuthService` 284) **[local]**
   **Hecho 2026-12-02** (commits de esta sesion en eventos-api-dotnet y eventos-backend): `check-email`, `verify-identity` y `login` en C#
   (`Auth/EntradaDelAsistente`), identicos salvo lo decidido por Kamilo: el bloqueo es de quien intenta (red y correo) y no de la cuenta, y
@@ -601,11 +601,24 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   `SuscripcionDelNavegador`: el endpoint es unico en toda la plataforma). 23 contratos contra C# (19 nuevos en `AvisosDelDispositivoTest`;
   sin las rutas, 23 rojos); cruzada `AvisosDelDispositivoTest` (token y suscripcion que lee PHP, el paso de dueno y el borrado solo de la
   propia) con control rojo. Despliegue: `Servicios__WebPush__LlavePublica` en la Api.
-- [ ] M4c.9 Cruce de rutas; medir `entrar-por-la-puerta.js` y `e1-puertas-abiertas.js` (ola de login, 1.000 detras de una IP) **[local+medir]**
+- [x] M4c.9 Cruce de rutas; medir `entrar-por-la-puerta.js` y `e1-puertas-abiertas.js` (ola de login, 1.000 detras de una IP) **[local+medir]**
+  **Hecha 2026-12-03** (Kamilo, decisiones.md): 20 rutas de 4c cruzadas (C# `87ffe42`), ida y vuelta con el Nginx local sin fallas; sus formas en
+  el OpenAPI de C# (`Auth/FormasDeLaEntrada`, OpenApiContraPhpTest en 0). Medidas en el MSI las 2 lecturas: `GET /auth/web-push-key` p95
+  sostenida PHP 4623 ms / C# 3 ms, CPU por pedido PHP 31,6 ms / C# 4,0 ms, 0 % de errores; `GET /auth/verify-email/{token}` sin medir
+  (redirige a la webapp y k6 sigue el 302: 50 % de errores iguales en los dos, medicion no valida). La ola de login (`entrar-por-la-puerta.js`
+  y `e1-puertas-abiertas.js`) y las escrituras pasan a M4f.1. M4c.10 espera, como M4a.6 y M4b.9, una semana despues del cruce en produccion.
 - [ ] M4c.10 Quitar PHP del modulo **[local]**
 
-### 4d. Operacion del evento (8 semanas) — 0/12
-- [ ] M4d.1 Check-in de evento: QR estatico HMAC (`APP_QR_SECRET`, `attendee|event|timestamp`) y dinamico por ventana recortado a 32; `processCheckin` en transaccion; `checkin:update` al kiosko; `GET /me/qr`, `attendance`. Incluye el check-in manual: un boton del perfil del asistente (admin nuevo) sobre el servicio de check-in portado (decision de Kamilo 2026-10-31; no existe en Filament) **[local]**
+### 4d. Operacion del evento (8 semanas) — 1/12
+- [x] M4d.1 Check-in de evento: QR estatico HMAC (`APP_QR_SECRET`, `attendee|event|timestamp`) y dinamico por ventana recortado a 32; `processCheckin` en transaccion; `checkin:update` al kiosko; `GET /me/qr`, `attendance`. Incluye el check-in manual: un boton del perfil del asistente (admin nuevo) sobre el servicio de check-in portado (decision de Kamilo 2026-10-31; no existe en Filament) **[local]**
+  **Hecho 2026-12-03** (C# `61a03a7`, backend `7185298`, web `e000bb1`; decisiones.md, Kamilo): `GET /me/qr`, `POST /checkin` y `GET /events/{eventId}/attendance`
+  en C# (`Checkin/IngresoAlEvento` e `IngresoEndpoints`), identicos salvo el ingreso en una sola operacion (el segundo escaneo recibe
+  `QR_ALREADY_USED`) y el aforo contado en la base (Anexo B); boton "Registrar ingreso" en el perfil del asistente (`POST
+  /api/admin/v1/events/{eventId}/attendees/{attendeeId}/checkin`, reglas del escaner y linea `manual_checkin` en la bitacora). Pruebas: 32
+  contratos contra C# (25 nuevos en `CheckinTest`, escenario `checkin-con-aprobacion`; sin las rutas, 32 rojos); `Tests/Checkin/IngresoAlEventoTest`
+  (20 escaneos a la vez: entra uno; el aforo cuenta el ingreso que no paso por el escaner; el boton del panel; controles: sin la condicion entran
+  los 20, sin la bitacora, rojo); cruzada `CheckinTest` (los QR de PHP entran por C# y el de C# por PHP; PHP lee el ingreso, la bitacora y el
+  webhook) con control rojo.
 - [ ] M4d.2 Salas y totems: `RoomCheckinService::processScan` (estado en Redis con fallback a DB, toggle, debounce por evento, lock no bloqueante, auto-salida de otra sala, transaccion), totem autenticado por token cacheado, `ping` (arreglar BUG-497: incluir la sesion en curso aunque haya empezado ayer), `manifest`, `scan/batch` (4 rutas que hoy viven en `web.php` sin CSRF) **[local]** **Punto de M2.9.4 (Kamilo 2026-11-09):** guardar cada intento rechazado en la puerta (motivo, totem, hora) para que "Que le paso" lo muestre como hecho y no como aviso desde el estado actual.
 - [ ] M4d.3 Staff de puerta (10): asignaciones con aceptacion, scan y scan-batch con cache de asignacion, salas; verificaciones de asistencia (7) con `attendance:check:update` **[local]**
 - [ ] M4d.4 Auto-checkouts: `AutoCheckoutEndOfDay` (23:30), `SmartAutoCheckout` (15 min), `RoomAttendanceCalculator`, ocupacion **[local]**
@@ -615,7 +628,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [ ] M4d.8 Event Pulse (9): `pulse_token`, 8 agregaciones, `pulse/validate` para el hub **[local]** — Incluye (decision de Kamilo 2026-11-06): etiquetas en espanol para la "ultima accion" de todas las acciones de `points_log`, tambien las que no estan en la configuracion (`manual_award` de M2.8.1, `reward_redeem`, `reward_refund`, `top_photo_bonus`); hoy PHP muestra la clave con espacios
 - [ ] M4d.9 Webhooks entrantes (2) con `X-Webhook-Key` y lote en transaccion; salientes ya en C# desde M2.4.3. **Incluye cerrar BUG-503 (decision de Kamilo 2026-11-01):** (1) migracion que pasa las llaves de `webhook_api_keys` a hash (el partner sigue usando la misma llave), (2) columna con los ultimos 4 caracteres para la lista del admin, (3) texto nuevo de la especificacion descargable (sin la llave completa: "la que se mostro al crearla, termina en abcd") **[local]**
 - [ ] M4d.10 Soporte, tracking, `stories:cleanup`, `ExpireAttendeeBans`, `webhook:prune-logs`, poda de `staff_security_events` **[local]**
-- [ ] M4d.11 Cruce de rutas; medir `e7-se-cae-algo.js` (caidas con carga) y el kiosko < 100 ms **[servidor]**
+- [ ] M4d.11 Cruce de rutas; medir `e7-se-cae-algo.js` (caidas con carga) y el kiosko < 100 ms **[servidor]** — **Antes de cruzar (de M4d.1):** las formas del OpenAPI de `GET /me/qr`, `POST /checkin` y `GET /events/{eventId}/attendance` con `scripts/generar-formas-de-php.py` (como M4c.9).
 - [ ] M4d.12 Quitar PHP del modulo **[local]**
 
 ### 4e. Data Center, exportaciones y recap (6 semanas) — 1/10

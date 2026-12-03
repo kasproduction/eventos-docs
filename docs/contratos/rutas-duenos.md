@@ -114,13 +114,13 @@
 | POST | `/api/v1/auth/refresh` | C# | 2026-12-03 | sin medir |
 | POST | `/api/v1/auth/verify-email` | C# | 2026-12-03 | sin medir |
 | POST | `/api/v1/auth/logout` | C# | 2026-12-03 | sin medir |
-| GET | `/api/v1/auth/verify-email/{token}` | C# | 2026-12-03 | sin medir |
+| GET | `/api/v1/auth/verify-email/{token}` | C# | 2026-12-03 | sin medir: redirige (302) a la webapp y k6 sigue la redireccion (MSI 2026-12-03: 50 % de errores iguales en PHP y C#, medicion no valida) |
 | POST | `/api/v1/auth/forgot-password` | C# | 2026-12-03 | sin medir |
 | POST | `/api/v1/auth/reset-password` | C# | 2026-12-03 | sin medir |
 | POST | `/api/v1/auth/activate` | C# | 2026-12-03 | sin medir |
 | POST | `/api/v1/auth/register` | C# | 2026-12-03 | sin medir |
 | POST | `/api/v1/auth/expo-token` | C# | 2026-12-03 | sin medir |
-| GET | `/api/v1/auth/web-push-key` | C# | 2026-12-03 | sin medir |
+| GET | `/api/v1/auth/web-push-key` | C# | 2026-12-03 | MSI 2026-12-03: p95 sostenida PHP 4623 ms / C# 3 ms; CPU por pedido PHP 31.59 ms / C# 4.02 ms; errores PHP 0.0 % / C# 0.0 % |
 | POST | `/api/v1/auth/web-push-subscription` | C# | 2026-12-03 | sin medir |
 | DELETE | `/api/v1/auth/web-push-subscription` | C# | 2026-12-03 | sin medir |
 | PATCH | `/api/v1/me/email` | C# | 2026-12-03 | sin medir |
