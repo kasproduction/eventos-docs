@@ -106,6 +106,26 @@
 | POST | `/api/v1/events/{eventId}/wall/{postId}/comments` | C# | 2026-12-02 | escribe: se mide en el servidor real (M4f.1); cruzada porque las lecturas de su modulo salen mejor que PHP (Kamilo 2026-12-02) |
 | DELETE | `/api/v1/events/{eventId}/wall/{postId}/like` | C# | 2026-12-02 | escribe: se mide en el servidor real (M4f.1); cruzada porque las lecturas de su modulo salen mejor que PHP (Kamilo 2026-12-02) |
 | PUT | `/api/v1/me/registration-fields` | C# | 2026-12-02 | escribe: se mide en el servidor real (M4f.1); cruzada porque las lecturas de su modulo salen mejor que PHP (Kamilo 2026-12-02) |
+| POST | `/api/v1/auth/check-email` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/verify-identity` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/login` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/magic-link` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/verify-magic-link` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/refresh` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/verify-email` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/logout` | C# | 2026-12-03 | sin medir |
+| GET | `/api/v1/auth/verify-email/{token}` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/forgot-password` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/reset-password` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/activate` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/register` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/expo-token` | C# | 2026-12-03 | sin medir |
+| GET | `/api/v1/auth/web-push-key` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/auth/web-push-subscription` | C# | 2026-12-03 | sin medir |
+| DELETE | `/api/v1/auth/web-push-subscription` | C# | 2026-12-03 | sin medir |
+| PATCH | `/api/v1/me/email` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/public/events/{slug}/register` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/public/handoff` | C# | 2026-12-03 | sin medir |
 
 Ademas, todo `/api/admin/v1/*` es de C# (API del admin nuevo, M2.1.4): Nginx manda el prefijo entero
 (`proxy/nginx-api.conf`), sin pasar por esta tabla.

@@ -631,7 +631,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [ ] M4e.9 Quitar PHP del modulo **[local]**
 
 ### 4f. Cierre de la fase (hito 3) — 0/2
-- [ ] M4f.1 Medicion del hito 3 en el servidor real (C# casi todo) con los k6 de agosto; numero anotado aqui **[servidor]**
+- [ ] M4f.1 Medicion del hito 3 en el servidor real (C# casi todo) con los k6 de agosto; numero anotado aqui **[servidor]** — **Incluye (Kamilo):** las 29 escrituras de 4b y el `e5-e6-fotos-y-control.js` (subidas masivas a R2) que dejo M4b.8, y las escrituras de 4c con la ola de login que dejo M4c.9 (2026-12-03): `tests/load/entrar-por-la-puerta.js` (por la webapp: ingreso, sesion y renderizado) y `tests/load/e1-puertas-abiertas.js` (la app abriendo con el socket; 1.000 detras de una IP), que piden la webapp y el hub levantados.
 Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filament entran (PENDIENTES §8, lab Panel nuevo contra Filament)
 - [ ] M4f.2 Retro de la fase 4 **[local]** — **Contar (Kamilo 2026-12-02, BUG-604):** el medidor del MSI no avisaba cuando su medicion era invalida (con 10 personas, la mitad o mas de los pedidos eran 429 y el resumen no mostraba los errores); se cruzaron 28 rutas de 4a con esas cifras. Desde `f6795a4` la linea trae los errores y dice "MEDICION NO VALIDA" con mas de 1 % **Contar (Kamilo 2026-12-03, BUG-607):** las cruzadas del registro pasaron en Windows y fallaron en el MSI porque el prefijo de la
   cache de PHP sale del `.env` de cada maquina; lo que depende de la configuracion de la maquina solo se da por verde en el MSI (en local
