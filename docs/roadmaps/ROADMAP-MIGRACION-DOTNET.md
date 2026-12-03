@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 186/238
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 189/238
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -494,7 +494,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 16/50
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 19/50
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -531,7 +531,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [x] M4b.8 Cruce de rutas tras snapshots; medir `e5-e6-fotos-y-control.js` (subidas masivas a R2) **[local+medir]** — **Avance 2026-12-02 (sesion 57):** textos de error aprobados por Kamilo en la webapp (`8e4cd8e`) y la app (`733a30c`), BUG-600 a BUG-603; formas del OpenAPI de las 60 rutas de 4b (C# `7982cda`, OpenApiContraPhpTest de 91 diferencias a 0 con las rutas en la tabla); interruptor Activa de las opciones de encuesta (C# `4d74f7a`, web `a54c753`, sale con el cruce); BUG-604 (la medicion del MSI media rechazos 429: C# `f6795a4`) y medicion de las 35 lecturas de 4b con el metodo nuevo en curso. **Hecha 2026-12-02:** 62 rutas de 4b cruzadas (33 lecturas medidas con el metodo nuevo: 0 % de errores, CPU por pedido PHP 33-42 ms / C# 4-9 ms; 29 escrituras por decision de Kamilo, se miden en M4f.1), ida y vuelta con el Nginx local; las 28 de 4a con cifras nuevas que reemplazan las viejas; `VencerCanjes` recurrente y `ExpireRedemptionsJob` fuera de `routes/console.php` (regla 4); app probada en el emulador (BUG-605 abierto). El `e5-e6-fotos-y-control.js` (subidas masivas a R2) pasa a M4f.1 con las escrituras — **Al cruzar las encuestas (Kamilo 2026-11-30): prender el interruptor Activa de las opciones de encuesta en el panel** (queda escondido desde M4b.4 porque PHP no respeta `active`), con su API: `PUT` de la pregunta acepta `active` por opcion y una opcion con votos se apaga en vez de quitarse (como Intereses). Antes de agregar cada ruta a `proxy/rutas-csharp.tsv`, su forma OpenAPI con `scripts/generar-formas-de-php.py` (BUG-595). **Antes de cruzar (Kamilo 2026-12-01): revisar que cada codigo de error que C# devuelve en 4b tenga su texto en la app y en la webapp, sin mensajes genericos** (la persona nunca ve un 404 ni un codigo; lee que paso en espanol). **Al cruzar premios (M4b.6):** registrar `VencerCanjes` como recurrente cada minuto y quitar `ExpireRedemptionsJob` de `routes/console.php` en el mismo paso (es tocar PHP: se pregunta antes); mientras corran los dos, devolverian dos veces
 - [ ] M4b.9 Quitar PHP del modulo **[local]**
 
-### 4c. Autenticacion, registro y correo (5 semanas) — 1/10
+### 4c. Autenticacion, registro y correo (5 semanas) — 4/10
 - [x] M4c.1 Login con contraseña: bcrypt, conteo de fallos por cuenta (`auth.puerta`), limitadores `login` y `entry_check`, `check-email` y `verify-identity` con las mismas respuestas (`AuthController` 587 lineas, `AuthService` 284) **[local]**
   **Hecho 2026-12-02** (commits de esta sesion en eventos-api-dotnet y eventos-backend): `check-email`, `verify-identity` y `login` en C#
   (`Auth/EntradaDelAsistente`), identicos salvo lo decidido por Kamilo: el bloqueo es de quien intenta (red y correo) y no de la cuenta, y
@@ -539,9 +539,11 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   socket). 39 contratos contra C# (37 verdes, 2 solo de PHP; sin el cambio, 37 rojos); prueba con base 3/3 con control rojo; 3 cruzadas
   (PHP acepta el token y el enlace firmado de C#, ve la invitacion de stand enlazada) con control rojo. Anexo B. Sin cruzar en el proxy:
   se cruza con el resto de 4c.
-- [ ] M4c.2 Emision de tokens: misma tabla, mismo formato `id|secreto`, `expires_at` 7 dias, ficha `socketauth:t:*` con el mismo JSON, invitaciones de stand enlazadas al activar **[local]**
+- [x] M4c.2 Emision de tokens: misma tabla, mismo formato `id|secreto`, `expires_at` 7 dias, ficha `socketauth:t:*` con el mismo JSON, invitaciones de stand enlazadas al activar **[local]**
   Avance 2026-12-02: la emision y la ficha ya se usan en el login, el magic link, refresh y activar, y las invitaciones de stand se enlazan al activar (M4c.1 y M4c.3); falta el registro (M4c.4).
-- [ ] M4c.3 Magic link (SHA-256, 15 min, un solo uso), `refresh` rotando, `logout` revocando ficha, reset y verificacion de correo, registro con invitacion (`activate`) **[local]** — **Incluye `PATCH /me/email` (desde M4b.1, 2026-11-28):** "¿No es tu correo? Corrígelo" de la confirmacion del registro (`ChangeEmailController`): solo cuenta nueva sin usar, anula los enlaces que fueron al correo equivocado y manda uno al bueno (`MagicLinkService::send`); sus contratos ya existen (`PATCH me/email (cuenta ya usada)` y el 429)
+  **Cerrada 2026-12-03** con M4c.4: el registro de la app y el pase del widget emiten por la misma pieza (`EmisionDeTokens`, `mobile` con
+  vencimiento y `widget-handoff` sin el, como createToken de PHP); el registro no enlaza invitaciones de stand (BUG-404, igual a PHP).
+- [x] M4c.3 Magic link (SHA-256, 15 min, un solo uso), `refresh` rotando, `logout` revocando ficha, reset y verificacion de correo, registro con invitacion (`activate`) **[local]** — **Incluye `PATCH /me/email` (desde M4b.1, 2026-11-28):** "¿No es tu correo? Corrígelo" de la confirmacion del registro (`ChangeEmailController`): solo cuenta nueva sin usar, anula los enlaces que fueron al correo equivocado y manda uno al bueno (`MagicLinkService::send`); sus contratos ya existen (`PATCH me/email (cuenta ya usada)` y el 429)
   **3a hecha 2026-12-02** (commits de esta sesion): magic link, refresh, logout, verificar el correo, olvide la clave y restablecerla en C#
   (`Auth/SesionYClaveDelAsistente`), identicos salvo el enlace de un solo uso en una sola operacion (Kamilo, Anexo B). 46 contratos contra C#
   (sin las rutas, 45 rojos); prueba con base de 20 pedidos a la vez (control: entran los 20); 2 cruzadas (PHP acepta el enlace y el codigo de
@@ -549,14 +551,20 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   **3b (sin el registro) hecha 2026-12-02**: `activate` y `PATCH /me/email` en C# (`Auth/CuentaDelAsistente`), identicos. 19 contratos contra
   C# (sin las rutas, 19 rojos); 2 cruzadas (la cuenta activada entra por el login de PHP con consentimiento e invitacion de stand; el correo
   corregido y su enlace los acepta PHP) con control rojo. `POST /auth/register` pasa a M4c.4: usa el mismo `AuthService::register` que el
-  registro publico y ese nucleo se porta y se prueba una sola vez.
-- [ ] M4c.4 Registro de la app (`POST /auth/register`, desde M4c.3) y registro publico de la landing y el widget: Turnstile, cupo y codigo con lock, limitador `public_register`, handoff de un solo uso (`reg-handoff:*`), un solo correo `welcome_access` **[local]**
+  registro publico y ese nucleo se porta y se prueba una sola vez. **Cerrada 2026-12-03:** el registro quedo hecho en M4c.4a.
+- [x] M4c.4 Registro de la app (`POST /auth/register`, desde M4c.3) y registro publico de la landing y el widget: Turnstile, cupo y codigo con lock, limitador `public_register`, handoff de un solo uso (`reg-handoff:*`), un solo correo `welcome_access` **[local]**
   Partida en 4a y 4b (Kamilo 2026-12-03, decisiones.md); 4b suma `POST /public/handoff`.
   **4a hecha 2026-12-03**: `POST /auth/register` en C# (`Auth/RegistroDelAsistente`, con el nucleo que usa 4b), identico salvo la regla `date`
   (Anexo B); correos `welcome` (con adjunto `.ics`: los correos de C# ya llevan adjuntos) y `registration_pending`. 42 contratos contra C#
   (40 nuevos en `RegistroTest`, 9 escenarios `registro-*`; sin la ruta, 40 rojos); `Tests/Auth/RegistroTest` (reglas contra PHP, la fecha y
   dos carreras de 20 con control rojo); 3 cruzadas (cuenta, rol, QR, consentimiento, campos, codigo, webhook y `dc:stats` que lee PHP; correos
   y calendario iguales; verificacion aceptada por PHP; pendiente) con control rojo.
+  **4b hecha 2026-12-03, M4c.4 cerrada**: `POST /public/events/{slug}/register` y `POST /public/handoff` en C#
+  (`Auth/RegistroDelAsistente`, `PaseDelRegistro`, `Turnstile`), identicos salvo el pase de un solo uso en una sola operacion y el
+  pendiente sin token (Anexo B). 35 contratos contra C# (32 nuevos en `RegistroPublicoTest`; sin las rutas, 35 rojos);
+  `Tests/Auth/RegistroPublicoTest` (Turnstile y 20 a la vez con el mismo pase, controles rojos); 3 cruzadas (el pase de C# lo lee PHP y
+  el de PHP lo cobra C#; `welcome_access` y su calendario iguales y PHP entra con el enlace de 24 horas; el enlace de quien ya tenia
+  cuenta igual al de PHP y el pendiente sin token) con control rojo. Despliegue: `Servicios__Turnstile__Secreto` (paso 7).
 - [ ] M4c.5 Correo en C#: MailKit, 20 mailables con plantillas por evento y `{{placeholders}}`, `EmailLayout`, SMTP por organizacion, dos colas (`mail-priority`, `mail`) en Hangfire con limitador por segundo compartido, `retryUntil`, `email_logs`. El outbox de M2.2.5 y su job de PHP desaparecen aqui: C# manda directo y PHP deja de mandar correo **[local]**
 - [ ] M4c.6 Push: Expo (`exp.host`) con recibos cada 5 min, Web Push con VAPID, preferencias por tipo, push silencioso al cambiar modulos **[local]** — **Parcialmente adelantada a M2.3.2c** (Kamilo 2026-10-27, regla 6 reforzada): envio por Expo y Web Push con VAPID, preferencias por persona y los mismos logs, para el aviso de cambio de hora de una sesion. Aqui queda el resto (recibos, recordatorios, programadas, push silencioso). Al portar el push completo, el aviso de cambio de horario (`session_changed`) entra a `push_notification_logs` (hoy PHP no lo registra: la tabla no acepta ese tipo; en M2.3.2c C# lo deja igual). Tambien entra aqui (auditoria 7, Kamilo 2026-10-30): el aviso de agenda retrasada escribe `push_notification_logs` **Ultimo punto (Kamilo 2026-11-01, M2.4.2):** cuando ya no quede en PHP ningun envio de push (programadas, recordatorios de agenda, anuncios, `NotificationController`, push silencioso, avisos de `SessionConfigController`) y todos los de C# salten a los baneados, C# deja de borrar el token de Expo y las suscripciones de Web Push al banear, y el "Acceso restaurado" del desbaneo y del vencimiento llega. **Anotado (Kamilo 2026-11-02, M2.5.1b):** `CheckExpoReceiptsJob` (recibos de Expo cada 5 minutos sobre los tickets de `push_notification_logs`) pasa a C# en esta tarea y sale de `routes/console.php` en el mismo despliegue; hasta entonces PHP procesa tambien los tickets que deja C# (M2.5.1b).
 - [ ] M4c.7 Recordatorios: `SendAgendaReminders` (1 min), `SendSessionReminders` (5 min), `SendEventReminders` (08:00), `SendSessionChangedNotification`; cada una se quita de `routes/console.php` al pasar. `DispatchScheduledNotifications` ya no esta aqui: pasa a C# en M2.5.2 **[local]**

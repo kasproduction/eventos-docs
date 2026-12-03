@@ -272,7 +272,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `__SecretoInterno`, `Servicios__Kiosko__Url`, `Correo__Host` (smtp.resend.com), `Correo__Puerto` (465),
    `Correo__Seguridad` (ssl), `Correo__Usuario` (resend), `Correo__Clave`, `Correo__DesdeCorreo`, `Correo__DesdeNombre`,
    opcional `Correo__EnviosPorSegundo` (8), `Almacen__R2__Key/Secret/Bucket/Endpoint/PublicUrl`, `Almacen__RutaPublica`,
-   `Sentry__Dsn`, `ASPNETCORE_ENVIRONMENT=Production` y, si se cambian, los limites `Puerta__*`.
+   `Sentry__Dsn`, `ASPNETCORE_ENVIRONMENT=Production`, `Servicios__Turnstile__Secreto` (la misma `TURNSTILE_SECRET_KEY` de PHP:
+   sin ella el registro publico de C# no pide el CAPTCHA, M4c.4b) y, si se cambian, los limites `Puerta__*`.
    **Torre de control (M2.9.1):** `Torre__RegistroDeNginx` (por defecto `/var/log/nginx/eventos-api.log`; el usuario de la Api
    tiene que poder leerlo: sumarlo al grupo `adm`), `Torre__PoolDeFpm` (por defecto `/etc/php/8.3/fpm/pool.d/www.conf`),
    `Torre__PrefijoDeRedisDePhp` (el `REDIS_PREFIX` de Laravel, por defecto `eventos_database_`), `Torre__BaseDeRedisDePhp` (0) y

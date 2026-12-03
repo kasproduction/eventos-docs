@@ -106,4 +106,4 @@
 | `VAPID_SUBJECT` | services | **si** | En el Worker de C#: `Servicios:WebPush:Asunto` (el `mailto:` de PHP) |
 | `WEBAPP_INTERNAL_URLS` | services | **si** | Soltar el marco de la webapp (`InvalidationService`). En C#: `Servicios:Webapp:UrlsInternas`, en la Api y el Worker (M2.5.2) |
 | `WEBAPP_INTERNAL_SECRET` | services | **si** | Ver punto 3. En C#: `Servicios:Webapp:SecretoInterno`, en la Api y el Worker (M2.5.2) |
-| `TURNSTILE_SECRET_KEY` | services | **si** | Registro publico (hoy llaves de prueba, PENDIENTES §3) |
+| `TURNSTILE_SECRET_KEY` | services | **si** | Registro publico (hoy llaves de prueba, PENDIENTES §3). En C#: `Servicios:Turnstile:Secreto` (`Servicios__Turnstile__Secreto`), mismo valor (M4c.4b); sin ella el registro publico de C# no pide el CAPTCHA |

@@ -639,6 +639,16 @@ de los 330 snapshots y del codigo PHP:
     todo lo que entiende `strtotime`. Prueba: `Tests/Auth/RegistroTest` (url, numeric y boolean contra lo que da el Validator de PHP; la
     fecha; 20 a la vez por el ultimo lugar y por el ultimo uso de un codigo: entra uno); controles: sin el `FOR UPDATE` entran los 20, sin la
     condicion del UPDATE el codigo se gasta 20 veces.
+  - 2026-12-03 (M4c.4b, registro publico y pase): IDENTICO a PublicRegistrationController, PublicRegisterRequest (correo con strtolower y
+    trim, solo ASCII; sin contraseña ni `unique`), TurnstileVerifier (solo con llave; Cloudflare caido o 5xx deja pasar) y
+    PublicHandoffController: `registered`, `pending` y `existing` con sus codigos y formas, el enlace de 15 minutos a quien ya tenia
+    cuenta (al staff no), `welcome_access` con el enlace de 24 horas y su calendario (o la bienvenida sola si no se emite el enlace), el
+    pase en la cache de PHP con la misma clave y el mismo `serialize()` (el de PHP lo cobra C# y al reves), el 410 `handoff_invalid` y el
+    token `widget-handoff` sin vencimiento propio. C# ARREGLA (decision mia, como el enlace magico de Kamilo del 2026-12-02): (1) el
+    pase se cobra en una sola operacion (GETDEL): de 20 pedidos a la vez con el mismo pase uno lo cobra (PHP: get y forget en dos
+    pasos); (2) el registro pendiente no crea el token que PHP crea y borra enseguida (PHP deja viva su ficha `socketauth:t:*` hasta
+    que vence; la respuesta es la misma). Pruebas: `Tests/Auth/RegistroPublicoTest` (Turnstile en sus cinco casos; 20 a la vez con el
+    mismo pase); controles: Cloudflare caido cierra el registro, rojo; pase en dos pasos, rojo.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
