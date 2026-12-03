@@ -10,6 +10,29 @@
 
 ---
 
+## 2026-12-03 (sesion 60): M4c.5 cerrada sin codigo y M4c.6 hecha (recibos de Expo en C#, registro de dos avisos); BUG-607
+
+- **Decisiones (Kamilo, decisiones.md):** M4c.5 se cierra sin codigo y cada correo que falta queda escrito en su tarea (M4c.7, M4d.5,
+  M4e.5). M4c.6: los recibos de Expo con un solo dueno (C#; `CheckExpoReceiptsJob` sale de PHP), el cambio de horario y la agenda
+  retrasada se registran en `push_notification_logs` con la migracion que amplia el enum, las preferencias por tipo van a PENDIENTES
+  como idea y el ultimo punto del push a M4d.7.
+- **Hecho:** BUG-607 (las cruzadas usan el prefijo de cache que usa PHP en esa maquina): C# `07580d5`. M4c.6: C# `b1ebd5c`
+  (`RecibosDeExpo`, `PushALosAsistentes` con registro, "Que le paso" e historial con el titulo de la sesion), backend `f71fd1a`
+  (migracion `2026_12_03_120000`, fuera `CheckExpoReceiptsJob`), web `791575b` (etiquetas). Roadmap 191/238, 4c 6/10.
+- **Pruebas:** runner `47179075583` rojo solo por BUG-607 (todo lo demas verde: C# 396 y 481 con base, contratos, PHP 1375); arreglo con
+  control (con `CACHE_PREFIX=msi_` las 6 cruzadas del registro en verde; sin el arreglo, las mismas 2 rojas). M4c.6: C# sin base 396, con
+  base todas las MySql en verde (483) tras ajustar `CicloDeLaSesionTest` y `QueLePasoTest`; controles rojos en `RecibosDeExpoTest` (sin
+  la ventana), `AvisoDeCambioDeHorarioTest` (otro tipo), `QueLePasoTest` (sin el titulo) y en las cruzadas (19 en verde: recibos, ciclo,
+  sesiones, anuncios); PHP notificaciones 26; vitest 901. Runner `47194584136` en curso con todo esto.
+- **Trampas vistas:** un trabajo recurrente de C# que recorre eventos deja el `EventosDb` fijado en el ultimo: en una prueba que reusa el
+  contexto, volver a fijar el evento. `create()` de PHP ignora `created_at` en `PushNotificationLog` (forceFill). "Que le paso" agrupa 3
+  push seguidas: las filas de prueba nuevas van a otra hora.
+- **Despliegue:** paso 4, la migracion `2026_12_03_120000` antes del C# nuevo, y PHP y C# nuevos juntos por los recibos de Expo.
+- **Sigue:** 1) mirar el runner `47194584136`; 2) M4c.7 (recordatorios: agenda, sesiones y evento, con los correos `session_reminder` y
+  `reminder_24h`), primero el hueco; 3) pendientes de antes: M4b.9 (es PHP: preguntar) y BUG-605 en un telefono real.
+
+---
+
 ## 2026-12-03 (sesion 59): M4c.4 hecha (registro de la app, registro publico y pase en C#); M4c.2 y M4c.3 cerradas
 
 - **Decisiones (Kamilo, decisiones.md):** M4c.4 en 4a (app) y 4b (publico, con `POST /public/handoff`, que sume yo); la regla `date`
