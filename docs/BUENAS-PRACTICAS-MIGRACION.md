@@ -657,6 +657,16 @@ de los 330 snapshots y del codigo PHP:
     `notification_id` = la sesion; migracion que amplia el enum) y llevan `log_id` en los datos como los anuncios (la app lo marca abierto);
     PHP no los registraba. Pruebas: `Tests/Trabajos/RecibosDeExpoTest`, `AvisoDeCambioDeHorarioTest`, `Admin/QueLePasoTest`; cruzadas
     `RecibosDeExpoTest`, `CicloDeLaSesionTest`, `SesionesTest`, `AnunciosTest`.
+  - 2026-12-03 (M4c.7, recordatorios): IDENTICO a SendAgendaRemindersJob (DEFAULTS con `reminder_config`, ventanas de 1 a 60 con el (int)
+    de PHP, mas o menos un minuto, la marca `agenda_reminder_{sesion}_{min}m` de 10 minutos en la cache de PHP, sin canceladas ni
+    borradas, los datos `{event_id, type, sessionId, window}`), SendSessionRemindersJob (55 a 65 minutos, `session_reminder`) y
+    SendEventRemindersJob (08:00, eventos activos de manana, aprobados, `reminder_24h`), con `email_event_reminders`. C# ARREGLA (Kamilo
+    2026-12-03): BUG-608 (una marca por sesion, el correo sale una vez), salta a los baneados en los tres, el push respeta
+    `push_session_reminders`, texto limpio sin emoji y con coma ("1 minuto" en singular), fila `agenda_reminder` con su `log_id`, la marca
+    en una sola operacion (SET NX) y recorre los eventos uno por uno.
+  - 2026-12-03 (M4c.8, token de Expo y Web Push): IDENTICO a ExpoTokenController y WebPushSubscriptionController (validacion con
+    `integer` como FILTER_VALIDATE_INT, `exists` que no corre si el campo ya fallo, `url:https`, el 204 sin registro, el updateOrCreate
+    por hash que pasa el endpoint a quien lo manda y el borrado solo de la propia).
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

@@ -3,6 +3,24 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-03 — M4c.7: recordatorios en C# (sesion 61)
+
+### BUG-608: El correo de recordatorio de la sesion favorita llega dos veces (RESUELTO en C#; PHP sale del programador)
+- **Severidad propuesta:** MEDIA (lo ve cada asistente con favoritas, en cada sesion)
+- **Que pasa:** `SendSessionRemindersJob` corre cada 5 minutos y busca sesiones que empiezan en 55 a 65 minutos: una ventana de 10 con
+  vueltas cada 5, asi que cada sesion cae en dos vueltas seguidas y no hay marca de enviado.
+- **Visto:** 2026-12-03, leyendo el trabajo para M4c.7.
+- **Arreglo (C#, M4c.7, decision de Kamilo):** una marca por sesion en Redis (SET NX, 2 horas). Prueba:
+  `Tests/Trabajos/RecordatoriosTest.El_correo_de_la_sesion_sale_una_vez_aunque_la_sesion_caiga_en_dos_vueltas`; control sin la marca, rojo.
+
+### BUG-609: `ReinicioDeContratosTest` falla a veces en el MSI con `event_sessions` distinta (ARREGLADO, de pruebas)
+- **Severidad propuesta:** BAJA (solo pruebas)
+- **Que pasa:** compara la base de trabajo con la de referencia y corria en paralelo con `FiltroPorEventoTest`, que agrega y borra una
+  sesion del evento 2 en la referencia; las dos estaban fuera de la coleccion que corre en serie.
+- **Visto:** 2026-12-03, runner `47194584136` (solo esa prueba roja; en local la suite completa paso).
+- **Arreglo:** las dos van en la coleccion `EscribeEnLaBaseSembrada`. Sin control reproducible a voluntad (es una carrera); la causa
+  quedo a la vista en el codigo.
+
 ## 2026-12-03 — M4c.4: registro en C# (sesion 59)
 
 ### BUG-607: En el MSI, las cruzadas que leen la cache de PHP no encuentran lo que escribe C# (ARREGLADO, de pruebas)

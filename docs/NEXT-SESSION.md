@@ -301,7 +301,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `2026_11_06_120000` (`events.badge_tags`) y `2026_11_30_120000` (`live_poll_options.active`, M4b.4: C# no muestra la opcion
    apagada; la columna nace en 1 para todas) y `2026_12_02_120000` (`session_favorites.in_person`, M4b.7a: Asistire presencialmente;
    nace en 0) y `2026_12_03_120000` (`push_notification_logs.notification_type` suma `session_changed` y `agenda_delayed`, M4c.6: sin
-   ella el aviso de cambio de horario de C# falla al registrar). Todas van ANTES del C# nuevo. **Recibos de Expo (M4c.6):**
+   ella el aviso de cambio de horario de C# falla al registrar) y `2026_12_03_130000` (suma `agenda_reminder`, M4c.7). Todas van
+   ANTES del C# nuevo. **Recordatorios (M4c.7):** los tres salieron de `routes/console.php`; los corre el Worker de C#: PHP y C# nuevos juntos. **Recibos de Expo (M4c.6):**
    `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
    viejo del staff que da 401 y correr `php artisan security:check` contra el `.env` real (S.7.2); confirmar que el super_admin
@@ -322,7 +323,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `__SecretoInterno`, `Servicios__Kiosko__Url`, `Correo__Host` (smtp.resend.com), `Correo__Puerto` (465),
    `Correo__Seguridad` (ssl), `Correo__Usuario` (resend), `Correo__Clave`, `Correo__DesdeCorreo`, `Correo__DesdeNombre`,
    opcional `Correo__EnviosPorSegundo` (8), `Almacen__R2__Key/Secret/Bucket/Endpoint/PublicUrl`, `Almacen__RutaPublica`,
-   `Sentry__Dsn`, `ASPNETCORE_ENVIRONMENT=Production`, `Servicios__Turnstile__Secreto` (la misma `TURNSTILE_SECRET_KEY` de PHP:
+   `Sentry__Dsn`, `ASPNETCORE_ENVIRONMENT=Production`, `Servicios__WebPush__LlavePublica` (la `VAPID_PUBLIC_KEY`, para `GET /auth/web-push-key`,
+   M4c.8), `Servicios__Turnstile__Secreto` (la misma `TURNSTILE_SECRET_KEY` de PHP:
    sin ella el registro publico de C# no pide el CAPTCHA, M4c.4b) y, si se cambian, los limites `Puerta__*`.
    **Torre de control (M2.9.1):** `Torre__RegistroDeNginx` (por defecto `/var/log/nginx/eventos-api.log`; el usuario de la Api
    tiene que poder leerlo: sumarlo al grupo `adm`), `Torre__PoolDeFpm` (por defecto `/etc/php/8.3/fpm/pool.d/www.conf`),

@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 191/238
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 193/238
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -494,7 +494,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 21/50
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 23/50
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -531,7 +531,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [x] M4b.8 Cruce de rutas tras snapshots; medir `e5-e6-fotos-y-control.js` (subidas masivas a R2) **[local+medir]** — **Avance 2026-12-02 (sesion 57):** textos de error aprobados por Kamilo en la webapp (`8e4cd8e`) y la app (`733a30c`), BUG-600 a BUG-603; formas del OpenAPI de las 60 rutas de 4b (C# `7982cda`, OpenApiContraPhpTest de 91 diferencias a 0 con las rutas en la tabla); interruptor Activa de las opciones de encuesta (C# `4d74f7a`, web `a54c753`, sale con el cruce); BUG-604 (la medicion del MSI media rechazos 429: C# `f6795a4`) y medicion de las 35 lecturas de 4b con el metodo nuevo en curso. **Hecha 2026-12-02:** 62 rutas de 4b cruzadas (33 lecturas medidas con el metodo nuevo: 0 % de errores, CPU por pedido PHP 33-42 ms / C# 4-9 ms; 29 escrituras por decision de Kamilo, se miden en M4f.1), ida y vuelta con el Nginx local; las 28 de 4a con cifras nuevas que reemplazan las viejas; `VencerCanjes` recurrente y `ExpireRedemptionsJob` fuera de `routes/console.php` (regla 4); app probada en el emulador (BUG-605 abierto). El `e5-e6-fotos-y-control.js` (subidas masivas a R2) pasa a M4f.1 con las escrituras — **Al cruzar las encuestas (Kamilo 2026-11-30): prender el interruptor Activa de las opciones de encuesta en el panel** (queda escondido desde M4b.4 porque PHP no respeta `active`), con su API: `PUT` de la pregunta acepta `active` por opcion y una opcion con votos se apaga en vez de quitarse (como Intereses). Antes de agregar cada ruta a `proxy/rutas-csharp.tsv`, su forma OpenAPI con `scripts/generar-formas-de-php.py` (BUG-595). **Antes de cruzar (Kamilo 2026-12-01): revisar que cada codigo de error que C# devuelve en 4b tenga su texto en la app y en la webapp, sin mensajes genericos** (la persona nunca ve un 404 ni un codigo; lee que paso en espanol). **Al cruzar premios (M4b.6):** registrar `VencerCanjes` como recurrente cada minuto y quitar `ExpireRedemptionsJob` de `routes/console.php` en el mismo paso (es tocar PHP: se pregunta antes); mientras corran los dos, devolverian dos veces
 - [ ] M4b.9 Quitar PHP del modulo **[local]**
 
-### 4c. Autenticacion, registro y correo (5 semanas) — 6/10
+### 4c. Autenticacion, registro y correo (5 semanas) — 8/10
 - [x] M4c.1 Login con contraseña: bcrypt, conteo de fallos por cuenta (`auth.puerta`), limitadores `login` y `entry_check`, `check-email` y `verify-identity` con las mismas respuestas (`AuthController` 587 lineas, `AuthService` 284) **[local]**
   **Hecho 2026-12-02** (commits de esta sesion en eventos-api-dotnet y eventos-backend): `check-email`, `verify-identity` y `login` en C#
   (`Auth/EntradaDelAsistente`), identicos salvo lo decidido por Kamilo: el bloqueo es de quien intenta (red y correo) y no de la cuenta, y
@@ -585,8 +585,22 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   Expo caido; control sin la ventana, rojo), `AvisoDeCambioDeHorarioTest` (las filas y el `log_id`; control con otro tipo, rojo),
   `QueLePasoTest` (los dos avisos con su titulo; control, rojo); cruzadas `RecibosDeExpoTest` nueva y `CicloDeLaSesionTest`,
   `SesionesTest` y `AnunciosTest` ampliadas (PHP lee las filas de C#; los recibos de C# marcan lo que dejo PHP) con control rojo.
-- [ ] M4c.7 Recordatorios: `SendAgendaReminders` (1 min), `SendSessionReminders` (5 min), `SendEventReminders` (08:00), `SendSessionChangedNotification`; cada una se quita de `routes/console.php` al pasar. `DispatchScheduledNotifications` ya no esta aqui: pasa a C# en M2.5.2 **[local]** — **Correos (de M4c.5, Kamilo 2026-12-03):** aqui se portan `session_reminder` (`SessionReminderMail`, de `SendSessionRemindersJob`) y `reminder_24h` (`EventReminderMail`, de `SendEventRemindersJob`) como `TiposDeCorreo` de C#, con su cruzada (asunto y HTML iguales a los mailables de PHP)
-- [ ] M4c.8 Web Push subscription y Expo token (3 + 1 rutas) **[local]**
+- [x] M4c.7 Recordatorios: `SendAgendaReminders` (1 min), `SendSessionReminders` (5 min), `SendEventReminders` (08:00), `SendSessionChangedNotification`; cada una se quita de `routes/console.php` al pasar. `DispatchScheduledNotifications` ya no esta aqui: pasa a C# en M2.5.2 **[local]** — **Correos (de M4c.5, Kamilo 2026-12-03):** aqui se portan `session_reminder` (`SessionReminderMail`, de `SendSessionRemindersJob`) y `reminder_24h` (`EventReminderMail`, de `SendEventRemindersJob`) como `TiposDeCorreo` de C#, con su cruzada (asunto y HTML iguales a los mailables de PHP)
+  **Hecho 2026-12-03** (decisiones.md, Kamilo): los tres con un solo dueno en el Worker de C#: `Trabajos/Push/RecordatoriosDeAgenda` (cada
+  minuto, ventanas de `reminder_config`, la marca de la cache de PHP con SET NX), `Trabajos/Correo/RecordatoriosPorCorreo` (sesion cada 5
+  minutos y evento a las 08:00 de Colombia) y los correos `session_reminder` y `reminder_24h`; sus lineas salen de `routes/console.php`
+  (las clases de PHP se quedan hasta M4c.10: Filament usa `SendAgendaRemindersJob::DEFAULTS` y las pruebas las usan). Arreglos: BUG-608
+  (el correo de la sesion salia dos veces), saltan a los baneados, el push respeta `push_session_reminders`, texto limpio sin emoji y con
+  coma ("1 minuto" en singular), y cada push deja su fila `agenda_reminder` (migracion `2026_12_03_130000`) que "Que le paso" y el
+  historial muestran. Pruebas: `Tests/Trabajos/RecordatoriosTest` (ventanas como PHP, texto, una vez por ventana, apagado y ventanas
+  propias, BUG-608, la vispera; controles: sin la marca de la sesion, sin el filtro de baneados y sin la marca de la agenda, rojos); cruzada
+  `RecordatoriosTest` (config de PHP, la fila y el log_id, correos iguales a los mailables, baneada sin correo) con control rojo.
+- [x] M4c.8 Web Push subscription y Expo token (3 + 1 rutas) **[local]**
+  **Hecho 2026-12-03**: `POST /auth/expo-token`, `GET /auth/web-push-key`, `POST` y `DELETE /auth/web-push-subscription` en C#
+  (`Auth/AvisosDelDispositivo`), identicos (con `url:https` como `Str::isUrl` con protocolos y el cruce con nombre
+  `SuscripcionDelNavegador`: el endpoint es unico en toda la plataforma). 23 contratos contra C# (19 nuevos en `AvisosDelDispositivoTest`;
+  sin las rutas, 23 rojos); cruzada `AvisosDelDispositivoTest` (token y suscripcion que lee PHP, el paso de dueno y el borrado solo de la
+  propia) con control rojo. Despliegue: `Servicios__WebPush__LlavePublica` en la Api.
 - [ ] M4c.9 Cruce de rutas; medir `entrar-por-la-puerta.js` y `e1-puertas-abiertas.js` (ola de login, 1.000 detras de una IP) **[local+medir]**
 - [ ] M4c.10 Quitar PHP del modulo **[local]**
 
