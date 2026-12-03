@@ -3,6 +3,19 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-03 — M4c.4: registro en C# (sesion 59)
+
+### BUG-607: En el MSI, las cruzadas que leen la cache de PHP no encuentran lo que escribe C# (ARREGLADO, de pruebas)
+- **Severidad propuesta:** BAJA (solo el arnes de las cruzadas; en produccion lo fija `Php__Cache__Prefijo`)
+- **Que pasa:** `cruzadas-contra-csharp.sh` arrancaba C# con el prefijo de cache por defecto (`eventos_database_eventos_`, base 1), pero
+  PHP arma el suyo con el `APP_NAME` y el `CACHE_PREFIX` del `.env` de cada maquina. En Windows coinciden; en el MSI no, y cada lado
+  usaba llaves distintas.
+- **Visto:** 2026-12-03, runner `47179075583`: rojas solo `Cruzadas/RegistroPublicoTest` (el pase de C# no aparece en PHP) y
+  `Cruzadas/RegistroTest` (dc:stats no sube); el resto en verde.
+- **Arreglo:** el script le pregunta a PHP su prefijo y su base de cache y se los pasa a C# (`Php__Cache__Prefijo` y
+  `Php__Cache__BaseDeRedis`), como el despliegue. Prueba: las 6 cruzadas del registro con `CACHE_PREFIX=msi_` en verde; control: sin
+  el arreglo, las mismas 2 rojas del MSI.
+
 ## 2026-12-02 — M4c.1: entrada de la persona (sesion 58)
 
 ### BUG-606: Con la cuenta bloqueada, el login dice siempre "Intenta en 1 minutos" (RESUELTO en C#; PHP queda igual)
