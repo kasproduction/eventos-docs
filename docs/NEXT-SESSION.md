@@ -10,6 +10,28 @@
 
 ---
 
+## 2026-12-03 (sesion 62): hueco de M4d.2 (salas y totems) en rojo contra C#, decisiones de M4d.2, M4d.2b (BUG-592) y BUG-610
+
+- **Decisiones (Kamilo, decisiones.md):** M4d.2: (1) tabla chica de rechazos (quien, donde, motivo, hora) con migracion de Laravel,
+  para la puerta del evento (M4d.1 no los guardaba) y las salas; (2) el lote no confia en el reloj de la tablet: el kiosko manda su
+  hora al enviar (`device_now`), el servidor corrige cada escaneo con la diferencia, y lo que quedaria en el futuro o con mas de un
+  dia va con la hora del servidor y marcado como dudoso (con prueba de reloj corrido); (3) escaneo y ping con la regla de "en vivo"
+  del ping (Anexo B); (4) BUG-592 como tarea propia, M4d.2b, antes de M4d.3.
+- **Hecho:** runner `47216497038` verde completo (Ayuda 22/22, C# 410 y 504, PHP 1375, contratos 902 y 871, cruzadas 164). Hueco de
+  M4d.2: backend `f0e2033` (`tests/Contratos/SalasYTotemsTest.php`, 48 contratos y 5 escenarios), C# `a77f6f4` (los 5 escenarios).
+  BUG-592 estaba decidido y sin tarea: ahora es M4d.2b. Roadmap 195/239.
+- **Pruebas:** contratos nuevos contra PHP en MySQL dos veces (40 en verde, 8 saltadas solo C#) y en orden inverso con SQLite (40);
+  control contra C# sin las rutas: 44 rojos (404) y los escenarios cargan; C# sin base 410.
+- **Trampas vistas:** para correr contra C# solo unos contratos se cambia un rato `scripts/contratos-csharp.txt` y se devuelve;
+  `grep -P` no anda en este Git Bash (locale): sacar los nombres con Python.
+- **Despliegue:** nada nuevo (la migracion de rechazos y el kiosko con `device_now` entran con M4d.2).
+- **Sigue:** 1) Kamilo responde las 2 preguntas de la propuesta de M4d.2: guardar o no el "Ya registrado" (recomiendo no) y que hacer
+  con el kiosko viejo sin `device_now` (recomiendo hora del servidor y dudoso, guardando la de la tablet pasada a Bogota); 2) con su
+  "dale", construir M4d.2 (migracion, rechazos en la puerta y las salas, 4 rutas, estado compartido con PHP, reloj, "Que le paso",
+  BUG-497 y BUG-610); 3) M4d.2b (BUG-592).
+
+---
+
 ## 2026-12-03 (sesion 61): M4c.7, M4c.8 y M4c.9 hechas (fase 4c cerrada salvo M4c.10) y M4d.1 hecha; BUG-608 y BUG-609
 
 - **Decisiones (Kamilo, decisiones.md):** M4c.7 (un solo dueno de los recordatorios, BUG-608, baneados y preferencia, texto limpio,
