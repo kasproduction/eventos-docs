@@ -3,6 +3,18 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-03 — M4d.2: el hueco de salas y totems (sesion 62)
+
+### BUG-610: El lote del totem guarda la hora del dispositivo 5 horas corrida (ABIERTO; se arregla en C# en M4d.2)
+- **Severidad propuesta:** MEDIA (los reportes que lean `device_timestamp` ven la hora mal; hoy `scanned_at` usa la del servidor)
+- **Que pasa:** el kiosko manda `device_timestamp` como `new Date().toISOString()` (UTC, termina en `Z`). `RoomMovement` lo castea a
+  `datetime`: Carbon lo deja en UTC y Eloquent guarda la hora de reloj tal cual en una base que esta en hora de Bogota. Un escaneo de
+  las 10:00 de Bogota queda como 15:00.
+- **Visto:** 2026-12-03, leyendo `RoomCheckinController::scanBatch` y la migracion `2026_04_20_180000` para el hueco de M4d.2
+  (`Carbon::parse('2026-12-06T15:00:00.000Z')->format(...)` da `2026-12-06 15:00:00.000`).
+- **Arreglo previsto:** en C# (M4d.2), la hora del dispositivo se pasa a la hora de Bogota antes de guardar, y se corrige con la
+  diferencia del reloj (decision de Kamilo 2026-12-03). PHP queda igual (congelado). Prueba en la cruzada: PHP lee la hora que guardo C#.
+
 ## 2026-12-03 — M4c.7: recordatorios en C# (sesion 61)
 
 ### BUG-608: El correo de recordatorio de la sesion favorita llega dos veces (RESUELTO en C#; PHP sale del programador)
