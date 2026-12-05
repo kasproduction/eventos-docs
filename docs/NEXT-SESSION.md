@@ -10,6 +10,29 @@
 
 ---
 
+## 2026-12-05 (sesion 63): M4d.2 (totem de sala en C#, rechazos, reloj de la tablet) y M4d.2b (cupo por sesion, BUG-592)
+
+- **Decisiones (Kamilo, decisiones.md):** el "Ya registrado" (QR ya usado en la puerta, escaneo repetido en la sala) no es rechazo y
+  no se guarda; un kiosko sin `device_now` usa la hora del servidor, marcado `hora_dudosa`, y guarda la hora de la tablet en hora de
+  Bogota.
+- **Hecho:** runner `47244357251` (el de la sesion 62, relanzado) verde. M4d.2: backend `b046329` (migracion `checkin_rejections`,
+  cruzada `TotemDeSalaTest`), C# `89b89eb` (`Totems/TotemDeSala` y `TotemEndpoints`, rechazos en la puerta y en la sala, "Que le
+  paso"), web `a101113` (el panel pinta los rechazos), kiosko `8c0fb21` (`device_now`). BUG-610 y BUG-497 resueltos en C#. M4d.2b:
+  C# `857cd5c` (BUG-592). Roadmap 197/239.
+- **Pruebas:** 44 contratos de salas contra C# y los 32 de M4d.1 (76/76); contratos de salas contra PHP 40 y 8 saltadas; cruzadas
+  `CheckinTest` y `TotemDeSalaTest` 5/5; C# del modulo con base (31) y el hub (73); C# sin base 410. Controles rojos: cache de PHP,
+  BUG-610, `hora_dudosa`, reloj sin corregir, BUG-497, regla del ping, rechazos sin guardar, "Ya registrado" guardado, cupo con la
+  llave de la persona. El contrato del ping con la sesion de ayer esperaba un orden equivocado (mio, sesion 62): ahora en orden de
+  inicio, como PHP.
+- **Trampas vistas:** en las cruzadas la cache de PHP es la de memoria: para probar lo que comparte con C# en Redis, poner
+  `config(['cache.default' => 'redis'])` en la prueba y limpiar las claves al empezar. Ya existe un `Salas` en el hub: el modulo nuevo
+  se llama `Totems`.
+- **Despliegue:** paso 4 (migracion `2026_12_05_120000`) y nota del kiosko en el paso 10. Las 4 rutas del totem se cruzan en M4d.11.
+- **Sigue:** M4d.3 (staff de puerta: asignaciones, scan y scan-batch, verificaciones de asistencia), con su hueco en rojo contra C#
+  antes de portar (regla de la fase 4). Al portarla, el escaner del staff deja de leer la cache `room:state` de PHP.
+
+---
+
 ## 2026-12-03 (sesion 62): hueco de M4d.2 (salas y totems) en rojo contra C#, decisiones de M4d.2, M4d.2b (BUG-592) y BUG-610
 
 - **Decisiones (Kamilo, decisiones.md):** M4d.2: (1) tabla chica de rechazos (quien, donde, motivo, hora) con migracion de Laravel,
