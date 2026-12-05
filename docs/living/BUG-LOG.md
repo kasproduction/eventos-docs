@@ -5,7 +5,7 @@
 
 ## 2026-12-03 — M4d.2: el hueco de salas y totems (sesion 62)
 
-### BUG-610: El lote del totem guarda la hora del dispositivo 5 horas corrida (ABIERTO; se arregla en C# en M4d.2)
+### BUG-610: El lote del totem guarda la hora del dispositivo 5 horas corrida (RESUELTO EN C# 2026-12-05, M4d.2; PHP igual hasta el cruce)
 - **Severidad propuesta:** MEDIA (los reportes que lean `device_timestamp` ven la hora mal; hoy `scanned_at` usa la del servidor)
 - **Que pasa:** el kiosko manda `device_timestamp` como `new Date().toISOString()` (UTC, termina en `Z`). `RoomMovement` lo castea a
   `datetime`: Carbon lo deja en UTC y Eloquent guarda la hora de reloj tal cual en una base que esta en hora de Bogota. Un escaneo de
@@ -14,6 +14,9 @@
   (`Carbon::parse('2026-12-06T15:00:00.000Z')->format(...)` da `2026-12-06 15:00:00.000`).
 - **Arreglo previsto:** en C# (M4d.2), la hora del dispositivo se pasa a la hora de Bogota antes de guardar, y se corrige con la
   diferencia del reloj (decision de Kamilo 2026-12-03). PHP queda igual (congelado). Prueba en la cruzada: PHP lee la hora que guardo C#.
+- **Arreglado en:** C# `Totems/TotemDeSala` (M4d.2): la hora que manda la tablet se lee con su zona y se guarda en hora de Bogota.
+  Prueba: cruzada `TotemDeSalaTest` (PHP lee `device_timestamp` en hora de Bogota). Control: guardando la hora UTC como si fuera de
+  Bogota, rojo con las 5 horas corridas (`18:03` esperado, `23:03` guardado).
 
 ## 2026-12-03 — M4c.7: recordatorios en C# (sesion 61)
 
@@ -1316,11 +1319,14 @@ controles en rojo (roles sin filtrar por nivel; sin cuidar el ultimo super_admin
 
 ## 2026-11-01 — Encontrados al prender el MSI (runner de verificar.sh)
 
-### BUG-497: El ping del totem de sala no ve una sesion que empezo antes de la medianoche, y su prueba falla entre las 00:00 y las 00:10 (PRUEBA ARREGLADA 2026-11-01, backend `f8f6110`; el arreglo del ping queda para C# en M4d.2)
+### BUG-497: El ping del totem de sala no ve una sesion que empezo antes de la medianoche, y su prueba falla entre las 00:00 y las 00:10 (PRUEBA ARREGLADA 2026-11-01, backend `f8f6110`; PING RESUELTO EN C# 2026-12-05, M4d.2)
 - **Severidad propuesta:** BAJA en producto (una sesion que cruza la medianoche desaparece del totem) y MEDIA en la verificacion (la suite falla segun la hora a la que corre)
 - **Que pasa:** `RoomCheckinController::ping` busca las sesiones del salon con `start_datetime >= hoy 00:00`. `test_ping_returns_active_session` crea una sesion que empezo hace 10 minutos: corrida entre las 00:00 y las 00:10 de Bogota, la sesion queda en el dia anterior y el ping no la devuelve.
 - **Verificado:** si, 2026-11-01: el runner del MSI corrio la suite a las 00:0x de Bogota y fallo solo esa prueba ("null is identical to 'Active Talk'"); en la corrida an- **Decision (Kamilo, 2026-11-01): opcion (b).** Ahora se congela la hora en la prueba y PHP no se toca (sigue congelado). Al portar el ping en M4d.2, C# lo arregla: devuelve tambien la sesion en curso aunque haya empezado ayer. Se anota como diferencia con PHP.
 - **Arreglo en la prueba:** `test_ping_returns_active_session` fija la hora a las 12:00 con `travelTo`. Control: con la hora a las 00:05 falla igual que en el MSI ("null is identical to 'Active Talk'"); a mediodia pasa, y `RoomCheckinTest` pasa entera (23).ir la sesion en curso aunque haya empezado ayer).
+- **Arreglado en C# (M4d.2, 2026-12-05):** el ping incluye las sesiones que empezaron antes de la medianoche y terminan hoy o despues,
+  en orden de inicio como PHP. Prueba: contrato `GET rooms/ping con la sesion que empezo ayer (C# la muestra en vivo, BUG-497)`, escenario
+  `sesion-desde-ayer`. Control: con el filtro de PHP (solo las que empiezan hoy), rojo.
 
 ### BUG-496: Cuatro clases de prueba de C# abrian MySQL en el paso sin base de verificar.sh (RESUELTO 2026-11-01, C# `3aa2d1a`)
 - **Severidad propuesta:** MEDIA (el runner del MSI fallaba siempre desde M2.3.3c1 y nadie lo veia: el MSI estaba apagado y las corridas se cancelaban)

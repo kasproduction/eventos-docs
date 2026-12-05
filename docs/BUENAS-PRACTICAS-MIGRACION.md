@@ -674,6 +674,25 @@ de los 330 snapshots y del codigo PHP:
     operacion (de 20 escaneos a la vez entra uno; PHP dejaba entrar a todos y sumaba doble) y el aforo contado en la base (PHP llevaba un
     contador en Redis que solo subia con este check-in; con el contador vacio, el primer ingreso lo dejaba en 1). Funcion nueva: "Registrar
     ingreso" en el perfil del asistente.
+  - 2026-12-05 (M4d.2, totem de sala): IDENTICO a las 4 rutas de totem de RoomCheckinController y a RoomCheckinService (X-Totem-Token
+    de un totem encendido; validacion; QR dinamico o fijo del evento del totem; sin revisar el baneo; NOT_CHECKED_IN_EVENT; entra o sale
+    segun su estado; freno de `room_debounce_seconds`; un escaneo a la vez por persona; salida automatica de otra sala con
+    `cambio_salon`; marcas `fuera_horario` y `cola_offline`; los minutos desde la ultima entrada; el lote en orden de `device_timestamp`
+    con `qr_token` recortado a 8; el ping con su agenda, en vivo y siguiente; el manifest con el sha256 del QR fijo, el estado en la sala
+    y el baneo). C# CAMBIA (Kamilo 2026-12-03 y 2026-12-05): (1) la sesion en vivo del escaneo con la regla del ping (sin canceladas,
+    con inicio y fin reales; PHP miraba solo el horario); (2) el lote corrige cada escaneo con la diferencia entre `device_now` (la
+    hora de la tablet al enviar) y la del servidor: la sesion, los minutos y `scanned_at` salen de la hora corregida; si quedaria en el
+    futuro o con mas de un dia, o el kiosko no manda `device_now`, cuenta la hora del servidor con la marca nueva `hora_dudosa` (PHP
+    usaba la hora del servidor para todo); (3) BUG-610: `device_timestamp` se guarda en hora de Bogota (PHP guardaba la hora UTC como
+    si fuera de Bogota); (4) BUG-497: el ping incluye la sesion que empezo antes de la medianoche y termina hoy o despues; (5) los
+    rechazos con persona (ATTENDEE_BANNED, EVENT_NOT_PUBLISHED y REGISTRATION_PENDING en la puerta del evento, NOT_CHECKED_IN_EVENT
+    en el totem de sala) quedan en la tabla nueva `checkin_rejections` y "Que le paso" los muestra; el "Ya registrado" (QR ya usado,
+    freno) no se guarda. C# DEFINE (sin decision, PHP daria 500): un `since` del manifest que no es fecha devuelve la lista completa
+    con `is_delta` verdadero; un `device_timestamp` que no es fecha cuenta con la hora del servidor, `hora_dudosa` y sin hora del
+    dispositivo. Estado compartido con PHP mientras el staff (M4d.3) y la salida automatica (M4d.4) sigan alla: C# lee el estado de
+    la base, borra por nombre la cache `room:state:{asistente}:{sala}` de PHP al escribir y deja la marca `room_scan:...` del freno de
+    PHP; el freno y el candado de C# son suyos (`dotnet:sala:*`), asi que un escaneo del staff en PHP no frena al totem de C# en esos
+    5 segundos.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

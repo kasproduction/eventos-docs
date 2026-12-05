@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 195/239
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 196/239
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -494,7 +494,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 25/51
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 26/51
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -609,7 +609,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   y `e1-puertas-abiertas.js`) y las escrituras pasan a M4f.1. M4c.10 espera, como M4a.6 y M4b.9, una semana despues del cruce en produccion.
 - [ ] M4c.10 Quitar PHP del modulo **[local]**
 
-### 4d. Operacion del evento (8 semanas) — 1/13
+### 4d. Operacion del evento (8 semanas) — 2/13
 - [x] M4d.1 Check-in de evento: QR estatico HMAC (`APP_QR_SECRET`, `attendee|event|timestamp`) y dinamico por ventana recortado a 32; `processCheckin` en transaccion; `checkin:update` al kiosko; `GET /me/qr`, `attendance`. Incluye el check-in manual: un boton del perfil del asistente (admin nuevo) sobre el servicio de check-in portado (decision de Kamilo 2026-10-31; no existe en Filament) **[local]**
   **Hecho 2026-12-03** (C# `61a03a7`, backend `7185298`, web `e000bb1`; decisiones.md, Kamilo): `GET /me/qr`, `POST /checkin` y `GET /events/{eventId}/attendance`
   en C# (`Checkin/IngresoAlEvento` e `IngresoEndpoints`), identicos salvo el ingreso en una sola operacion (el segundo escaneo recibe
@@ -619,7 +619,15 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   (20 escaneos a la vez: entra uno; el aforo cuenta el ingreso que no paso por el escaner; el boton del panel; controles: sin la condicion entran
   los 20, sin la bitacora, rojo); cruzada `CheckinTest` (los QR de PHP entran por C# y el de C# por PHP; PHP lee el ingreso, la bitacora y el
   webhook) con control rojo.
-- [ ] M4d.2 Salas y totems: `RoomCheckinService::processScan` (estado en Redis con fallback a DB, toggle, debounce por evento, lock no bloqueante, auto-salida de otra sala, transaccion), totem autenticado por token cacheado, `ping` (arreglar BUG-497: incluir la sesion en curso aunque haya empezado ayer), `manifest`, `scan/batch` (4 rutas que hoy viven en `web.php` sin CSRF) **[local]** **Punto de M2.9.4 (Kamilo 2026-11-09):** guardar cada intento rechazado en la puerta (motivo, totem, hora) para que "Que le paso" lo muestre como hecho y no como aviso desde el estado actual. — **Decisiones (Kamilo 2026-12-03, decisiones.md):** tabla chica de rechazos (quien, donde, motivo, hora) con migracion de Laravel, para la puerta del evento (M4d.1 no los guardaba) y las salas; el lote corrige la hora de cada escaneo con la diferencia entre la hora del servidor y la que manda el kiosko al enviar (`device_now`, cambio en el kiosko), y lo que quedaria en el futuro o con mas de un dia va con la hora del servidor y como dudoso; escaneo y ping con la regla de "en vivo" del ping (Anexo B); BUG-610 (la hora del dispositivo guardada 5 horas corrida). **Hueco (2026-12-03):** `tests/Contratos/SalasYTotemsTest.php`, 48 contratos (40 snapshots de PHP en MySQL y en orden inverso, 4 solo de PHP y 8 solo de C# con las diferencias), escenarios `totem-apagado`, `en-sala-b`, `baneada-adentro`, `sala-con-cambios` y `sesion-desde-ayer` en PHP y en C#; control contra C# sin las rutas: 44 rojos.
+- [x] M4d.2 Salas y totems: `RoomCheckinService::processScan` (estado en Redis con fallback a DB, toggle, debounce por evento, lock no bloqueante, auto-salida de otra sala, transaccion), totem autenticado por token cacheado, `ping` (arreglar BUG-497: incluir la sesion en curso aunque haya empezado ayer), `manifest`, `scan/batch` (4 rutas que hoy viven en `web.php` sin CSRF) **[local]** **Punto de M2.9.4 (Kamilo 2026-11-09):** guardar cada intento rechazado en la puerta (motivo, totem, hora) para que "Que le paso" lo muestre como hecho y no como aviso desde el estado actual. — **Decisiones (Kamilo 2026-12-03, decisiones.md):** tabla chica de rechazos (quien, donde, motivo, hora) con migracion de Laravel, para la puerta del evento (M4d.1 no los guardaba) y las salas; el lote corrige la hora de cada escaneo con la diferencia entre la hora del servidor y la que manda el kiosko al enviar (`device_now`, cambio en el kiosko), y lo que quedaria en el futuro o con mas de un dia va con la hora del servidor y como dudoso; escaneo y ping con la regla de "en vivo" del ping (Anexo B); BUG-610 (la hora del dispositivo guardada 5 horas corrida). **Hueco (2026-12-03):** `tests/Contratos/SalasYTotemsTest.php`, 48 contratos (40 snapshots de PHP en MySQL y en orden inverso, 4 solo de PHP y 8 solo de C# con las diferencias), escenarios `totem-apagado`, `en-sala-b`, `baneada-adentro`, `sala-con-cambios` y `sesion-desde-ayer` en PHP y en C#; control contra C# sin las rutas: 44 rojos.
+  **Hecho 2026-12-05** (C# `89b89eb`, backend `b046329`, web `a101113`, kiosko `8c0fb21`; decisiones.md 2026-12-03 y 2026-12-05, Kamilo):
+  las 4 rutas del totem en C# (`Totems/TotemDeSala` y `TotemEndpoints`), identicas salvo la regla "en vivo" del ping en el escaneo, el reloj
+  de la tablet corregido con `device_now` (sin el, en el futuro o con mas de un dia: hora del servidor y `hora_dudosa`), BUG-610 y BUG-497
+  (Anexo B); tabla `checkin_rejections` (migracion de Laravel) con los rechazos de la puerta del evento y del totem de sala ("Ya
+  registrado" no), que "Que le paso" muestra como hechos; el kiosko manda `device_now`. Pruebas: 44 contratos contra C# en verde (control
+  sin las rutas: 44 rojos); cruzada `TotemDeSalaTest` (escribe C#, lee PHP y su escaner del staff; al reves; la cache `room:state` de PHP;
+  la hora del dispositivo en Bogota y las marcas); `Tests/Totems/RechazosTest`. Controles rojos: sin borrar la cache de PHP, BUG-610,
+  sin `hora_dudosa`, sin corregir el reloj, BUG-497, sin la regla del ping, sin guardar los rechazos y guardando el "Ya registrado".
 - [ ] M4d.2b Pantallas del operador con su propio cupo (BUG-592): en el hub de C#, la conexion de un token con `operador:*` y `sesion:{id}` cuenta por sesion y no en el tope de 5 de la persona (como el tablero de Event Pulse); PHP no cambia. Prueba roja: seis pantallas de dos salas con el mismo dueno, y control **[local]** — Tarea propia por decision de Kamilo 2026-12-03 (decisiones.md 2026-11-28 y 2026-12-03).
 - [ ] M4d.3 Staff de puerta (10): asignaciones con aceptacion, scan y scan-batch con cache de asignacion, salas; verificaciones de asistencia (7) con `attendance:check:update` **[local]**
 - [ ] M4d.4 Auto-checkouts: `AutoCheckoutEndOfDay` (23:30), `SmartAutoCheckout` (15 min), `RoomAttendanceCalculator`, ocupacion **[local]**
@@ -629,7 +637,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [ ] M4d.8 Event Pulse (9): `pulse_token`, 8 agregaciones, `pulse/validate` para el hub **[local]** — Incluye (decision de Kamilo 2026-11-06): etiquetas en espanol para la "ultima accion" de todas las acciones de `points_log`, tambien las que no estan en la configuracion (`manual_award` de M2.8.1, `reward_redeem`, `reward_refund`, `top_photo_bonus`); hoy PHP muestra la clave con espacios
 - [ ] M4d.9 Webhooks entrantes (2) con `X-Webhook-Key` y lote en transaccion; salientes ya en C# desde M2.4.3. **Incluye cerrar BUG-503 (decision de Kamilo 2026-11-01):** (1) migracion que pasa las llaves de `webhook_api_keys` a hash (el partner sigue usando la misma llave), (2) columna con los ultimos 4 caracteres para la lista del admin, (3) texto nuevo de la especificacion descargable (sin la llave completa: "la que se mostro al crearla, termina en abcd") **[local]**
 - [ ] M4d.10 Soporte, tracking, `stories:cleanup`, `ExpireAttendeeBans`, `webhook:prune-logs`, poda de `staff_security_events` **[local]**
-- [ ] M4d.11 Cruce de rutas; medir `e7-se-cae-algo.js` (caidas con carga) y el kiosko < 100 ms **[servidor]** — **Antes de cruzar (de M4d.1):** las formas del OpenAPI de `GET /me/qr`, `POST /checkin` y `GET /events/{eventId}/attendance` con `scripts/generar-formas-de-php.py` (como M4c.9).
+- [ ] M4d.11 Cruce de rutas; medir `e7-se-cae-algo.js` (caidas con carga) y el kiosko < 100 ms **[servidor]** — **Antes de cruzar (de M4d.1 y M4d.2):** las formas del OpenAPI de `GET /me/qr`, `POST /checkin`, `GET /events/{eventId}/attendance` y las 4 del totem (`/rooms/scan`, `scan/batch`, `ping`, `manifest`) con `scripts/generar-formas-de-php.py` (como M4c.9).
 - [ ] M4d.12 Quitar PHP del modulo **[local]**
 
 ### 4e. Data Center, exportaciones y recap (6 semanas) — 1/10

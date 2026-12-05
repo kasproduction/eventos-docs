@@ -347,7 +347,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `2026_11_06_120000` (`events.badge_tags`) y `2026_11_30_120000` (`live_poll_options.active`, M4b.4: C# no muestra la opcion
    apagada; la columna nace en 1 para todas) y `2026_12_02_120000` (`session_favorites.in_person`, M4b.7a: Asistire presencialmente;
    nace en 0) y `2026_12_03_120000` (`push_notification_logs.notification_type` suma `session_changed` y `agenda_delayed`, M4c.6: sin
-   ella el aviso de cambio de horario de C# falla al registrar) y `2026_12_03_130000` (suma `agenda_reminder`, M4c.7). Todas van
+   ella el aviso de cambio de horario de C# falla al registrar) y `2026_12_03_130000` (suma `agenda_reminder`, M4c.7) y
+   `2026_12_05_120000` (tabla `checkin_rejections`, M4d.2: sin ella el escaner de la puerta y el totem de sala de C# fallan al rechazar). Todas van
    ANTES del C# nuevo. **Recordatorios (M4c.7):** los tres salieron de `routes/console.php`; los corre el Worker de C#: PHP y C# nuevos juntos. **Recibos de Expo (M4c.6):**
    `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
@@ -393,6 +394,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     asistencia por sesion: el horario de `FlushSessionAttendanceJob` ya no esta en PHP; desde M4b.8 el vencimiento de canjes:
     `ExpireRedemptionsJob` salio de `routes/console.php` y lo hace `VencerCanjes`). Uno sin el otro
     deja avisos sin mandar o mandados dos veces. Confirmar en el panel de Hangfire que estan los recurrentes.
+    **Kiosko (M4d.2):** el kiosko nuevo manda `device_now` en el lote sin conexion; PHP lo ignora, asi que puede subir antes
+    que C#. Las 4 rutas del totem (`/api/v1/rooms/scan`, `scan/batch`, `ping`, `manifest`) siguen en PHP hasta el cruce (M4d.11).
 11. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
     (9 rutas: health, version, auth/me, start/end/cancel/delay de sesiones, documents/zip y badge de Mi QR) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
