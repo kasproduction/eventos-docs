@@ -27,7 +27,7 @@
 - **Trampas vistas:** en las cruzadas la cache de PHP es la de memoria: para probar lo que comparte con C# en Redis, poner
   `config(['cache.default' => 'redis'])` en la prueba y limpiar las claves al empezar. Ya existe un `Salas` en el hub: el modulo nuevo
   se llama `Totems`.
-- **Despliegue:** paso 4 (migracion `2026_12_05_120000`) y nota del kiosko en el paso 10. Las 4 rutas del totem se cruzan en M4d.11.
+- **Despliegue:** paso 4 (migracion `2026_12_05_120000`) y paso 10 (actualizar los totems). Las 4 rutas del totem se cruzan en M4d.11.
 - **Sigue:** M4d.3 (staff de puerta: asignaciones, scan y scan-batch, verificaciones de asistencia), con su hueco en rojo contra C#
   antes de portar (regla de la fase 4). Al portarla, el escaner del staff deja de leer la cache `room:state` de PHP.
 
@@ -412,18 +412,20 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `REDIS_DB`; opcional `TORRE_SERVIDOR`).
    **Build de la webapp (BUG-555):** ya no sale a Google: Urbanist y Plus Jakarta Sans van en `src/fonts` (`next/font/local`). La
    maquina que compila no necesita salida a `fonts.googleapis.com` ni `fonts.gstatic.com`.
-10. **PHP, Api y Worker de C# del mismo corte, juntos, con el Worker corriendo:** varios trabajos salieron de PHP y los hace
+10. **Actualizar los totems** (kiosko `8c0fb21`, M4d.2): el kiosko nuevo manda `device_now` (la hora de la tablet al enviar el lote
+    sin conexion) para que el servidor corrija el reloj de la tablet. PHP lo ignora, asi que se puede actualizar antes que C#; un
+    totem que no se actualice sigue andando, con sus escaneos sin conexion marcados como hora dudosa. Las 4 rutas del totem siguen en
+    PHP hasta el cruce (M4d.11).
+11. **PHP, Api y Worker de C# del mismo corte, juntos, con el Worker corriendo:** varios trabajos salieron de PHP y los hace
     ahora el Worker (aviso de cambio de horario, vencer baneos, push programadas, correo directo sin outbox, y desde M3.2.3 la
     asistencia por sesion: el horario de `FlushSessionAttendanceJob` ya no esta en PHP; desde M4b.8 el vencimiento de canjes:
     `ExpireRedemptionsJob` salio de `routes/console.php` y lo hace `VencerCanjes`). Uno sin el otro
     deja avisos sin mandar o mandados dos veces. Confirmar en el panel de Hangfire que estan los recurrentes.
-    **Kiosko (M4d.2):** el kiosko nuevo manda `device_now` en el lote sin conexion; PHP lo ignora, asi que puede subir antes
-    que C#. Las 4 rutas del totem (`/api/v1/rooms/scan`, `scan/batch`, `ping`, `manifest`) siguen en PHP hasta el cruce (M4d.11).
-11. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
+12. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
     (9 rutas: health, version, auth/me, start/end/cancel/delay de sesiones, documents/zip y badge de Mi QR) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
     Mientras la ruta de `badge` no vaya a C#, Mi QR sale sin la banda de etiquetas.
-12. **Despues de prender:** medir las rutas cruzadas detras del Nginx real y anotarlas (`rutas-duenos.md`, regla 20; hoy
+13. **Despues de prender:** medir las rutas cruzadas detras del Nginx real y anotarlas (`rutas-duenos.md`, regla 20; hoy
     "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
     `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
 
