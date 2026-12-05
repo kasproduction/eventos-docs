@@ -206,7 +206,7 @@
   con el reparto de 5 s: refresco p95 129 ms, canario p95 53 ms VERDE; invalidar sin reparto (el control): refresco p95 3139 ms,
   canario p95 2779 ms ROJO. El reparto quita la cola sin tocar el servidor.
 
-### BUG-592: Las pantallas del operador gastan el tope de 5 conexiones del primer admin del evento (ABIERTO)
+### BUG-592: Las pantallas del operador gastan el tope de 5 conexiones del primer admin del evento (RESUELTO EN C# 2026-12-05, M4d.2b)
 - **Severidad propuesta:** ALTA (con dos salas a la vez, la sexta pantalla queda sin tiempo real)
 - **Que pasa:** `TokenDeOperador::emitir` (PHP) da los tokens de Mission Control, display, monitor de chat y control de asistencia al
   primer admin del evento, y el hub de C# (`ConexionesDelHub`, M3.1.3) cuenta el tope por cuenta: todas las pantallas de todas las
@@ -216,6 +216,9 @@
   Event Pulse; el 5 queda solo para personas.
 - **Arreglo previsto:** en C#: la clave de la conexion de un token con `operador:*` y `sesion:{id}` sale de la sesion y no de la
   persona. PHP no cambia. Con prueba roja (seis pantallas de dos salas con el mismo dueño) y control.
+- **Arreglado en:** C# `857cd5c` (M4d.2b): `ConexionesDelHub.LlaveDe` da `-(sesion + 10^12)` a un token de operador con sesion.
+  Prueba: `ConexionesDelHubTest.Seis_pantallas_del_operador_de_dos_salas_con_el_mismo_dueno_entran_todas`; control con la llave de la
+  persona: rojo ("No se cumplio a tiempo": la sexta no entra).
 
 ## 2026-11-28 — M4b.1: el perfil del asistente en C# (sesion 52)
 

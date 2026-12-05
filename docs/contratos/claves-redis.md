@@ -107,7 +107,7 @@ cache de palabras bloqueadas y el slow mode por sesion. `/internal/session/viewe
 
 | Clave | Formato | Vida | Escribe y lee | Para que |
 |---|---|---|---|---|
-| `hub:conexiones:{persona}` | conjunto ordenado conexion → ultima vez vista (s) | 180 s, renovada cada 30 s | `ConexionesDelHub` | Tope de 5 conexiones por persona en todas las copias; vencen a los 90 s sin renovar. Pulse usa `-(evento + 900000)` |
+| `hub:conexiones:{persona}` | conjunto ordenado conexion → ultima vez vista (s) | 180 s, renovada cada 30 s | `ConexionesDelHub` | Tope de 5 conexiones por persona en todas las copias; vencen a los 90 s sin renovar. Pulse usa `-(evento + 900000)`; una pantalla del operador con su sesion, `-(sesion + 10^12)` (M4d.2b, BUG-592: cupo por sesion) |
 | `hub:audiencia:session:{id}` | hash conexion → JSON `{Persona, Nombre, Rol, Desde, Cuenta, Asistente}` | 12 h | `AudienciaDelHub` | Quien mira la sesion (audiencia, `session-metrics`, `session/viewers`) |
 | `hub:activos:{evento}` y `hub:activos:eventos` | conjunto ordenado persona → ultima vez vista; set de eventos | 180 s | `ActivosDelHub` | `pulse:active_users` con el total de todas las copias (BUG-544) |
 | `hub:activos:candado` | texto | 9 s | `ActivosDelHub` | Que una sola copia reparta la cuenta cada 10 s |

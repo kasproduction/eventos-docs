@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 196/239
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 197/239
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -494,7 +494,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 26/51
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 27/51
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -609,7 +609,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   y `e1-puertas-abiertas.js`) y las escrituras pasan a M4f.1. M4c.10 espera, como M4a.6 y M4b.9, una semana despues del cruce en produccion.
 - [ ] M4c.10 Quitar PHP del modulo **[local]**
 
-### 4d. Operacion del evento (8 semanas) — 2/13
+### 4d. Operacion del evento (8 semanas) — 3/13
 - [x] M4d.1 Check-in de evento: QR estatico HMAC (`APP_QR_SECRET`, `attendee|event|timestamp`) y dinamico por ventana recortado a 32; `processCheckin` en transaccion; `checkin:update` al kiosko; `GET /me/qr`, `attendance`. Incluye el check-in manual: un boton del perfil del asistente (admin nuevo) sobre el servicio de check-in portado (decision de Kamilo 2026-10-31; no existe en Filament) **[local]**
   **Hecho 2026-12-03** (C# `61a03a7`, backend `7185298`, web `e000bb1`; decisiones.md, Kamilo): `GET /me/qr`, `POST /checkin` y `GET /events/{eventId}/attendance`
   en C# (`Checkin/IngresoAlEvento` e `IngresoEndpoints`), identicos salvo el ingreso en una sola operacion (el segundo escaneo recibe
@@ -628,7 +628,11 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   sin las rutas: 44 rojos); cruzada `TotemDeSalaTest` (escribe C#, lee PHP y su escaner del staff; al reves; la cache `room:state` de PHP;
   la hora del dispositivo en Bogota y las marcas); `Tests/Totems/RechazosTest`. Controles rojos: sin borrar la cache de PHP, BUG-610,
   sin `hora_dudosa`, sin corregir el reloj, BUG-497, sin la regla del ping, sin guardar los rechazos y guardando el "Ya registrado".
-- [ ] M4d.2b Pantallas del operador con su propio cupo (BUG-592): en el hub de C#, la conexion de un token con `operador:*` y `sesion:{id}` cuenta por sesion y no en el tope de 5 de la persona (como el tablero de Event Pulse); PHP no cambia. Prueba roja: seis pantallas de dos salas con el mismo dueno, y control **[local]** — Tarea propia por decision de Kamilo 2026-12-03 (decisiones.md 2026-11-28 y 2026-12-03).
+- [x] M4d.2b Pantallas del operador con su propio cupo (BUG-592): en el hub de C#, la conexion de un token con `operador:*` y `sesion:{id}` cuenta por sesion y no en el tope de 5 de la persona (como el tablero de Event Pulse); PHP no cambia. Prueba roja: seis pantallas de dos salas con el mismo dueno, y control **[local]** — Tarea propia por decision de Kamilo 2026-12-03 (decisiones.md 2026-11-28 y 2026-12-03).
+  **Hecho 2026-12-05** (C# `857cd5c`): `ConexionesDelHub.LlaveDe` cuenta la pantalla del operador con sesion en `-(sesion + 10^12)`, con
+  su cupo de 5 por sesion; al desconectar, era la ultima si tampoco quedan conexiones de la persona. Prueba: `ConexionesDelHubTest` (seis
+  pantallas de dos salas con el mismo dueno entran todas, en dos copias del servidor); control con la llave de la persona: rojo. Hub: 73 en
+  verde. La torre ya no cuenta esas pantallas como personas (igual que el tablero de Pulse).
 - [ ] M4d.3 Staff de puerta (10): asignaciones con aceptacion, scan y scan-batch con cache de asignacion, salas; verificaciones de asistencia (7) con `attendance:check:update` **[local]**
 - [ ] M4d.4 Auto-checkouts: `AutoCheckoutEndOfDay` (23:30), `SmartAutoCheckout` (15 min), `RoomAttendanceCalculator`, ocupacion **[local]**
 - [ ] M4d.5 Stand y leads (23): equipo con invitaciones por token, transferencia, resolver QR, estadisticas, leads con historial de ediciones y export CSV, `staff:*` dirigidos, correos por el outbox **[local]** — **Correo (de M4c.5, Kamilo 2026-12-03):** aqui se porta `sponsor_lead` (`SponsorLeadMail`, de `POST /events/{eventId}/sponsors/{sponsorId}/contact`, que PHP manda con `Mail::queue` fuera de `SendEmailJob` y marca `notified_sponsor_at`), con su cruzada
