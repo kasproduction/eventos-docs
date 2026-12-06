@@ -10,6 +10,24 @@
 
 ---
 
+## 2026-12-06 (sesion 68): runner rojo por BUG-621 (prueba con la hora real) y M4d.6 (juegos en vivo) en C#
+
+- **Decisiones:** ninguna nueva de Kamilo. Sin preguntar (decisiones.md): premios de ruleta y trivia en la misma peticion, B3.3 en C#
+  (freno de 1 s y pool de 5 s; falta medir), BUG-622, claves `dotnet:`, empates como MySQL. Para Kamilo: BUG-623 (peso y color de la
+  ruleta, descripcion e imagen del premio del jackpot, publicacion del ganador pendiente).
+- **Hecho:** runners `47673192706` y `47675399753` (M4d.5) rojos por BUG-621: `documents.created_at` usa la hora real de la base y el
+  contrato de documentos fallaba desde el 2026-12-06 11:00 (y siempre despues); arreglado en el escenario (backend `4387051`, C# `42b3c6e`).
+  M4d.6: backend `c8e0891` (hueco `JuegosEnVivoTest`, 28 contratos y 67 respuestas, y la cruzada), C# `8bd9ba5` (`Juegos/JuegosEnVivo`,
+  `JuegosEndpoints`, `FrenoDeDifusiones`; `Premios.CrearGoldenTicketAsync` con juego e imagen). BUG-621 a BUG-623. Roadmap 201/239.
+- **Pruebas:** hueco contra PHP en MySQL y en orden inverso 28; contra C# 40 (12 de antes y 28; sin las rutas, 40 rojos); cruzada 3/3 con
+  control rojo; `Tests/Juegos` 3 con base y controles rojos (sin el push, BUG-622, sin el freno); C# sin base 424; C# con base relacionadas
+  30; PHP de juegos 41. Pasajero: el 2026-12-06 el normalizador marca «ahora» las horas fijas cerca del reloj real (8 rojos locales a las 11:57).
+- **Despliegue:** nada nuevo (las rutas de 4d se cruzan en M4d.11).
+- **Sigue:** mirar el runner `47679270350` (debe salir verde con BUG-621 arreglado); Kamilo decide BUG-623; despues M4d.7 (Admin API en
+  vivo de Mission Control: ciclo de la sesion, baneos, notificaciones, subidas, borrar chat; el ultimo punto del push) con su hueco en rojo.
+
+---
+
 ## 2026-12-06 (sesion 67): M4d.5 (stand, leads y escrituras del directorio) en C#, con los arreglos que decidio Kamilo
 
 - **Decisiones (Kamilo, decisiones.md):** BUG-614 (CSV de leads sin escape), BUG-615 (transferencia), BUG-616 (409 a quien ya esta en el
