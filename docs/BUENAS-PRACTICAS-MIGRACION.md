@@ -705,6 +705,13 @@ de los 330 snapshots y del codigo PHP:
     indice unico que usaba MySQL); la persona es su registro en un evento activo, el primero por id; dos confirmaciones a la vez dan una
     respuesta y la otra ve `already_confirmed` (PHP: 500 por el indice unico); al cambiar el rol del staff se borra la ficha del socket.
 
+  - 2026-12-05 (M4d.4, salidas automaticas y ocupacion): IDENTICO a AutoCheckoutEndOfDayJob y SmartAutoCheckoutJob (eventos activos con
+    check-in de salas, margen `room_auto_checkout_buffer_minutes`, sesion en vivo con inicio y fin reales o el horario, la que empieza
+    dentro del margen, la ultima por fin programado, movimientos `auto_end_day` y `auto_end_session` con `inferido`, el cierre de las
+    sesiones arrancadas sin fin a los 30 minutos sin avisos) y a occupancy y attendeesInRoom. C# ARREGLA: BUG-613 (todas las salidas a
+    la misma hora), BUG-612 (la lista de la sala sin el 500; sin consumidores al momento del cambio). C# DEFINE: el estado guarda su
+    ultimo movimiento (PHP dejaba el anterior); se borra `room:state` de PHP por nombre; los de la sala por asistente.
+
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
 - Contra PHP: `./vendor/bin/pest tests/Contratos` (~90 s).

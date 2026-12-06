@@ -5,6 +5,23 @@
 
 ## 2026-12-03 — M4d.2: el hueco de salas y totems (sesion 62)
 
+### BUG-613: La salida de una sala sin sesion pone a cada persona 15 minutos mas tarde que la anterior (RESUELTO EN C# 2026-12-05, M4d.4)
+- **Severidad propuesta:** MEDIA (los minutos en sala de los reportes salen inflados: la decima persona sale dos horas y media despues)
+- **Que pasa:** `SmartAutoCheckoutJob` guarda `scanned_at = $lastEnd->addMinutes(15)` dentro del ciclo; Carbon se modifica, asi que la
+  primera sale al fin de la sesion mas 15, la segunda mas 30, la tercera mas 45. El comentario dice "session end + 15min" para todos.
+- **Visto:** 2026-12-05, leyendo el trabajo para M4d.4.
+- **Arreglado en:** C# `9a813a2` (`Trabajos/Salas/SalidasAutomaticas`): la misma hora para todos. El trabajo de PHP sale del programador.
+  Prueba: `SalidasAutomaticasTest.Las_salas_sin_sesion_sacan_a_todos_a_la_misma_hora...` (tres personas, todas a las 12:15). Control:
+  sumando 15 minutos en cada vuelta, rojo.
+
+### BUG-612: La lista de quienes estan en una sala responde 500 con alguien adentro (RESUELTO EN C# 2026-12-05, M4d.4)
+- **Severidad propuesta:** BAJA (ninguna app usa la ruta hoy)
+- **Que pasa:** `RoomCheckinService::getAttendeesInRoom` carga `attendee.user:id,name,email,avatar_url`, pero `avatar_url` es un
+  accesor y no una columna de `users`: MySQL responde "Unknown column 'avatar_url'" y la ruta da 500 en cuanto hay alguien adentro.
+- **Visto:** 2026-12-05, en el contrato del hueco de M4d.4 (reproducido en tinker).
+- **Arreglado en:** C# `9a813a2`: la lista con el avatar de PHP (la foto o el del nombre). PHP queda igual. Prueba: contrato
+  `GET events/rooms/{sala}/attendees con gente adentro (C# da la lista, BUG-612)`; el par de PHP fija el 500.
+
 ### BUG-611: Quitar todas las salas de un staff sin la llave `room_id` responde 500 (RESUELTO EN C# 2026-12-05, M4d.3; PHP igual)
 - **Severidad propuesta:** BAJA (la app manda siempre `room_id`, con null para quitar todas: nadie usa el camino que falla)
 - **Que pasa:** `StaffCheckinController::unassign` valida `room_id` como `nullable` y despues lee `$validated['room_id']`; si la llave no

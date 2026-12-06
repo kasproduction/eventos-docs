@@ -457,7 +457,9 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     ahora el Worker (aviso de cambio de horario, vencer baneos, push programadas, correo directo sin outbox, y desde M3.2.3 la
     asistencia por sesion: el horario de `FlushSessionAttendanceJob` ya no esta en PHP; desde M4b.8 el vencimiento de canjes:
     `ExpireRedemptionsJob` salio de `routes/console.php` y lo hace `VencerCanjes`). Uno sin el otro
-    deja avisos sin mandar o mandados dos veces. Confirmar en el panel de Hangfire que estan los recurrentes.
+    deja avisos sin mandar o mandados dos veces. Confirmar en el panel de Hangfire que estan los recurrentes. Desde M4d.4 tambien las
+    salidas automaticas de las salas: salieron de `routes/console.php` y las corre el Worker (`salida-de-salas-al-final-del-dia` y
+    `salida-de-salas-sin-sesion`).
 12. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
     (9 rutas: health, version, auth/me, start/end/cancel/delay de sesiones, documents/zip y badge de Mi QR) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
