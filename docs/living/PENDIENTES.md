@@ -426,6 +426,12 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
       `GET /api/v1/events/{id}/badge` (`data.tags`). De paso, el texto del contador: "Codigo dinamico, cambia en N s", y el subtitulo
       "cargo en empresa", sin "·" (BUG-538). Expo espera la publicacion (D.5).
 
+- [ ] **`device_now` en el lote sin conexion del staff de puerta, con la siguiente publicacion** (Kamilo 2026-12-05, M4d.3). En
+      `lib/roomCheckinApi.ts`, `scanBatch` manda `device_now: new Date().toISOString()` junto a `scans`, como el kiosko (`8c0fb21`):
+      C# corrige cada escaneo con la diferencia entre esa hora y la del servidor. Sin el cambio, cada escaneo sin conexion del staff cuenta
+      con la hora del servidor y queda marcado `hora_dudosa`. PHP lo ignora. Probar en el emulador de Android (sin conexion, escanear y
+      reconectar). Expo espera la publicacion (D.5).
+
 ### Backlog Expo (sesion Expo futura)
 - [ ] Borrar `banners.tsx` + `BannerCarousel` + `bannersApi` del Expo (feature legacy muerta)
 - [ ] `ModuleMenuCompact.tsx` huerfano: importado en `(tabs)/index.tsx:25` pero nunca
