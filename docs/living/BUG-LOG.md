@@ -5,15 +5,17 @@
 
 ## 2026-12-06 — M4d.5: el stand, los leads y el directorio de patrocinadores (sesion 67)
 
-### BUG-614: El CSV de leads no duplica la comilla que va despues de una barra invertida y Excel corre las columnas (ABIERTO, decide Kamilo; PHP y C# iguales)
+### BUG-614: El CSV de leads no duplica la comilla que va despues de una barra invertida y Excel corre las columnas (RESUELTO EN C# 2026-12-06, M4d.5, decision de Kamilo)
 - **Severidad propuesta:** BAJA (solo una nota o un nombre con `\"` adentro; esa fila sale corrida en Excel)
 - **Que pasa:** `fputcsv` de PHP usa `\` como escape: en `C:\"x"` la comilla que sigue a la barra no se duplica y sale `"C:\"x"""`. Un lector
   RFC 4180 (Excel, Google Sheets) cierra la celda ahi y el resto de la fila se corre una columna.
 - **Visto:** 2026-12-06, en el hueco de M4d.5 (`GET me/leads/export del pool con celdas dificiles`, nota del lead 963).
 - **En C#:** igual a PHP (`Comun/CsvDePhp`, M4e.2 pide las reglas de fputcsv). Prueba: `CsvDePhpTest.La_comilla_despues_de_una_barra_no_se_duplica`.
-- **Recomendacion:** en C#, comillas RFC 4180 (sin escape: cada comilla se duplica). Cambia el archivo solo en esas filas.
+- **Arreglado en:** C# `78b870a` (Kamilo 2026-12-06): el CSV de leads sale sin escape (`CsvDePhp`, `sinEscape`), cada comilla se duplica.
+  Pruebas: `CsvDePhpTest.Sin_escape_cada_comilla_se_duplica` y el contrato solo de C# `GET me/leads/export duplica cada comilla`. Control:
+  con el escape de PHP, rojo.
 
-### BUG-615: Transferir el stand deja al nuevo lider tambien como miembro activo (ABIERTO, decide Kamilo; PHP y C# iguales)
+### BUG-615: Transferir el stand deja al nuevo lider tambien como miembro activo (RESUELTO EN C# 2026-12-06, M4d.5, decision de Kamilo)
 - **Severidad propuesta:** MEDIA (lo ve el lider y su equipo: cupos mal contados y personas repetidas)
 - **Que pasa:** `transferOwnership` no toca la fila de miembro del nuevo lider: aparece en su propio equipo y cuenta dos cupos (`slots_used` 3
   con dos personas). El lider que sale entra por `firstOrCreate` con su correo; si despues el stand vuelve a el, el otro tambien entra por su
@@ -21,17 +23,19 @@
   pendiente con su correo, `firstOrCreate` la devuelve pendiente y pierde el acceso al stand.
 - **Visto:** 2026-12-06, en el hueco de M4d.5 (`POST me/stand/transfer y lo que ven los dos despues`, `... ida y vuelta`).
 - **En C#:** igual a PHP (`Stand/StandDelPatrocinador.TransferirAsync`), con la fila del stand bloqueada (dos transferencias a la vez no se pisan).
-- **Recomendacion:** al transferir, la fila del nuevo lider pasa a `removed` (sin tocar su acceso de vendedor) y el que sale reusa la fila
-  que tenga en ese stand en cualquier estado (por persona, no solo por correo), activa.
+- **Arreglado en:** C# `78b870a` (Kamilo 2026-12-06): la fila del nuevo lider pasa a `removed` (su acceso de vendedor se queda) y el que sale
+  reusa la fila que tenga en el stand (por persona o por correo), activa. Contratos solo de C#: `... y el nuevo lider deja de ser miembro` y
+  `... ida y vuelta sin filas repetidas`. Control: con lo de PHP, rojos.
 
-### BUG-616: Invitar a alguien que ya es miembro activo crea otra invitacion pendiente (ABIERTO, decide Kamilo; PHP y C# iguales)
+### BUG-616: Invitar a alguien que ya es miembro activo crea otra invitacion pendiente (RESUELTO EN C# 2026-12-06, M4d.5, decision de Kamilo)
 - **Severidad propuesta:** BAJA (el lider ve a la persona dos veces; si la acepta, queda con dos filas activas)
 - **Que pasa:** `addMember` busca si ya esta en el stand solo por `invited_email`; las filas aceptadas por enlace o por id no tienen correo, asi
   que la persona no aparece y se crea otra invitacion.
 - **Visto:** 2026-12-06, en el hueco de M4d.5 (`POST me/stand/members a un miembro activo`, Fabio).
-- **Recomendacion:** 409 `ALREADY_IN_STAND` si la persona ya tiene una fila activa o pendiente en el stand (por `attendee_id` o por correo).
+- **Arreglado en:** C# `78b870a` (Kamilo 2026-12-06): 409 `ALREADY_IN_STAND` si la persona ya tiene una fila activa o pendiente vigente en el
+  stand. Contrato solo de C#: `POST me/stand/members a un miembro activo (C#, 409, BUG-616)`. Control: sin mirar por persona, rojo.
 
-### BUG-617: La Idempotency-Key de los leads no tiene dueño: otra cuenta con la misma clave recibe el lead ajeno (RESUELTO EN C# 2026-12-06, M4d.5; pendiente del visto bueno de Kamilo)
+### BUG-617: La Idempotency-Key de los leads no tiene dueño: otra cuenta con la misma clave recibe el lead ajeno (RESUELTO EN C# 2026-12-06, M4d.5; visto bueno de Kamilo el mismo dia)
 - **Severidad propuesta:** MEDIA (datos personales: nombre, correo, telefono y empresa del lead; hay que adivinar la clave)
 - **Que pasa:** `LeadController::store` guarda la respuesta en `idempotency:lead:{clave}` y la devuelve a cualquiera que mande esa clave, antes
   de mirar quien pide.
@@ -40,14 +44,15 @@
   propia clave no ve diferencia. Prueba: `StandYLeadsTest.La_clave_de_idempotencia_de_un_lead_no_le_sirve_a_otra_cuenta`. Control: la clave
   sin la persona, y Dario recibe el lead de Carla.
 
-### BUG-618: La trivia de un stand: la pregunta apagada da puntos y el indice en texto cuenta como incorrecto (ABIERTO, decide Kamilo; PHP y C# iguales)
+### BUG-618: La trivia de un stand: la pregunta apagada da puntos y el indice en texto cuenta como incorrecto (RESUELTO EN C# 2026-12-06, M4d.5, decision de Kamilo)
 - **Severidad propuesta:** BAJA (puntos que el organizador apago; un cliente que mande el indice en texto siempre falla)
 - **Que pasa:** `answerTrivia` no mira si la pregunta esta encendida (pidiendola por id se responde y da el bono: la 953 da 50); compara
   `selected_index === correct_index`, asi que `"0"` nunca es igual a `0` aunque la validacion `integer` lo deja pasar; y responde el bono en
   `points_awarded` aunque los puntos no hayan entrado (tope, rol).
 - **Visto:** 2026-12-06, en el hueco de M4d.5 (`... answer apagada`, `... con el indice en texto`).
-- **Recomendacion:** la pregunta apagada (o la de un stand sin trivia) responde 404; el indice se compara como numero; `points_awarded` con
-  lo que entro de verdad.
+- **Arreglado en:** C# `78b870a` (Kamilo 2026-12-06): la pregunta apagada (o la de un stand con la trivia apagada) responde 404, el indice se
+  compara como numero y `points_awarded` dice lo que entro. Contratos solo de C#: `... answer apagada (C#, 404)` y `... con el indice en texto
+  (C#, cuenta)`. Control: con lo de PHP, rojos.
 
 ### BUG-619: Dos personas aceptan el mismo enlace del stand a la vez y la segunda pisa a la primera (RESUELTO EN C# 2026-12-06, M4d.5)
 - **Severidad propuesta:** BAJA (la primera queda con acceso de vendedor y sin fila en el equipo; el cupo queda mal contado)

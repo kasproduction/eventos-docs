@@ -720,8 +720,9 @@ de los 330 snapshots y del codigo PHP:
     `sponsor_lead` por la cola de correo de C# (plantilla apagada = no sale y queda `skipped`; email_logs; SMTP de la organizacion; PHP lo
     mandaba por Mail::queue con "No template configured"); la transferencia con la fila del stand bloqueada; la vista de 30 minutos con su
     clave `dotnet:`; la trivia de otro evento responde el 404 vacio de abort_unless; las listas desempatan por id (miembros por fecha,
-    invitaciones, busqueda, leads, historial); `CeldaDeExporte` no toma "-Infinity" por numero (is_numeric). IGUAL A PHP HASTA QUE DECIDA
-    KAMILO: BUG-614 (CSV), BUG-615 (transferencia), BUG-616 (invitar a un miembro activo), BUG-618 (trivia apagada e indice en texto).
+    invitaciones, busqueda, leads, historial); `CeldaDeExporte` no toma "-Infinity" por numero (is_numeric). C# ARREGLA POR DECISION DE
+    KAMILO (2026-12-06): BUG-614 (el CSV de leads sin escape), BUG-615 (transferencia), BUG-616 (invitar a quien ya esta: 409), BUG-618
+    (trivia apagada 404, indice como numero, puntos de verdad); sus contratos de PHP quedan solo-php con un par solo-csharp.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
