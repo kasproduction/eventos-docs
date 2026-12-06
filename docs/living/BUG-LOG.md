@@ -5,6 +5,14 @@
 
 ## 2026-12-03 — M4d.2: el hueco de salas y totems (sesion 62)
 
+### BUG-611: Quitar todas las salas de un staff sin la llave `room_id` responde 500 (ABIERTO; se arregla en C# en M4d.3)
+- **Severidad propuesta:** BAJA (la app manda siempre `room_id`, con null para quitar todas: nadie usa el camino que falla)
+- **Que pasa:** `StaffCheckinController::unassign` valida `room_id` como `nullable` y despues lee `$validated['room_id']`; si la llave no
+  llega, PHP lanza "Undefined array key" y responde 500 sin quitar nada.
+- **Visto:** 2026-12-05, al cerrar el hueco de M4d.3 (contrato sin la llave: 500 y Juan seguia asignado).
+- **Arreglo previsto:** en C# (M4d.3), sin la llave cuenta como null (quita todas). PHP queda igual (congelado). El contrato manda null,
+  como la app.
+
 ### BUG-610: El lote del totem guarda la hora del dispositivo 5 horas corrida (RESUELTO EN C# 2026-12-05, M4d.2; PHP igual hasta el cruce)
 - **Severidad propuesta:** MEDIA (los reportes que lean `device_timestamp` ven la hora mal; hoy `scanned_at` usa la del servidor)
 - **Que pasa:** el kiosko manda `device_timestamp` como `new Date().toISOString()` (UTC, termina en `Z`). `RoomMovement` lo castea a
