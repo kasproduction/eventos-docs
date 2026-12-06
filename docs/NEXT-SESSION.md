@@ -10,6 +10,26 @@
 
 ---
 
+## 2026-12-05 (sesion 64): hueco de M4d.3 (staff de puerta) en rojo contra C#, Ayuda de "Que le paso" y paso de despliegue de los totems
+
+- **Decisiones (Kamilo, decisiones.md):** M4d.3: el escaner del staff usa las reglas del totem de M4d.2 (regla del ping y rechazo
+  guardado); la app de Expo manda `device_now` en el lote del staff (prueba en el emulador); C# arregla aceptar una asignacion dos veces
+  (una sola operacion, el segundo toque 404) y el rol y la asignacion del staff leidos de la base al momento (PHP: cache de 60 s). Ayuda:
+  el paso 2 de "Que le paso" dice que el rechazo sale en "Lo que fallo" con el motivo. El capitulo no decia que el rechazo fuera un aviso
+  (revisado: texto, capturas y huellas); el texto viejo era la nota del panel, cambiada en la sesion 63.
+- **Hecho:** runner `47583333359` (push de la sesion 63) verde. Hueco de M4d.3: backend `1a73c6d` (`tests/Contratos/StaffDePuertaTest.php`,
+  47 contratos, escenarios `verificacion-activa` y `juan-en-dos-salas`), C# `f9dffc8` (los escenarios). Ayuda: web `51ef385` (texto,
+  captura de Elena con el rechazo en Noir y Lux, huella), C# `207bf6a` (escenario `puerta-rechazo`, solo de C#). BUG-611 anotado.
+- **Pruebas:** hueco contra PHP en MySQL dos veces (47) y en orden inverso (45 y 2 saltados: listas sin orden en PHP, C# las da por id);
+  control contra C# sin las rutas: 47 rojos, todos 404, los escenarios cargan. Ayuda: capturar y revisar "Que le paso" en verde; vitest de
+  la Ayuda 73. C# sin base 410.
+- **Despliegue:** paso 10 nuevo, "Actualizar los totems" (kiosko con `device_now`); los siguientes corren un numero.
+- **Sigue:** portar M4d.3 en C# (las 10 rutas del staff y las 7 de verificaciones, reutilizando `Totems/TotemDeSala`; avisos `staff:*` y
+  `attendance:check` por el hub; push y puntos de la verificacion; BUG-611; las cuatro decisiones de hoy con sus contratos solo de C#,
+  cruzada y controles; la app de Expo con `device_now`) y agregar los 47 nombres a `scripts/contratos-csharp.txt`.
+
+---
+
 ## 2026-12-05 (sesion 63): M4d.2 (totem de sala en C#, rechazos, reloj de la tablet) y M4d.2b (cupo por sesion, BUG-592)
 
 - **Decisiones (Kamilo, decisiones.md):** el "Ya registrado" (QR ya usado en la puerta, escaneo repetido en la sala) no es rechazo y
