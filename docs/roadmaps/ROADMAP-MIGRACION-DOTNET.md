@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 199/239
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 200/239
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -494,7 +494,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 29/51
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 30/51
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -609,7 +609,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   y `e1-puertas-abiertas.js`) y las escrituras pasan a M4f.1. M4c.10 espera, como M4a.6 y M4b.9, una semana despues del cruce en produccion.
 - [ ] M4c.10 Quitar PHP del modulo **[local]**
 
-### 4d. Operacion del evento (8 semanas) — 5/13
+### 4d. Operacion del evento (8 semanas) — 6/13
 - [x] M4d.1 Check-in de evento: QR estatico HMAC (`APP_QR_SECRET`, `attendee|event|timestamp`) y dinamico por ventana recortado a 32; `processCheckin` en transaccion; `checkin:update` al kiosko; `GET /me/qr`, `attendance`. Incluye el check-in manual: un boton del perfil del asistente (admin nuevo) sobre el servicio de check-in portado (decision de Kamilo 2026-10-31; no existe en Filament) **[local]**
   **Hecho 2026-12-03** (C# `61a03a7`, backend `7185298`, web `e000bb1`; decisiones.md, Kamilo): `GET /me/qr`, `POST /checkin` y `GET /events/{eventId}/attendance`
   en C# (`Checkin/IngresoAlEvento` e `IngresoEndpoints`), identicos salvo el ingreso en una sola operacion (el segundo escaneo recibe
@@ -649,7 +649,15 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   usa `RoomStressTest` de PHP. Pruebas: hueco `OcupacionDeSalasTest` (6 contra C#; sin las rutas, 6 rojos), cruzada `SalidasDeSalasTest`,
   `Tests/Trabajos/SalidasAutomaticasTest` (a las 10:50 nadie sale, a las 13:00 todos a las 12:15, fin del dia); controles rojos: BUG-613
   y sin el ultimo movimiento.
-- [ ] M4d.5 Stand y leads (23): equipo con invitaciones por token, transferencia, resolver QR, estadisticas, leads con historial de ediciones y export CSV, `staff:*` dirigidos, correos por el outbox **[local]** — **Correo (de M4c.5, Kamilo 2026-12-03):** aqui se porta `sponsor_lead` (`SponsorLeadMail`, de `POST /events/{eventId}/sponsors/{sponsorId}/contact`, que PHP manda con `Mail::queue` fuera de `SendEmailJob` y marca `notified_sponsor_at`), con su cruzada
+- [x] M4d.5 Stand y leads (23): equipo con invitaciones por token, transferencia, resolver QR, estadisticas, leads con historial de ediciones y export CSV, `staff:*` dirigidos, correos por el outbox **[local]** — **Correo (de M4c.5, Kamilo 2026-12-03):** aqui se porta `sponsor_lead` (`SponsorLeadMail`, de `POST /events/{eventId}/sponsors/{sponsorId}/contact`, que PHP manda con `Mail::queue` fuera de `SendEmailJob` y marca `notified_sponsor_at`), con su cruzada
+  **Hecho 2026-12-06** (C# `d708ea4`, backend `93aac8f`; decisiones.md 2026-12-06, sin preguntar): 25 rutas (las 19 del stand, leads e
+  invitaciones y las 6 escrituras del directorio que ninguna tarea tenia: contact, favorite, unfavorite, view, visit-stand y la trivia) en C#
+  (`Stand/StandDelPatrocinador`, `LeadsDelStand`, `PatrocinadoresDelAsistente`), identicas salvo BUG-617 (Idempotency-Key por persona, visto
+  bueno pendiente), BUG-619 (aceptar en una sola operacion) y BUG-620 (dobles pedidos sin 500); `sponsor_lead` por la cola de correo de C#; el
+  CSV con las reglas de fputcsv (`Comun/CsvDePhp`). Pruebas: hueco `StandYLeadsTest` (117 contratos; contra PHP en MySQL 117, en orden inverso
+  116: la busqueda sin orden en PHP), 150 contratos contra C# (117 y 33 de antes; sin las rutas, 150 rojos), cruzada `StandYLeadsTest` 4/4,
+  `Tests/Stand/StandYLeadsTest` y `CsvDePhpTest`. Controles rojos: aceptar sin la condicion, la clave sin la persona, sin encolar el correo y la
+  cruzada sin el acceso de vendedor. Igual a PHP hasta que decida Kamilo: BUG-614, 615, 616 y 618.
 - [ ] M4d.6 Juegos en vivo (14): pool de elegibles en Redis, cooldown por sesion, `weightedRandom`, trivia por rondas, ruleta, jackpot, premios por job, auto post en el muro, anuncio al ganador, export; B3.3 (limitar difusiones + cachear pool) se hace aqui **[local]** — **Anotado 2026-11-03:** absorbe la configuracion de juegos de M2.6.2 (el admin nuevo no tiene pantalla de juegos: se arman y lanzan desde Mission Control).
 - [ ] M4d.7 Admin API en vivo (Mission Control): `SessionConfigController` (start, end, cancel, delay con `adjusted_end_at`, live-config con `session:config_updated`), baneos, notificaciones, uploads, borrar chat **[local]** — **Ultimo punto del push (de M4c.6, Kamilo 2026-12-03):** cuando ya no quede en PHP ningun envio de push (recordatorios de M4c.7, juegos de M4d.6, salas de M4d.2, notificaciones y subidas de aqui, respuesta de soporte de Filament), C# deja de borrar el token de Expo y las suscripciones al banear, y el "Acceso restaurado" del desbaneo y del vencimiento llega.
 - [ ] M4d.8 Event Pulse (9): `pulse_token`, 8 agregaciones, `pulse/validate` para el hub **[local]** — Incluye (decision de Kamilo 2026-11-06): etiquetas en espanol para la "ultima accion" de todas las acciones de `points_log`, tambien las que no estan en la configuracion (`manual_award` de M2.8.1, `reward_redeem`, `reward_refund`, `top_photo_bonus`); hoy PHP muestra la clave con espacios

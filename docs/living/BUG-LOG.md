@@ -3,6 +3,66 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-06 — M4d.5: el stand, los leads y el directorio de patrocinadores (sesion 67)
+
+### BUG-614: El CSV de leads no duplica la comilla que va despues de una barra invertida y Excel corre las columnas (ABIERTO, decide Kamilo; PHP y C# iguales)
+- **Severidad propuesta:** BAJA (solo una nota o un nombre con `\"` adentro; esa fila sale corrida en Excel)
+- **Que pasa:** `fputcsv` de PHP usa `\` como escape: en `C:\"x"` la comilla que sigue a la barra no se duplica y sale `"C:\"x"""`. Un lector
+  RFC 4180 (Excel, Google Sheets) cierra la celda ahi y el resto de la fila se corre una columna.
+- **Visto:** 2026-12-06, en el hueco de M4d.5 (`GET me/leads/export del pool con celdas dificiles`, nota del lead 963).
+- **En C#:** igual a PHP (`Comun/CsvDePhp`, M4e.2 pide las reglas de fputcsv). Prueba: `CsvDePhpTest.La_comilla_despues_de_una_barra_no_se_duplica`.
+- **Recomendacion:** en C#, comillas RFC 4180 (sin escape: cada comilla se duplica). Cambia el archivo solo en esas filas.
+
+### BUG-615: Transferir el stand deja al nuevo lider tambien como miembro activo (ABIERTO, decide Kamilo; PHP y C# iguales)
+- **Severidad propuesta:** MEDIA (lo ve el lider y su equipo: cupos mal contados y personas repetidas)
+- **Que pasa:** `transferOwnership` no toca la fila de miembro del nuevo lider: aparece en su propio equipo y cuenta dos cupos (`slots_used` 3
+  con dos personas). El lider que sale entra por `firstOrCreate` con su correo; si despues el stand vuelve a el, el otro tambien entra por su
+  correo y queda con dos filas activas (ida y vuelta: Fabio dos veces, `slots_used` 4 con dos personas). Si el que sale tenia una invitacion
+  pendiente con su correo, `firstOrCreate` la devuelve pendiente y pierde el acceso al stand.
+- **Visto:** 2026-12-06, en el hueco de M4d.5 (`POST me/stand/transfer y lo que ven los dos despues`, `... ida y vuelta`).
+- **En C#:** igual a PHP (`Stand/StandDelPatrocinador.TransferirAsync`), con la fila del stand bloqueada (dos transferencias a la vez no se pisan).
+- **Recomendacion:** al transferir, la fila del nuevo lider pasa a `removed` (sin tocar su acceso de vendedor) y el que sale reusa la fila
+  que tenga en ese stand en cualquier estado (por persona, no solo por correo), activa.
+
+### BUG-616: Invitar a alguien que ya es miembro activo crea otra invitacion pendiente (ABIERTO, decide Kamilo; PHP y C# iguales)
+- **Severidad propuesta:** BAJA (el lider ve a la persona dos veces; si la acepta, queda con dos filas activas)
+- **Que pasa:** `addMember` busca si ya esta en el stand solo por `invited_email`; las filas aceptadas por enlace o por id no tienen correo, asi
+  que la persona no aparece y se crea otra invitacion.
+- **Visto:** 2026-12-06, en el hueco de M4d.5 (`POST me/stand/members a un miembro activo`, Fabio).
+- **Recomendacion:** 409 `ALREADY_IN_STAND` si la persona ya tiene una fila activa o pendiente en el stand (por `attendee_id` o por correo).
+
+### BUG-617: La Idempotency-Key de los leads no tiene dueño: otra cuenta con la misma clave recibe el lead ajeno (RESUELTO EN C# 2026-12-06, M4d.5; pendiente del visto bueno de Kamilo)
+- **Severidad propuesta:** MEDIA (datos personales: nombre, correo, telefono y empresa del lead; hay que adivinar la clave)
+- **Que pasa:** `LeadController::store` guarda la respuesta en `idempotency:lead:{clave}` y la devuelve a cualquiera que mande esa clave, antes
+  de mirar quien pide.
+- **Visto:** 2026-12-06, leyendo LeadController para M4d.5.
+- **Arreglado en:** C# (`Stand/LeadsDelStand`): la clave es por persona (`dotnet:idempotency:lead:{usuario}:{clave}`); un cliente que repite su
+  propia clave no ve diferencia. Prueba: `StandYLeadsTest.La_clave_de_idempotencia_de_un_lead_no_le_sirve_a_otra_cuenta`. Control: la clave
+  sin la persona, y Dario recibe el lead de Carla.
+
+### BUG-618: La trivia de un stand: la pregunta apagada da puntos y el indice en texto cuenta como incorrecto (ABIERTO, decide Kamilo; PHP y C# iguales)
+- **Severidad propuesta:** BAJA (puntos que el organizador apago; un cliente que mande el indice en texto siempre falla)
+- **Que pasa:** `answerTrivia` no mira si la pregunta esta encendida (pidiendola por id se responde y da el bono: la 953 da 50); compara
+  `selected_index === correct_index`, asi que `"0"` nunca es igual a `0` aunque la validacion `integer` lo deja pasar; y responde el bono en
+  `points_awarded` aunque los puntos no hayan entrado (tope, rol).
+- **Visto:** 2026-12-06, en el hueco de M4d.5 (`... answer apagada`, `... con el indice en texto`).
+- **Recomendacion:** la pregunta apagada (o la de un stand sin trivia) responde 404; el indice se compara como numero; `points_awarded` con
+  lo que entro de verdad.
+
+### BUG-619: Dos personas aceptan el mismo enlace del stand a la vez y la segunda pisa a la primera (RESUELTO EN C# 2026-12-06, M4d.5)
+- **Severidad propuesta:** BAJA (la primera queda con acceso de vendedor y sin fila en el equipo; el cupo queda mal contado)
+- **Que pasa:** `acceptInvitation` mira que la invitacion este pendiente antes de la transaccion; dentro bloquea el stand pero no vuelve a mirar
+  el estado, asi que dos aceptaciones a la vez pasan las dos.
+- **Arreglado en:** C# (`Stand/StandDelPatrocinador.AceptarAsync`): `UPDATE ... WHERE status = 'pending'` dentro de la transaccion; la segunda
+  recibe `INVITATION_NOT_FOUND`. Prueba: `StandYLeadsTest.Aceptar_la_misma_invitacion_muchas_veces_a_la_vez_la_toma_una_sola`. Control: sin
+  la condicion, aceptan varias. Decision "sin preguntar" (patron de un solo uso en una sola operacion, Anexo B).
+
+### BUG-620: Dos pedidos a la vez dan 500 en leads, contacto, favorito y trivia (RESUELTO EN C# 2026-12-06, M4d.5)
+- **Severidad propuesta:** BAJA (un doble toque devuelve error en vez de "ya estaba")
+- **Que pasa:** PHP mira si ya existe y despues inserta; el indice unico frena al segundo con un error de base (500).
+- **Arreglado en:** C# (`LeadsDelStand`, `PatrocinadoresDelAsistente`): el duplicado responde lo del repetido (`DUPLICATE_LEAD`,
+  `ALREADY_CONTACTED`, favorito marcado, `already_answered`). Decision "sin preguntar" (patron de varios caminos, Anexo B).
+
 ## 2026-12-03 — M4d.2: el hueco de salas y totems (sesion 62)
 
 ### BUG-613: La salida de una sala sin sesion pone a cada persona 15 minutos mas tarde que la anterior (RESUELTO EN C# 2026-12-05, M4d.4)

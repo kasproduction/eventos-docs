@@ -712,6 +712,17 @@ de los 330 snapshots y del codigo PHP:
     la misma hora), BUG-612 (la lista de la sala sin el 500; sin consumidores al momento del cambio). C# DEFINE: el estado guarda su
     ultimo movimiento (PHP dejaba el anterior); se borra `room:state` de PHP por nombre; los de la sala por asistente.
 
+  - 2026-12-06 (M4d.5, stand, leads y escrituras del directorio): IDENTICO a StandController, LeadController, SponsorController (contact,
+    favorite, unfavorite, recordView) y GamificationController (visitStand, answerTrivia), con StaffNotificationService por el hub (`staff:*`
+    al grupo de la persona) y el CSV con las reglas de fputcsv (`Comun/CsvDePhp`, tambien la de la barra invertida, BUG-614). C# ARREGLA
+    (sin preguntar, patrones decididos): aceptar una invitacion en una sola operacion (BUG-619), los dobles pedidos que daban 500 responden
+    lo del repetido (BUG-620), la Idempotency-Key por persona (BUG-617, con el visto bueno pendiente de Kamilo). C# DEFINE: el correo
+    `sponsor_lead` por la cola de correo de C# (plantilla apagada = no sale y queda `skipped`; email_logs; SMTP de la organizacion; PHP lo
+    mandaba por Mail::queue con "No template configured"); la transferencia con la fila del stand bloqueada; la vista de 30 minutos con su
+    clave `dotnet:`; la trivia de otro evento responde el 404 vacio de abort_unless; las listas desempatan por id (miembros por fecha,
+    invitaciones, busqueda, leads, historial); `CeldaDeExporte` no toma "-Infinity" por numero (is_numeric). IGUAL A PHP HASTA QUE DECIDA
+    KAMILO: BUG-614 (CSV), BUG-615 (transferencia), BUG-616 (invitar a un miembro activo), BUG-618 (trivia apagada e indice en texto).
+
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
 - Contra PHP: `./vendor/bin/pest tests/Contratos` (~90 s).
