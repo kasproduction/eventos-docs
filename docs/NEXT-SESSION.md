@@ -10,6 +10,22 @@
 
 ---
 
+## 2026-12-06 (sesion 69): BUG-623 decidido por Kamilo y arreglado en C#; runner de M4d.6 revisado
+
+- **Decisiones:** Kamilo (decisiones.md): la ruleta guarda y usa el peso y el color de cada sector; el jackpot guarda la descripcion y la
+  imagen del premio; la publicacion del ganador sale aprobada y a nombre del evento (pide migracion y clientes: queda en PENDIENTES y
+  mientras tanto sigue pendiente de moderar).
+- **Hecho:** C# `63695cd` (peso y color, descripcion e imagen; el Golden Ticket y el aviso las llevan), backend `ed66c49` (3 contratos
+  solo-php y 4 solo-csharp de BUG-623). Runner `47680745986`: suite C# 424 y contratos 1140 en verde; 2 rojos en `PublicoTest` (landing y
+  by-slug en vivo) por el normalizador «ahora» del 2026-12-06 (horas fijas de 13:00 y 18:00 Bogota cerca del reloj real); los 8 rojos de
+  M4d.5 ya no estan (BUG-621 arreglado).
+- **Pruebas:** control de BUG-623 rojo 4/4 sin el arreglo y verde 4/4 con el; juegos contra C# 41 (3 saltados); cruzada 3/3; C# sin base 424.
+- **Despliegue:** nada nuevo.
+- **Sigue:** mirar que el proximo runner salga verde (desde el 2026-12-07 el «ahora» no tapa esas horas); despues M4d.7 (Admin API en vivo
+  de Mission Control) con su hueco en rojo primero, hueco y porte seguidos con las decisiones delegadas.
+
+---
+
 ## 2026-12-06 (sesion 68): runner rojo por BUG-621 (prueba con la hora real) y M4d.6 (juegos en vivo) en C#
 
 - **Decisiones:** ninguna nueva de Kamilo. Sin preguntar (decisiones.md): premios de ruleta y trivia en la misma peticion, B3.3 en C#
