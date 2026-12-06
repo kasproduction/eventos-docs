@@ -3,6 +3,39 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-06 — M4d.6: juegos en vivo (sesion 68)
+
+### BUG-623: La ruleta pierde el peso y el color de cada sector, y el jackpot la descripcion y la imagen del premio (ABIERTO, decide Kamilo; PHP y C# iguales)
+- **Severidad propuesta:** MEDIA (todos los sectores pesan 1: la ruleta siempre es pareja aunque Mission Control mande pesos; el premio
+  del jackpot sale sin descripcion ni imagen en el Golden Ticket y en game:result)
+- **Que pasa:** store valida `config` con reglas por llave y Laravel deja en el arreglo validado solo las llaves con regla: `weight` y
+  `color` de cada sector, `prize_description` y `prize_image_url` se descartan. Ademas, la publicacion automatica del ganador queda
+  pendiente de moderar y a su nombre (`is_official` no es columna del muro y Laravel la descarta en silencio).
+- **Visto:** 2026-12-06, en el hueco de M4d.6 (`POST admin/games ruleta con los valores por defecto`: mando peso 3 y color, guarda 1 y
+  el de la lista; `flujo jackpot ...`: el muro no muestra la publicacion).
+- **En C#:** igual a PHP (`Juegos/JuegosEnVivo`).
+- **Recomendacion:** guardar `weight` (entero, minimo 1) y `color` del sector, y `prize_description` y `prize_image_url` del jackpot; la
+  publicacion del ganador, aprobada (es del sistema) o no publicarla. Decide Kamilo.
+
+### BUG-622: Unirse al jackpot toma el primer registro de la persona de cualquier evento (RESUELTO EN C# 2026-12-06, M4d.6)
+- **Severidad propuesta:** BAJA (alguien inscrito en dos eventos queda "no elegible" en el segundo)
+- **Que pasa:** `join` busca `Attendee::where('user_id')->first()` sin el evento del juego.
+- **Arreglado en:** C# `8bd9ba5` (`JuegosEnVivo.UnirseAsync`): el registro de la persona en el evento del juego. Prueba:
+  `JuegosEnVivoTest.Unirse_usa_el_registro_de_la_persona_en_el_evento_del_juego` (Kiko con un registro antes en otro evento). Control:
+  buscando el primero de cualquier evento, 403. Decision "sin preguntar" (regla 26, filtro por evento).
+
+## 2026-12-06 — runner de M4d.5 (sesion 68)
+
+### BUG-621: El contrato de documentos falla desde el 2026-12-06 a las 11:00 por la hora real de la base (RESUELTO 2026-12-06, prueba)
+- **Severidad propuesta:** BAJA (de pruebas: el runner del MSI salia rojo sin nada roto)
+- **Que pasa:** `documents.created_at` lo pone la base (`useCurrent`, el modelo sin timestamps), asi que el documento que siembra
+  ContratoSeeder toma la hora REAL, no la congelada. El escenario `contenido-completo` agrega el Anexo a las 11:00 del 2026-12-06 para
+  probar el desempate por fecha; desde ese momento real el sembrado queda despues y el orden se invierte (y seguiria asi siempre).
+- **Visto:** 2026-12-06, runner `47673192706` (`GET events/{id}/documents (mismo orden, creado despues)`), repetido en local.
+- **Arreglado en:** backend y C# (el escenario fija el documento sembrado a las 10:00 en los dos lados). Prueba: el mismo contrato, en verde.
+- **Relacionado, pasajero:** el normalizador marca «ahora» las fechas a menos de 5 minutos del reloj real; solo el 2026-12-06 (el dia del
+  mundo de contratos) choca con las horas fijas (8 contratos de agenda y speakers rojos en local a las 11:57). Desde el 2026-12-07 no pasa.
+
 ## 2026-12-06 — M4d.5: el stand, los leads y el directorio de patrocinadores (sesion 67)
 
 ### BUG-614: El CSV de leads no duplica la comilla que va despues de una barra invertida y Excel corre las columnas (RESUELTO EN C# 2026-12-06, M4d.5, decision de Kamilo)

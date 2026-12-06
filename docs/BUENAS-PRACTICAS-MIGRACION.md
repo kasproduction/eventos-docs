@@ -724,6 +724,13 @@ de los 330 snapshots y del codigo PHP:
     KAMILO (2026-12-06): BUG-614 (el CSV de leads sin escape), BUG-615 (transferencia), BUG-616 (invitar a quien ya esta: 409), BUG-618
     (trivia apagada 404, indice como numero, puntos de verdad); sus contratos de PHP quedan solo-php con un par solo-csharp.
 
+  - 2026-12-06 (M4d.6, juegos en vivo): IDENTICO a GameController, GameService y RondaDeTrivia (validacion y arreglo validado de store,
+    respuestas de crear y editar, freno de 2 minutos por sesion, weightedRandom y el sorteo con Azar, pool presencial y virtual, puntos
+    game_spin y game_trivia por insercion directa, Golden Ticket con anuncio y push, publicacion pendiente, CSV con fputcsv). C# DEFINE:
+    los premios en la misma peticion (no en la cola), B3.3 (pool de 5 s para unirse y la lista; game:update y game:answer-count con freno
+    de 1 s y el ultimo numero al final), claves `dotnet:` en Redis, empates por id (ranking) y por persona y ronda (resultados). C# ARREGLA
+    (sin preguntar): BUG-622 (unirse con el registro del evento del juego). IGUAL A PHP HASTA QUE DECIDA KAMILO: BUG-623.
+
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
 - Contra PHP: `./vendor/bin/pest tests/Contratos` (~90 s).

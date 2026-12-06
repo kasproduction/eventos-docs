@@ -67,7 +67,7 @@ primer paso el dia que se prenda el servidor.
 **B3 Arreglos de codigo que pide 5.000 — 1/8 (2 con codigo; B3.4 en COMPLETADO 2026-11-25)**
 - [~] B3.1 Correo con ritmo controlado. Codigo d5c3690, falta medir **[local+medir]**
 - [~] B3.2 La puerta (login cuenta fallos por red, rutas publicas por recinto). Codigo de80348, falta medir **[local+medir]**
-- [ ] B3.3 Juegos en vivo: limitar difusiones + cachear `GameService::getEligiblePool` **[local+medir]**
+- [~] B3.3 Juegos en vivo: limitar difusiones + cachear `GameService::getEligiblePool`. Codigo en C# (M4d.6, `8bd9ba5`: freno de 1 s y pool de 5 s), falta medir **[local+medir]**
 - [ ] B3.5 ROL=admin en `deploy.sh`: admin en `admin.<dominio>` sin trafico de asistentes **[local+medir]**
 - [ ] B3.6 El 503 de la webapp con una persona: verificar si sigue y corregir **[local+medir]**
 - [~] B3.7 Agenda partida en compartida cacheada + personal. Codigo backend 5b923a7 + webapp 2928657 (2026-10-18): la agenda pasa de 3 pedidos (uno pesado) a 2 livianos. Falta medir con 300 en servidor; luego sponsors, muro y ranking (cruza con B.1) **[local+medir]**
