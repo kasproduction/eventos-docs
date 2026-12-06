@@ -10,6 +10,23 @@
 
 ---
 
+## 2026-12-05 (sesion 65): M4d.3 (staff de puerta y verificaciones de asistencia) en C#
+
+- **Decisiones:** ninguna nueva; se aplicaron las del 2026-12-05 (M4d.3). Por pedido de Kamilo, el cambio de la app de Expo (`device_now`
+  en el lote del staff) quedo en PENDIENTES, en "siguiente publicacion".
+- **Hecho:** C# `1d8ded7` (`Totems/StaffDePuerta`, `Verificaciones`, `StaffEndpoints`; `TotemDeSala` con totem opcional), backend
+  `b36cfbc` (4 contratos solo de C# con sus pares de PHP y la cruzada `StaffDePuertaTest`). BUG-611 resuelto en C#. Roadmap 198/239.
+- **Pruebas:** 51 contratos de M4d.3 contra C# (a la primera los 47 del hueco); contratos de 4d contra C# 127/127; cruzadas de check-in,
+  totem y staff 7/7; contra PHP en MySQL 49 y en orden inverso 47 (6 saltados); C# con base 28 y sin base 410. Controles rojos: aceptar sin
+  la condicion, rechazo del staff sin guardar, asignacion sin mirar si esta activa, sin la regla del ping, lote sin `device_now`,
+  BUG-611. La cruzada esperaba puntos que PHP tampoco da con la configuracion del seeder: la prueba ahora los enciende.
+- **Despliegue:** nada nuevo (las rutas de 4d se cruzan en M4d.11).
+- **Sigue:** M4d.4 (salidas automaticas: `AutoCheckoutEndOfDay` 23:30, `SmartAutoCheckout` cada 15 min, `RoomAttendanceCalculator`,
+  ocupacion: `rooms/{eventId}/occupancy` y `rooms/{roomId}/attendees`), con su hueco en rojo primero. Al portarla, nadie mas en PHP lee la
+  cache `room:state`. Mirar antes el runner `47587947684` (iba en 41 min) y el del push de esta sesion.
+
+---
+
 ## 2026-12-05 (sesion 64): hueco de M4d.3 (staff de puerta) en rojo contra C#, Ayuda de "Que le paso" y paso de despliegue de los totems
 
 - **Decisiones (Kamilo, decisiones.md):** M4d.3: el escaner del staff usa las reglas del totem de M4d.2 (regla del ping y rechazo
