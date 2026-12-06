@@ -10,6 +10,28 @@
 
 ---
 
+## 2026-12-06 (sesion 67): M4d.5 (stand, leads y escrituras del directorio) en C#, con los arreglos que decidio Kamilo
+
+- **Decisiones (Kamilo, decisiones.md):** BUG-614 (CSV de leads sin escape), BUG-615 (transferencia), BUG-616 (409 a quien ya esta en el
+  stand) y BUG-618 (trivia apagada, indice, puntos) se arreglan en C# con lo recomendado; visto bueno a BUG-617 (Idempotency-Key por
+  persona). Nueva: el export de leads tambien en `.xlsx` con el mismo contenido que el CSV, en C# al cruzar (M4d.11; PENDIENTES §5).
+  Sin preguntar: entran a M4d.5 las 6 escrituras del directorio sin tarea (25 rutas), aceptar en una sola operacion (BUG-619), dobles
+  pedidos sin 500 (BUG-620), `sponsor_lead` por la cola de correo de C#, desempates por id.
+- **Hecho:** runner `47597149659` (M4d.4) verde. Hueco: backend `93aac8f` (`StandYLeadsTest`, 117 contratos, 5 escenarios `stand-*` y
+  `leads-limite`, cruzada). Porte: C# `d708ea4` (`Stand/StandDelPatrocinador`, `LeadsDelStand`, `PatrocinadoresDelAsistente`,
+  `Comun/CsvDePhp`). Arreglos: C# `78b870a`, backend `5f36c6e` (7 contratos solo-php y 6 solo de C#). La escritura fija de
+  `probar-proxy-local.sh` paso a `POST data-center/1/goals` (proxy local probado). BUG-614 a BUG-620. Roadmap 200/239.
+- **Pruebas:** hueco contra PHP en MySQL 117 (y 6 saltados de C#), en orden inverso 116 (la busqueda sin orden en PHP); contra C# 150 y 7
+  saltados (sin las rutas, 150 rojos; sin los arreglos, los 6 de C# rojos); cruzada 4/4 con control rojo; `Tests/Stand` 3 con base, con
+  controles rojos (aceptar sin la condicion, clave sin la persona, sin encolar el correo); C# sin base 424; PHP de leads, sponsors y stand 68.
+- **Trampas vistas:** un nombre de contrato con `?q=` rompe el filtro de Pest de toda la lista (se saco `GET me/stand/search-attendees?q=br`
+  de contratos-csharp.txt); `MSYS_NO_PATHCONV=1` hace que el script de contratos se corte en silencio (dotnet recibe la ruta sin convertir).
+- **Despliegue:** nada nuevo (las rutas de 4d se cruzan en M4d.11).
+- **Sigue:** M4d.6 (juegos en vivo, 14 rutas: pool de elegibles en Redis, cooldown, weightedRandom, trivia por rondas, ruleta, jackpot,
+  premios por job, B3.3), con su hueco en rojo primero. Antes, mirar el runner del push de esta sesion.
+
+---
+
 ## 2026-12-06 (sesion 66): M4d.4 (salidas automaticas de las salas y ocupacion) en C#
 
 - **Decisiones (Kamilo, decisiones.md):** las dos salidas automaticas salen de `routes/console.php` de PHP en el mismo despliegue que el
