@@ -694,6 +694,17 @@ de los 330 snapshots y del codigo PHP:
     PHP; el freno y el candado de C# son suyos (`dotnet:sala:*`), asi que un escaneo del staff en PHP no frena al totem de C# en esos
     5 segundos.
 
+  - 2026-12-05 (M4d.3, staff de puerta y verificaciones de asistencia): IDENTICO a StaffCheckinController y a las rutas attendance-checks
+    de RoomCheckinController (permisos y textos, validacion en el orden de Laravel, `exists` contra cualquier evento, 404 de modelo,
+    avisos `staff:*` al asistente y `attendance:check` y `attendance:check:update` a `event:{id}`, push "Confirma tu asistencia" a los
+    que estan adentro sin baneados, puntos `attendance_check`, el objeto que da `json_encode` de una coleccion filtrada en
+    `by_session.attendees`). C# CAMBIA (Kamilo 2026-12-05): el escaner del staff usa el totem de M4d.2 (regla del ping, rechazo
+    guardado, `device_now`); aceptar una asignacion en una sola operacion (el segundo toque 404; PHP podia aceptar dos veces); el rol y
+    la asignacion del staff se leen de la base al momento (PHP: 60 s de cache, y al quitar no borraba la de la sala); BUG-611 (sin la
+    llave `room_id`, quitar todas). C# DEFINE: las listas sin orden de PHP por id (sesiones) o por asistente (respuestas, el orden del
+    indice unico que usaba MySQL); la persona es su registro en un evento activo, el primero por id; dos confirmaciones a la vez dan una
+    respuesta y la otra ve `already_confirmed` (PHP: 500 por el indice unico); al cambiar el rol del staff se borra la ficha del socket.
+
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 
 - Contra PHP: `./vendor/bin/pest tests/Contratos` (~90 s).

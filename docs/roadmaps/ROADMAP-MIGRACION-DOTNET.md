@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 197/239
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 198/239
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -494,7 +494,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 27/51
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 28/51
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -609,7 +609,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   y `e1-puertas-abiertas.js`) y las escrituras pasan a M4f.1. M4c.10 espera, como M4a.6 y M4b.9, una semana despues del cruce en produccion.
 - [ ] M4c.10 Quitar PHP del modulo **[local]**
 
-### 4d. Operacion del evento (8 semanas) — 3/13
+### 4d. Operacion del evento (8 semanas) — 4/13
 - [x] M4d.1 Check-in de evento: QR estatico HMAC (`APP_QR_SECRET`, `attendee|event|timestamp`) y dinamico por ventana recortado a 32; `processCheckin` en transaccion; `checkin:update` al kiosko; `GET /me/qr`, `attendance`. Incluye el check-in manual: un boton del perfil del asistente (admin nuevo) sobre el servicio de check-in portado (decision de Kamilo 2026-10-31; no existe en Filament) **[local]**
   **Hecho 2026-12-03** (C# `61a03a7`, backend `7185298`, web `e000bb1`; decisiones.md, Kamilo): `GET /me/qr`, `POST /checkin` y `GET /events/{eventId}/attendance`
   en C# (`Checkin/IngresoAlEvento` e `IngresoEndpoints`), identicos salvo el ingreso en una sola operacion (el segundo escaneo recibe
@@ -633,7 +633,14 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   su cupo de 5 por sesion; al desconectar, era la ultima si tampoco quedan conexiones de la persona. Prueba: `ConexionesDelHubTest` (seis
   pantallas de dos salas con el mismo dueno entran todas, en dos copias del servidor); control con la llave de la persona: rojo. Hub: 73 en
   verde. La torre ya no cuenta esas pantallas como personas (igual que el tablero de Pulse).
-- [ ] M4d.3 Staff de puerta (10): asignaciones con aceptacion, scan y scan-batch con cache de asignacion, salas; verificaciones de asistencia (7) con `attendance:check:update` **[local]** **Hueco (2026-12-05):** `tests/Contratos/StaffDePuertaTest.php`, 47 contratos (snapshots de PHP en MySQL y en orden inverso, 2 saltados ahi por listas sin orden en PHP), escenarios `verificacion-activa` y `juan-en-dos-salas` en PHP y en C#; control contra C# sin las rutas: 47 rojos (404). BUG-611 (quitar todas sin `room_id`: 500).
+- [x] M4d.3 Staff de puerta (10): asignaciones con aceptacion, scan y scan-batch con cache de asignacion, salas; verificaciones de asistencia (7) con `attendance:check:update` **[local]** **Hueco (2026-12-05):** `tests/Contratos/StaffDePuertaTest.php`, 47 contratos (snapshots de PHP en MySQL y en orden inverso, 2 saltados ahi por listas sin orden en PHP), escenarios `verificacion-activa` y `juan-en-dos-salas` en PHP y en C#; control contra C# sin las rutas: 47 rojos (404). BUG-611 (quitar todas sin `room_id`: 500).
+  **Hecho 2026-12-05** (C# `1d8ded7`, backend `b36cfbc`; decisiones.md 2026-12-05, Kamilo): las 10 rutas del staff y las 7 de verificaciones
+  en C# (`Totems/StaffDePuerta`, `Verificaciones`, `StaffEndpoints`), identicas salvo el escaner del staff con las reglas del totem de M4d.2,
+  aceptar en una sola operacion, rol y asignacion leidos al momento y BUG-611 (Anexo B). La app de Expo con `device_now` queda en
+  PENDIENTES para la siguiente publicacion. Pruebas: 51 contratos contra C# (47 del hueco y 4 solo de C#; sin las rutas, 47 rojos); cruzada
+  `StaffDePuertaTest` (asignacion y rol, quitar, escaneo sin totem, verificacion con respuesta y puntos); `Tests/Totems/StaffDePuertaTest`.
+  Controles rojos: aceptar sin la condicion, sin guardar el rechazo del staff, asignacion sin mirar si esta activa, sin la regla del ping,
+  lote sin `device_now`, BUG-611.
 - [ ] M4d.4 Auto-checkouts: `AutoCheckoutEndOfDay` (23:30), `SmartAutoCheckout` (15 min), `RoomAttendanceCalculator`, ocupacion **[local]**
 - [ ] M4d.5 Stand y leads (23): equipo con invitaciones por token, transferencia, resolver QR, estadisticas, leads con historial de ediciones y export CSV, `staff:*` dirigidos, correos por el outbox **[local]** — **Correo (de M4c.5, Kamilo 2026-12-03):** aqui se porta `sponsor_lead` (`SponsorLeadMail`, de `POST /events/{eventId}/sponsors/{sponsorId}/contact`, que PHP manda con `Mail::queue` fuera de `SendEmailJob` y marca `notified_sponsor_at`), con su cruzada
 - [ ] M4d.6 Juegos en vivo (14): pool de elegibles en Redis, cooldown por sesion, `weightedRandom`, trivia por rondas, ruleta, jackpot, premios por job, auto post en el muro, anuncio al ganador, export; B3.3 (limitar difusiones + cachear pool) se hace aqui **[local]** — **Anotado 2026-11-03:** absorbe la configuracion de juegos de M2.6.2 (el admin nuevo no tiene pantalla de juegos: se arman y lanzan desde Mission Control).

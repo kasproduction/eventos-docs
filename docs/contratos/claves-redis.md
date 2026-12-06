@@ -102,6 +102,7 @@ cache de palabras bloqueadas y el slow mode por sesion. `/internal/session/viewe
 | `dotnet:version:evento:{eventId}:{entidad}` | no vence | Version de la cache de esa entidad; subirla la invalida. Si venciera, volver a 0 reviviria valores viejos |
 | `dotnet:sala:freno:{asistente}:{sala}:{checkin\|checkout}` | `room_debounce_seconds` del evento | El freno del totem de sala (M4d.2): el mismo escaneo en esos segundos es DEBOUNCE. C# deja tambien la marca `room_scan:...` del freno de PHP (cache de Laravel, valor `b:1;`) y borra por nombre `room:state:{asistente}:{sala}` de PHP al escribir el estado |
 | `dotnet:sala:candado:{asistente}` | 3 s | Un escaneo a la vez por persona en el totem de sala (M4d.2); se borra al terminar |
+| (claves de PHP) `staff_attendee:{usuario}` y `staff_assigned:{asistente}:{sala}` | las de PHP | C# no las lee: las borra por nombre al aceptar, mover o quitar staff (M4d.3); el rol y la asignacion los lee de la base |
 
 ### Base 2: claves nuevas del hub de C# (fase 3)
 
