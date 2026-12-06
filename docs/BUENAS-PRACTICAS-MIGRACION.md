@@ -729,7 +729,8 @@ de los 330 snapshots y del codigo PHP:
     game_spin y game_trivia por insercion directa, Golden Ticket con anuncio y push, publicacion pendiente, CSV con fputcsv). C# DEFINE:
     los premios en la misma peticion (no en la cola), B3.3 (pool de 5 s para unirse y la lista; game:update y game:answer-count con freno
     de 1 s y el ultimo numero al final), claves `dotnet:` en Redis, empates por id (ranking) y por persona y ronda (resultados). C# ARREGLA
-    (sin preguntar): BUG-622 (unirse con el registro del evento del juego). IGUAL A PHP HASTA QUE DECIDA KAMILO: BUG-623.
+    (sin preguntar): BUG-622 (unirse con el registro del evento del juego); por decision de Kamilo, BUG-623 (peso y color de la ruleta,
+    descripcion e imagen del premio), con sus contratos de PHP solo-php y pares solo-csharp. La publicacion del ganador sigue igual a PHP.
 
 ## Anexo C. Comandos de los contratos (desde `eventos-backend`)
 

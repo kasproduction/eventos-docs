@@ -5,7 +5,7 @@
 
 ## 2026-12-06 — M4d.6: juegos en vivo (sesion 68)
 
-### BUG-623: La ruleta pierde el peso y el color de cada sector, y el jackpot la descripcion y la imagen del premio (ABIERTO, decide Kamilo; PHP y C# iguales)
+### BUG-623: La ruleta pierde el peso y el color de cada sector, y el jackpot la descripcion y la imagen del premio (RESUELTO EN C# 2026-12-06, M4d.6, decision de Kamilo; la publicacion del ganador queda en PENDIENTES)
 - **Severidad propuesta:** MEDIA (todos los sectores pesan 1: la ruleta siempre es pareja aunque Mission Control mande pesos; el premio
   del jackpot sale sin descripcion ni imagen en el Golden Ticket y en game:result)
 - **Que pasa:** store valida `config` con reglas por llave y Laravel deja en el arreglo validado solo las llaves con regla: `weight` y
@@ -13,9 +13,11 @@
   pendiente de moderar y a su nombre (`is_official` no es columna del muro y Laravel la descarta en silencio).
 - **Visto:** 2026-12-06, en el hueco de M4d.6 (`POST admin/games ruleta con los valores por defecto`: mando peso 3 y color, guarda 1 y
   el de la lista; `flujo jackpot ...`: el muro no muestra la publicacion).
-- **En C#:** igual a PHP (`Juegos/JuegosEnVivo`).
-- **Recomendacion:** guardar `weight` (entero, minimo 1) y `color` del sector, y `prize_description` y `prize_image_url` del jackpot; la
-  publicacion del ganador, aprobada (es del sistema) o no publicarla. Decide Kamilo.
+- **Arreglado en:** C# `63695cd` (Kamilo 2026-12-06): `weight` (entero, minimo 1) y `color` del sector se guardan y la ruleta los usa;
+  `prize_description` y `prize_image_url` se guardan y llegan al Golden Ticket y a `game:result`. Contratos solo de C#: peso y color, peso
+  invalido (422), el giro con peso, descripcion e imagen; `JuegosEnVivoTest` fija el Golden Ticket. Control: sin el arreglo, los 4 rojos.
+- **Pendiente (Kamilo):** la publicacion del ganador aprobada y a nombre del evento pide migracion de Laravel y clientes (PENDIENTES);
+  hasta entonces sigue pendiente de moderar a nombre del ganador.
 
 ### BUG-622: Unirse al jackpot toma el primer registro de la persona de cualquier evento (RESUELTO EN C# 2026-12-06, M4d.6)
 - **Severidad propuesta:** BAJA (alguien inscrito en dos eventos queda "no elegible" en el segundo)

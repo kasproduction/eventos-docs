@@ -8,6 +8,7 @@
 
 | Fecha | Que | Por que |
 |---|---|---|
+| 2026-12-06 | **M4d.6, BUG-623** (Kamilo): (1) la ruleta guarda el peso y el color de cada sector y los usa al girar; (2) el jackpot guarda la descripcion y la imagen del premio (llegan al Golden Ticket y a `game:result`); (3) la publicacion del ganador sale aprobada y a nombre del evento, no del ganador. El 3 pide mas trabajo (el muro no tiene publicaciones del evento: migracion de Laravel y que la webapp, la app y los lectores de PHP las pinten): mientras tanto queda pendiente de moderar, como hoy, y va a PENDIENTES | Mission Control manda pesos y premios que se perdian |
 | 2026-12-06 | **M4d.6, sin preguntar** (decisiones delegadas): los premios de ruleta y trivia se guardan en la misma peticion (una insercion por tabla) y no en un trabajo; B3.3 en C#: el pool de elegibles 5 s para unirse y la lista por sesion (girar, sortear y lanzar lo leen fresco) y `game:update` y `game:answer-count` a lo sumo una vez por segundo por juego con el ultimo numero al final (falta medir, PENDIENTES B3.3); unirse con el registro del evento del juego (BUG-622); claves `dotnet:` en Redis; empates del ranking por id y de los resultados por persona y ronda (como MySQL). Para Kamilo: BUG-623 (peso y color de la ruleta, descripcion e imagen del premio, publicacion del ganador) | Lo identico a PHP y los patrones decididos no esperan; lo que ve un asistente (BUG-623) queda igual a PHP |
 | 2026-12-06 | **M4d.5, lo que ve un asistente** (Kamilo): se arreglan en C# con lo recomendado en el BUG-LOG: BUG-614 (el CSV de leads sin escape: cada comilla se duplica), BUG-615 (al transferir, el nuevo lider deja de ser miembro y el que sale reusa su fila), BUG-616 (invitar a quien ya esta en el stand: 409) y BUG-618 (la trivia apagada da 404, el indice se compara como numero, `points_awarded` con lo que entro). Visto bueno a BUG-617 (Idempotency-Key por persona) | PHP los hacia mal y se veian; C# los arregla con su par de contratos solo de C# |
 | 2026-12-06 | **Export de leads tambien en Excel** (Kamilo): `.xlsx` con el mismo contenido que el CSV; el CSV se mantiene. Se hace en C# al cruzar esas rutas (M4d.11), no ahora. Tarea en PENDIENTES §5 y en M4d.11 | El vendedor abre el reporte directo en Excel |
@@ -245,7 +246,6 @@
 ### Migracion a .NET
 
 - **D.5** App en tiendas: no publicar build antes de la fase 3 (cada build congela el cliente de Socket.IO semanas). Si un cliente la pide antes, la fase 3 se adelanta.
-- **M4d.6, BUG-623 (2026-12-06):** ¿guardar el peso y el color de cada sector de la ruleta y la descripcion e imagen del premio del jackpot? ¿La publicacion automatica del ganador sale aprobada, pendiente (como hoy) o no sale? Recomendacion en el BUG-LOG.
 - Zona horaria por evento (hoy toda la API usa la de la app): se decide despues de la fase 5.
 - **Por decidir:** la solicitud de borrado de datos personales (Ley 1581 de Colombia, habeas data) se resuelve anonimizando, no eliminando: eliminar un asistente se lleva en cascada los datos de los sponsors y no borra a la persona (Kamilo 2026-10-31, al portar M2.4.1b).
 
