@@ -10,6 +10,24 @@
 
 ---
 
+## 2026-12-06 (sesion 66): M4d.4 (salidas automaticas de las salas y ocupacion) en C#
+
+- **Decisiones (Kamilo, decisiones.md):** las dos salidas automaticas salen de `routes/console.php` de PHP en el mismo despliegue que el
+  Worker de C# (regla 4).
+- **Hecho:** runner `47591658449` (M4d.3) verde; el `47587947684` se cancelo porque lo reemplazo el siguiente push (el flujo cancela la
+  corrida vieja). M4d.4: backend `902d7f2` (hueco `OcupacionDeSalasTest`, 7 contratos) y `75bae38` (lineas fuera del programador, cruzada
+  `SalidasDeSalasTest`), C# `9a813a2` (`Trabajos/Salas/SalidasAutomaticas`, `Totems/OcupacionEndpoints`). BUG-612 (lista de la sala:
+  500 en PHP) y BUG-613 (salidas corridas 15 minutos cada una) resueltos en C#. `RoomAttendanceCalculator` no se porta (solo lo usa una
+  prueba de PHP). Roadmap 199/239.
+- **Pruebas:** hueco contra PHP en MySQL 6 (1 solo de C# saltado) y en orden inverso 5; control contra C# sin las rutas: 6 rojos;
+  contratos de 4d contra C# 133/133; cruzadas de 4d 8/8; C# con base 87 y sin base 410; pruebas de salas de PHP 42. Controles rojos:
+  BUG-613 y sin el ultimo movimiento.
+- **Despliegue:** paso 4 sin cambios (ninguna migracion nueva); paso 11: tambien las salidas automaticas pasan al Worker.
+- **Sigue:** M4d.5 (stand y leads, 23 rutas: equipo con invitaciones, transferencia, resolver QR, estadisticas, leads con historial y
+  export CSV, `staff:*` dirigidos, el correo `sponsor_lead`), con su hueco en rojo primero.
+
+---
+
 ## 2026-12-05 (sesion 65): M4d.3 (staff de puerta y verificaciones de asistencia) en C#
 
 - **Decisiones:** ninguna nueva; se aplicaron las del 2026-12-05 (M4d.3). Por pedido de Kamilo, el cambio de la app de Expo (`device_now`
