@@ -3,6 +3,19 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-08 — M4d.7: la parte en vivo de Mission Control (sesion 70)
+
+### BUG-624: Mission Control no puede poner una sesion en modo Trivia: la configuracion en vivo da 500 (ABIERTO, para Kamilo)
+- **Severidad propuesta:** ALTA (la pestana Trivia de Mission Control guarda `interactive_mode: trivia` y la respuesta es un 500; el
+  operador ve "Error" y la sesion se queda en el modo anterior; la webapp y la app ya saben mostrar `trivia_enabled`)
+- **Que pasa:** `PATCH admin/sessions/{id}/live-config` valida `in:chat,qna,poll,trivia,none`, pero la columna `interactive_mode` de
+  `event_sessions` es un enum `chat, qna, poll, none` (migracion `2026_04_06_085014`): MySQL rechaza `trivia`. En sqlite (el paso de
+  orden inverso) se guarda, por eso las pruebas de PHP con sqlite no lo veian.
+- **Visto:** 2026-12-08, en el hueco de M4d.7 (`PATCH admin/sessions/{id}/live-config cada modo`, la tercera respuesta) contra PHP en MySQL.
+- **Hoy en C#:** identico (el mismo 500): arreglarlo pide una migracion de Laravel que agregue `trivia` al enum (regla 1), y tocar PHP se
+  pregunta. El contrato fija el 500 y se salta en orden inverso.
+- **Propuesta:** migracion de Laravel que suma `trivia` al enum; el contrato pasa a 200 en PHP y en C# sin tocar codigo de C#.
+
 ## 2026-12-06 — M4d.6: juegos en vivo (sesion 68)
 
 ### BUG-623: La ruleta pierde el peso y el color de cada sector, y el jackpot la descripcion y la imagen del premio (RESUELTO EN C# 2026-12-06, M4d.6, decision de Kamilo; la publicacion del ganador queda en PENDIENTES)

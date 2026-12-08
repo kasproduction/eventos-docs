@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 201/239
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 202/239
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -494,7 +494,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 31/51
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 32/51
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -609,7 +609,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   y `e1-puertas-abiertas.js`) y las escrituras pasan a M4f.1. M4c.10 espera, como M4a.6 y M4b.9, una semana despues del cruce en produccion.
 - [ ] M4c.10 Quitar PHP del modulo **[local]**
 
-### 4d. Operacion del evento (8 semanas) — 7/13
+### 4d. Operacion del evento (8 semanas) — 8/13
 - [x] M4d.1 Check-in de evento: QR estatico HMAC (`APP_QR_SECRET`, `attendee|event|timestamp`) y dinamico por ventana recortado a 32; `processCheckin` en transaccion; `checkin:update` al kiosko; `GET /me/qr`, `attendance`. Incluye el check-in manual: un boton del perfil del asistente (admin nuevo) sobre el servicio de check-in portado (decision de Kamilo 2026-10-31; no existe en Filament) **[local]**
   **Hecho 2026-12-03** (C# `61a03a7`, backend `7185298`, web `e000bb1`; decisiones.md, Kamilo): `GET /me/qr`, `POST /checkin` y `GET /events/{eventId}/attendance`
   en C# (`Checkin/IngresoAlEvento` e `IngresoEndpoints`), identicos salvo el ingreso en una sola operacion (el segundo escaneo recibe
@@ -667,12 +667,18 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   3 contratos solo-php y 4 solo de C#, control rojo; la publicacion del ganador queda en PENDIENTES). Pruebas: hueco `JuegosEnVivoTest` (28 contratos, 67 respuestas; contra PHP en MySQL y en
   orden inverso 28), 40 contratos contra C# (12 de antes y 28; sin las rutas, 40 rojos), cruzada `JuegosEnVivoTest` 3/3 con control rojo,
   `Tests/Juegos/JuegosEnVivoTest` (sorteo con push, BUG-622, freno) con controles rojos.
-- [ ] M4d.7 Admin API en vivo (Mission Control): `SessionConfigController` (start, end, cancel, delay con `adjusted_end_at`, live-config con `session:config_updated`), baneos, notificaciones, uploads, borrar chat **[local]** — **Ultimo punto del push (de M4c.6, Kamilo 2026-12-03):** cuando ya no quede en PHP ningun envio de push (recordatorios de M4c.7, juegos de M4d.6, salas de M4d.2, notificaciones y subidas de aqui, respuesta de soporte de Filament), C# deja de borrar el token de Expo y las suscripciones al banear, y el "Acceso restaurado" del desbaneo y del vencimiento llega.
+- [x] M4d.7 Admin API en vivo (Mission Control): 5 rutas, `GET` y `PATCH admin/sessions/{id}/live-config` (con `session:config_updated`), `GET events/{id}/sessions/{id}/live-config` y `POST` y `DELETE admin/attendees/{id}/ban` **[local]** — **Recortada por Kamilo 2026-12-08 (decisiones.md):** start, end, cancel y delay ya son de C# desde M2.3.2c3; las 8 rutas sin consumidor (historial de baneos, notificaciones, uploads, borrar chat) no se portan y salen de PHP en M4d.12.
+  **Hecho 2026-12-08** (C# `f2ace7f`, backend `adfda03`; decisiones.md 2026-12-08, sin preguntar): las 5 rutas en C# (`EnVivo/ConfiguracionEnVivo`,
+  `MisionControlEnVivoEndpoints`), identicas a PHP; `Baneos` separa aplicar, quitar y el vigente para el panel y Mission Control; `AvisosDeCambios`
+  suma `/internal/session-config`. BUG-624 (Mission Control no puede poner Trivia: 500 en MySQL) queda identico y abierto para Kamilo. Pruebas: hueco
+  `MisionControlEnVivoTest` (54 contratos; contra PHP en MySQL 54, en orden inverso 53 y 1 saltado), 59 contratos contra C# (5 de antes y 54; sin
+  las rutas, 59 rojos), cruzada `MisionControlEnVivoTest` 2/2 con control rojo (sin la configuracion en el aviso al hub), `BaneosTest` de C# y su
+  cruzada en verde, C# sin base 424.
 - [ ] M4d.8 Event Pulse (9): `pulse_token`, 8 agregaciones, `pulse/validate` para el hub **[local]** — Incluye (decision de Kamilo 2026-11-06): etiquetas en espanol para la "ultima accion" de todas las acciones de `points_log`, tambien las que no estan en la configuracion (`manual_award` de M2.8.1, `reward_redeem`, `reward_refund`, `top_photo_bonus`); hoy PHP muestra la clave con espacios
 - [ ] M4d.9 Webhooks entrantes (2) con `X-Webhook-Key` y lote en transaccion; salientes ya en C# desde M2.4.3. **Incluye cerrar BUG-503 (decision de Kamilo 2026-11-01):** (1) migracion que pasa las llaves de `webhook_api_keys` a hash (el partner sigue usando la misma llave), (2) columna con los ultimos 4 caracteres para la lista del admin, (3) texto nuevo de la especificacion descargable (sin la llave completa: "la que se mostro al crearla, termina en abcd") **[local]**
 - [ ] M4d.10 Soporte, tracking, `stories:cleanup`, `ExpireAttendeeBans`, `webhook:prune-logs`, poda de `staff_security_events` **[local]**
-- [ ] M4d.11 Cruce de rutas; medir `e7-se-cae-algo.js` (caidas con carga) y el kiosko < 100 ms **[servidor]** — **Export de leads en Excel (Kamilo 2026-12-06, decisiones.md):** al cruzar `me/leads/export`, C# suma el `.xlsx` con el mismo contenido que el CSV (el CSV se mantiene); la webapp y la app suman el boton (PENDIENTES §5). — **Antes de cruzar (de M4d.1 y M4d.2):** las formas del OpenAPI de `GET /me/qr`, `POST /checkin`, `GET /events/{eventId}/attendance` y las 4 del totem (`/rooms/scan`, `scan/batch`, `ping`, `manifest`) con `scripts/generar-formas-de-php.py` (como M4c.9).
-- [ ] M4d.12 Quitar PHP del modulo **[local]**
+- [ ] M4d.11 Cruce de rutas (**de M4d.7, Kamilo 2026-12-08:** `GET admin/events/{id}/attendees` y `PATCH admin/attendees/{id}/role` de PHP no tienen tarea; no chocan con el panel de EventOS (que vive en `/api/admin/v1`) y ningun cliente las llama (buscado el 2026-12-08): decidir antes de cruzar si se suman a las de borrar en M4d.12); medir `e7-se-cae-algo.js` (caidas con carga) y el kiosko < 100 ms **[servidor]** — **Export de leads en Excel (Kamilo 2026-12-06, decisiones.md):** al cruzar `me/leads/export`, C# suma el `.xlsx` con el mismo contenido que el CSV (el CSV se mantiene); la webapp y la app suman el boton (PENDIENTES §5). — **Antes de cruzar (de M4d.1 y M4d.2):** las formas del OpenAPI de `GET /me/qr`, `POST /checkin`, `GET /events/{eventId}/attendance` y las 4 del totem (`/rooms/scan`, `scan/batch`, `ping`, `manifest`) con `scripts/generar-formas-de-php.py` (como M4c.9).
+- [ ] M4d.12 Quitar PHP del modulo **[local]** — **Ultimo punto del push (de M4c.6 via M4d.7, Kamilo 2026-12-03):** cuando ya no quede en PHP ningun envio de push (las notificaciones de `admin.php` salen aqui; la respuesta de soporte de Filament, M4d.10), C# deja de borrar el token de Expo y las suscripciones al banear, y el "Acceso restaurado" del desbaneo y del vencimiento llega. — **Suma (Kamilo 2026-12-08):** borrar de PHP las 8 rutas de `routes/api/admin.php` que no se portaron en M4d.7 (`ban-history`, las 4 de notificaciones, `POST` y `DELETE admin/uploads`, `DELETE admin/chat/messages/{id}`) con sus contratos.
 
 ### 4e. Data Center, exportaciones y recap (6 semanas) — 1/10
 - [ ] M4e.1 Los 19 endpoints del Data Center sobre el `DbContext` de replica: stats con cache `dc:stats`, objetivos, embeds por token UUID, notificaciones **[local]**
