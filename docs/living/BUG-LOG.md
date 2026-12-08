@@ -32,10 +32,14 @@
   (1) el baneo sembrado de Elena vence a los 10 anos (33 snapshots y MeTest cambian la fecha); (2) `RelojDelMundoSembrado` en las
   pruebas de C#: una prueba que lee datos sembrados atados al dia los pide con `WithWebHostBuilder(RelojDelMundoSembrado.Congelar)`
   (AsistenciaPresencialTest); (3) la fecha de CodigosDeAccesoTest va al 2036.
-- **Revisado y no se toca:** las cruzadas usan a proposito el reloj real (TOTP); los contratos de PHP congelan el reloj; el normalizador
+- **Las cruzadas tambien (runner `48175585422`, 2 rojos):** usan a proposito el reloj real (TOTP), asi que la prueba pone sus propias
+  horas: AsistenciaPresencialTest pasa la sesion 5 a manana (ya habia terminado) y PushProgramadasTest espera tambien la push sembrada
+  del 2026-12-06 (ya paso su hora y sale en el mismo despacho) y toma la suya por el titulo. Backend `f1b9c67` y el commit siguiente;
+  C# `2a91348`. La categoria MySql de C# ya paso 518/518 en ese runner.
+- **Revisado y no se toca:** los contratos de PHP congelan el reloj; el normalizador
   «ahora» de los contratos mira el reloj real porque tapa lo que la base escribe con la hora real (solo choco el 2026-12-06 y no
   vuelve: el mundo sembrado ya quedo atras).
-- **Control:** el runner `48162784554` (12 rojos) y el siguiente runner con el arreglo.
+- **Control:** el runner `48162784554` (12 rojos en C#) y `48175585422` (C# 518/518; 2 cruzadas rojas, arregladas despues).
 
 ### BUG-624: Mission Control no puede poner una sesion en modo Trivia: la configuracion en vivo da 500 (RESUELTO 2026-12-08, M4d.7, decision de Kamilo: migracion de Laravel)
 - **Severidad propuesta:** ALTA (la pestana Trivia de Mission Control guarda `interactive_mode: trivia` y la respuesta es un 500; el
