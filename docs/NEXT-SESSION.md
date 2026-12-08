@@ -10,6 +10,26 @@
 
 ---
 
+## 2026-12-08 (sesion 70): M4d.7 en C# (la parte en vivo de Mission Control) y BUG-624 decidido y arreglado
+
+- **Decisiones:** Kamilo (decisiones.md): M4d.7 queda en 5 rutas; las 8 de `admin.php` sin consumidor (historial de baneos, notificaciones,
+  subidas, borrar chat) no se portan y salen de PHP en M4d.12 (buscadas en webapp, app, kiosko, Mission Control, `chat-monitor.html` y
+  socket); las de asistentes de PHP quedan anotadas en M4d.11 (no chocan con el panel y nadie las llama). BUG-624: migracion de Laravel que
+  suma `trivia` a `event_sessions.interactive_mode`. Sin preguntar: las 5 identicas a PHP, el evento de la ruta de baneo sale de la persona
+  (`AccesoDeLaPeticion`), un vencimiento con otra zona se guarda en su hora real, `search-attendees con event_id` se salta en orden inverso.
+- **Hecho:** C# `f2ace7f` (configuracion en vivo del admin y publica, banear y desbanear; `Baneos` separa aplicar, quitar y el vigente;
+  `AvisosDeCambios` suma `/internal/session-config`) y `33961a3` (contrato de Trivia contra C#); backend `adfda03` (hueco
+  `MisionControlEnVivoTest` y su cruzada), `2230bd8` (salto en orden inverso) y `67405de` (migracion de BUG-624 y su contrato).
+- **Pruebas:** hueco contra PHP en MySQL y en orden inverso 55; 60 contratos contra C# (sin las rutas 59 rojos; sin la migracion los 2 de
+  Trivia en 500); cruzada 2/2 con control rojo; `BaneosTest` de C# 6 y cruzada de baneos 2/2; C# sin base 424. Runner `47680745986`
+  relanzado: los 2 rojos de `PublicoTest` se fueron (eran el «ahora»); 1 rojo en orden inverso (`search-attendees`, ya saltado). Runners
+  `48158491118` (M4d.7) y `48162784554` (Trivia) corriendo al cierre.
+- **Despliegue:** la migracion `2026_12_08_120000` se sumo al paso 4 de DESPLIEGUE PENDIENTE (antes del C# nuevo).
+- **Sigue:** mirar los runners `48158491118` y `48162784554`; despues M4d.8 (Event Pulse: `pulse_token`, 8 agregaciones, `pulse/validate`)
+  con su hueco en rojo primero, hueco y porte seguidos con las decisiones delegadas.
+
+---
+
 ## 2026-12-06 (sesion 69): BUG-623 decidido por Kamilo y arreglado en C#; runner de M4d.6 revisado
 
 - **Decisiones:** Kamilo (decisiones.md): la ruleta guarda y usa el peso y el color de cada sector; el jackpot guarda la descripcion y la
@@ -482,7 +502,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    apagada; la columna nace en 1 para todas) y `2026_12_02_120000` (`session_favorites.in_person`, M4b.7a: Asistire presencialmente;
    nace en 0) y `2026_12_03_120000` (`push_notification_logs.notification_type` suma `session_changed` y `agenda_delayed`, M4c.6: sin
    ella el aviso de cambio de horario de C# falla al registrar) y `2026_12_03_130000` (suma `agenda_reminder`, M4c.7) y
-   `2026_12_05_120000` (tabla `checkin_rejections`, M4d.2: sin ella el escaner de la puerta y el totem de sala de C# fallan al rechazar). Todas van
+   `2026_12_05_120000` (tabla `checkin_rejections`, M4d.2: sin ella el escaner de la puerta y el totem de sala de C# fallan al rechazar) y `2026_12_08_120000` (`event_sessions.interactive_mode` suma `trivia`, BUG-624: sin ella la pestana Trivia de Mission Control da 500). Todas van
    ANTES del C# nuevo. **Recordatorios (M4c.7):** los tres salieron de `routes/console.php`; los corre el Worker de C#: PHP y C# nuevos juntos. **Recibos de Expo (M4c.6):**
    `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
