@@ -5,6 +5,19 @@
 
 ## 2026-12-08 — M4d.7: la parte en vivo de Mission Control (sesion 70)
 
+### BUG-626: El ranking de Event Pulse no desempata: los iguales en puntos y la "ultima accion" de filas de la misma hora salen al azar (RESUELTO EN C# 2026-12-08, M4d.8, sin preguntar)
+- **Severidad propuesta:** BAJA (en el tablero proyectado, dos personas empatadas cambian de puesto entre recargas, y la "ultima accion" de
+  quien sumo varias cosas a la misma hora puede no ser la ultima)
+- **Que pasa:** `PulseController::leaderboard` ordena solo por `SUM(points)` y toma la ultima accion con `orderByDesc('created_at')` y
+  `unique('attendee_id')`, sin desempate: MySQL entrega los iguales en cualquier orden (en el hueco, dos corridas seguidas contra PHP en
+  MySQL dieron distinto orden de empatados).
+- **Visto:** 2026-12-08, en el hueco de M4d.8 (`leaderboard con empates`, escenario `ranking-completo`; en orden inverso y entre corridas).
+- **Arreglado en:** C# `d3c3faa`: el ranking desempata por persona (id) y la ultima accion es la ultima escrita (id mayor); igual en las
+  demas listas del tablero que PHP no desempata (muro por likes, calificaciones por promedio, gente en sala, ingresos, leads y conexiones
+  por hora). Contratos: `leaderboard con empates` pasa a fijar solo los puntos (en PHP y en C#); `GET pulse/{slug}/leaderboard` y
+  `con la etiqueta propia del evento` quedan solo-php (y fuera del orden inverso) con sus pares solo de C# (nombres en orden y la ultima
+  accion escrita). Control: sin las rutas, los 33 contratos rojos.
+
 ### BUG-625: Desde el 2026-12-08 el runner del MSI sale rojo sin nada roto: pruebas de C# que leen el mundo sembrado con el reloj real (RESUELTO 2026-12-08, M4d.8, decision de Kamilo)
 - **Severidad propuesta:** ALTA (de pruebas: todo runner rojo esconde un rojo de verdad)
 - **Que pasa:** ContratoSeeder siembra el mundo con el reloj congelado el 2026-12-06 a las 10:00; los contratos lo leen congelado, pero
