@@ -5,6 +5,25 @@
 
 ## 2026-12-08 — M4d.7: la parte en vivo de Mission Control (sesion 70)
 
+### BUG-625: Desde el 2026-12-08 el runner del MSI sale rojo sin nada roto: pruebas de C# que leen el mundo sembrado con el reloj real (RESUELTO 2026-12-08, M4d.8, decision de Kamilo)
+- **Severidad propuesta:** ALTA (de pruebas: todo runner rojo esconde un rojo de verdad)
+- **Que pasa:** ContratoSeeder siembra el mundo con el reloj congelado el 2026-12-06 a las 10:00; los contratos lo leen congelado, pero
+  las pruebas de C# con base (categoria MySql) levantan la Api con el reloj real. Desde el 2026-12-08 a las 10:00: el baneo sembrado de
+  Elena (`now()->addDays(2)`) ya vencio (MeTest, FiltrosDeAccesoTest, HubDeTiempoRealTest, PerfilDeAsistenteTest, AsistentesTest,
+  IngresoAlEventoTest, RechazosTest x2, AvisoDeCambioDeHorarioTest), la sesion 5 del dia sembrado ya termino (AsistenciaPresencialTest:
+  422) y una prueba tenia escrita la fecha 2026-12-06 como futura (CodigosDeAccesoTest: `expired` en true). 12 rojos en
+  `48162784554`.
+- **Visto:** 2026-12-08, runner `48162784554` (BUG-624), con el codigo de M4d.7 que no toca nada de eso.
+- **Arreglado en:** (Kamilo pidio congelar las fabricas; probado asi, rompio otras 13 que necesitan que el tiempo pase de verdad:
+  tokens y sesiones del staff, dos pasos, conexiones del hub, webhooks "de hoy". Se cumplio la intencion por otro camino.)
+  (1) el baneo sembrado de Elena vence a los 10 anos (33 snapshots y MeTest cambian la fecha); (2) `RelojDelMundoSembrado` en las
+  pruebas de C#: una prueba que lee datos sembrados atados al dia los pide con `WithWebHostBuilder(RelojDelMundoSembrado.Congelar)`
+  (AsistenciaPresencialTest); (3) la fecha de CodigosDeAccesoTest va al 2036.
+- **Revisado y no se toca:** las cruzadas usan a proposito el reloj real (TOTP); los contratos de PHP congelan el reloj; el normalizador
+  «ahora» de los contratos mira el reloj real porque tapa lo que la base escribe con la hora real (solo choco el 2026-12-06 y no
+  vuelve: el mundo sembrado ya quedo atras).
+- **Control:** el runner `48162784554` (12 rojos) y el siguiente runner con el arreglo.
+
 ### BUG-624: Mission Control no puede poner una sesion en modo Trivia: la configuracion en vivo da 500 (RESUELTO 2026-12-08, M4d.7, decision de Kamilo: migracion de Laravel)
 - **Severidad propuesta:** ALTA (la pestana Trivia de Mission Control guarda `interactive_mode: trivia` y la respuesta es un 500; el
   operador ve "Error" y la sesion se queda en el modo anterior; la webapp y la app ya saben mostrar `trivia_enabled`)
