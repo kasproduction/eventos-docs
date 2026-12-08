@@ -36,6 +36,10 @@
   horas: AsistenciaPresencialTest pasa la sesion 5 a manana (ya habia terminado) y PushProgramadasTest espera tambien la push sembrada
   del 2026-12-06 (ya paso su hora y sale en el mismo despacho) y toma la suya por el titulo. Backend `f1b9c67` y el commit siguiente;
   C# `2a91348`. La categoria MySql de C# ya paso 518/518 en ese runner.
+- **Y un contrato de hoy (runner `48183411284`):** `POST admin/attendees/{id}/ban vence sin zona horaria` (M4d.7) mandaba 2026-12-08 18:30
+  y el runner corrio a esa hora: el normalizador «ahora» la tapo. Va al 2036 (backend `2f6e672`). Quedan 4 fechas de los snapshots que
+  todavia estan en el futuro (09/12 10:00, 10/12 08:00 y 18:00, 13/12 10:00): un runner que corra a menos de 5 minutos de una de
+  ellas veria ese rojo pasajero; el riesgo se acaba solo el 2026-12-13 y no se mueven.
 - **Revisado y no se toca:** los contratos de PHP congelan el reloj; el normalizador
   «ahora» de los contratos mira el reloj real porque tapa lo que la base escribe con la hora real (solo choco el 2026-12-06 y no
   vuelve: el mundo sembrado ya quedo atras).
