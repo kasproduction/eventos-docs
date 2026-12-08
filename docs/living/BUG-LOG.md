@@ -18,7 +18,7 @@
   `con la etiqueta propia del evento` quedan solo-php (y fuera del orden inverso) con sus pares solo de C# (nombres en orden y la ultima
   accion escrita). Control: sin las rutas, los 33 contratos rojos.
 
-### BUG-625: Desde el 2026-12-08 el runner del MSI sale rojo sin nada roto: pruebas de C# que leen el mundo sembrado con el reloj real (RESUELTO 2026-12-08, M4d.8, decision de Kamilo)
+### BUG-625: Desde el 2026-12-08 el runner del MSI sale rojo sin nada roto: pruebas de C# que leen el mundo sembrado con el reloj real (ARREGLADO 2026-12-08, M4d.8; se cierra cuando las dos cruzadas pasen en el MSI, Kamilo)
 - **Severidad propuesta:** ALTA (de pruebas: todo runner rojo esconde un rojo de verdad)
 - **Que pasa:** ContratoSeeder siembra el mundo con el reloj congelado el 2026-12-06 a las 10:00; los contratos lo leen congelado, pero
   las pruebas de C# con base (categoria MySql) levantan la Api con el reloj real. Desde el 2026-12-08 a las 10:00: el baneo sembrado de

@@ -10,6 +10,28 @@
 
 ---
 
+## 2026-12-08 (sesion 71): BUG-625 (el reloj real contra el mundo sembrado) y M4d.8 Event Pulse en C#
+
+- **Decisiones:** Kamilo (decisiones.md): las etiquetas de la "ultima accion" del ranking de Pulse ("Puntos otorgados", "Canjeó un
+  premio", "Devolución de un canje", "Foto destacada", "Confirmó asistencia", y "Puntos acumulados" para lo demas; cierra la fila del
+  2026-11-06). BUG-625 primero que M4d.8. Sin preguntar: Pulse identico salvo BUG-626 (desempate por id), `socket_url` de
+  `Servicios:Socket:Url` (anotado en M4d.11), `pulse/validate` portada.
+- **BUG-625:** Kamilo pidio congelar las fabricas de C#; probado, rompia 13 pruebas que necesitan que el tiempo pase, y se hizo por otro
+  camino: el baneo sembrado de Elena vence a 10 anos (33 snapshots), `RelojDelMundoSembrado` para la prueba que lee el dia sembrado
+  (AsistenciaPresencialTest), la fecha de CodigosDeAccesoTest al 2036, y dos cruzadas (AsistenciaPresencial, PushProgramadas) con sus
+  propias horas. Backend `f1b9c67` y `48f074e`, C# `2a91348`.
+- **M4d.8:** C# `d3c3faa` (las 9 rutas del tablero, `EnVivo/TableroDePulse`), backend `942245a` (hueco `EventPulseTest` y el escenario
+  `pulse-completo` en PHP y en C#).
+- **Pruebas:** C# con base 518/518 (local y en el runner `48175585422`); C# sin base 424; Pulse contra PHP en MySQL 20 y 4 saltados, en
+  orden inverso 19 y 5; 36 contra C# (33 y 3 solo-php; sin las rutas 33 rojos); cruzada de Pulse 1/1; las dos cruzadas de BUG-625 en
+  verde en local (en `48175585422` estaban rojas). Runner `48183411284` (BUG-625 completo y M4d.8) corriendo al cierre.
+- **Despliegue:** nada nuevo.
+- **Sigue (Kamilo):** mirar `48183411284`; BUG-625 se cierra solo si las dos cruzadas pasan en el MSI. Despues M4d.9 (webhooks
+  entrantes) con hueco y porte seguidos, pero con BUG-503 (las llaves de `webhook_api_keys` cifradas) PARAR y contarle a Kamilo como se
+  van a guardar antes de hacerlo (seguridad).
+
+---
+
 ## 2026-12-08 (sesion 70): M4d.7 en C# (la parte en vivo de Mission Control) y BUG-624 decidido y arreglado
 
 - **Decisiones:** Kamilo (decisiones.md): M4d.7 queda en 5 rutas; las 8 de `admin.php` sin consumidor (historial de baneos, notificaciones,
