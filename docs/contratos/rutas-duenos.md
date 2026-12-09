@@ -126,6 +126,92 @@
 | PATCH | `/api/v1/me/email` | C# | 2026-12-03 | sin medir |
 | POST | `/api/v1/public/events/{slug}/register` | C# | 2026-12-03 | sin medir |
 | POST | `/api/v1/public/handoff` | C# | 2026-12-03 | sin medir |
+| POST | `/api/v1/admin/attendees/{attendeeId}/ban` | C# | 2026-12-09 | sin medir |
+| DELETE | `/api/v1/admin/attendees/{attendeeId}/ban` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/admin/games` | C# | 2026-12-09 | sin medir |
+| PATCH | `/api/v1/admin/games/{id}` | C# | 2026-12-09 | sin medir |
+| DELETE | `/api/v1/admin/games/{id}` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/admin/games/{id}/close-round` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/admin/games/{id}/draw` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/admin/games/{id}/export` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/admin/games/{id}/launch` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/admin/games/{id}/next-question` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/admin/games/{id}/results` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/admin/games/{id}/spin` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/admin/sessions/{sessionId}/games` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/admin/sessions/{sessionId}/live-config` | C# | 2026-12-09 | sin medir |
+| PATCH | `/api/v1/admin/sessions/{sessionId}/live-config` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/checkin` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/attendance-checks/active` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 5153 ms / C# 5 ms; CPU por pedido PHP 34.37 ms / C# 4.65 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/events/attendance-checks/history` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/attendance-checks/pending` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 5116 ms / C# 5 ms; CPU por pedido PHP 34.36 ms / C# 4.65 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/events/attendance-checks/report` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/attendance-checks/trigger` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/attendance-checks/{checkId}/confirm` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/attendance-checks/{checkId}/results` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/games/{id}/answer` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/games/{id}/join` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/rooms/{eventId}/occupancy` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/rooms/{roomId}/attendees` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/sessions/{sessionId}/game/active` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 5570 ms / C# 8 ms; CPU por pedido PHP 35.88 ms / C# 7.69 ms; errores PHP 0.0 % / C# 0.0 % |
+| POST | `/api/v1/events/staff-checkin/accept-assignment` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/staff-checkin/assign` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/staff-checkin/my-rooms` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/staff-checkin/pending-assignment` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/staff-checkin/reassign` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/staff-checkin/reject-assignment` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/staff-checkin/rooms` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/staff-checkin/scan` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/staff-checkin/scan-batch` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/staff-checkin/unassign` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/support` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/support/mine` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 5272 ms / C# 5 ms; CPU por pedido PHP 34.76 ms / C# 5.10 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/events/{eventId}/attendance` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/{eventId}/sessions/{sessionId}/live-config` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 5436 ms / C# 7 ms; CPU por pedido PHP 35.41 ms / C# 6.46 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/events/{eventId}/sessions/{sessionId}/questions/pending` | C# | 2026-12-09 | sin medir |
+| PATCH | `/api/v1/events/{eventId}/sessions/{sessionId}/questions/{questionId}/moderate` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/events/{eventId}/sessions/{sessionId}/ratings` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/{eventId}/sponsors/{sponsorId}/contact` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/{eventId}/sponsors/{sponsorId}/favorite` | C# | 2026-12-09 | sin medir |
+| DELETE | `/api/v1/events/{eventId}/sponsors/{sponsorId}/favorite` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/{eventId}/sponsors/{sponsorId}/view` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/{eventId}/trivia/{triviaId}/answer` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/events/{eventId}/visit-stand/{sponsorId}` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/leads` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/leads` | C# | 2026-12-09 | sin medir |
+| PUT | `/api/v1/leads/{lead}` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/leads/{lead}/edits` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/me/leads/export` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/me/pending-invitations` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 5331 ms / C# 6 ms; CPU por pedido PHP 35.18 ms / C# 5.60 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/me/qr` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 5474 ms / C# 6 ms; CPU por pedido PHP 36.45 ms / C# 5.41 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/me/stand` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/me/stand/contacts` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/me/stand/members` | C# | 2026-12-09 | sin medir |
+| DELETE | `/api/v1/me/stand/members/{attendeeId}` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/me/stand/resolve-qr` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/me/stand/search-attendees` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/me/stand/share-link` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/me/stand/stats` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/me/stand/transfer` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/pulse/validate` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 2878 ms / C# 1 ms; CPU por pedido PHP 25.52 ms / C# 1.80 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/pulse/{slug}/bootstrap` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4478 ms / C# 5 ms; CPU por pedido PHP 29.97 ms / C# 5.23 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/pulse/{slug}/checkins` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4327 ms / C# 3 ms; CPU por pedido PHP 28.92 ms / C# 3.25 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/pulse/{slug}/connections` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4343 ms / C# 3 ms; CPU por pedido PHP 29.52 ms / C# 3.22 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/pulse/{slug}/leaderboard` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4237 ms / C# 4 ms; CPU por pedido PHP 28.99 ms / C# 3.88 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/pulse/{slug}/leads` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4079 ms / C# 2 ms; CPU por pedido PHP 28.64 ms / C# 2.75 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/pulse/{slug}/ratings` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4289 ms / C# 4 ms; CPU por pedido PHP 29.40 ms / C# 3.32 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/pulse/{slug}/rooms` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4389 ms / C# 3 ms; CPU por pedido PHP 30.37 ms / C# 2.58 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/pulse/{slug}/social` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 3866 ms / C# 2 ms; CPU por pedido PHP 27.87 ms / C# 2.36 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/rooms/manifest` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4912 ms / C# 4 ms; CPU por pedido PHP 32.18 ms / C# 3.86 ms; errores PHP 0.0 % / C# 0.0 % |
+| GET | `/api/v1/rooms/ping` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 4584 ms / C# 4 ms; CPU por pedido PHP 30.67 ms / C# 3.81 ms; errores PHP 0.0 % / C# 0.0 % |
+| POST | `/api/v1/rooms/scan` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/rooms/scan/batch` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/staff-invitations/{token}/accept` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/staff-invitations/{token}/info` | C# | 2026-12-09 | MSI 2026-12-09: p95 sostenida PHP 5467 ms / C# 5 ms; CPU por pedido PHP 36.04 ms / C# 5.04 ms; errores PHP 0.0 % / C# 0.0 % |
+| POST | `/api/v1/staff-invitations/{token}/reject` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/track` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/webhooks/checkin` | C# | 2026-12-09 | sin medir |
+| POST | `/api/v1/webhooks/checkin/batch` | C# | 2026-12-09 | sin medir |
 
 Ademas, todo `/api/admin/v1/*` es de C# (API del admin nuevo, M2.1.4): Nginx manda el prefijo entero
 (`proxy/nginx-api.conf`), sin pasar por esta tabla.

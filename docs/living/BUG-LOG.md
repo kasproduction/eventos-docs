@@ -3,6 +3,31 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-09 — M4d.11: el cruce de 4d (sesion 74)
+
+### BUG-628: El mapa de Nginx manda `GET events/support/mine` a C# aunque la ruta este en PHP (RESUELTO 2026-12-09, M4d.11, sin preguntar)
+- **Severidad propuesta:** ALTA (de cruce: una ruta que se devuelve a PHP con `descruzar.sh` la sigue atendiendo C#; la salida de
+  emergencia no sirve para esa ruta)
+- **Que pasa:** el mapa de Nginx convierte cada `{parametro}` en `[^/]+`. `GET /api/v1/events/{eventId}/mine` (cruzada en M4a.5b)
+  atrapa tambien `GET /api/v1/events/support/mine`. En Laravel la misma colision ya estaba resuelta con `whereNumber('eventId')`
+  (2026-10-21). Con las dos rutas en C# no se nota (ASP.NET prefiere el segmento literal); antes de M4d.10 C# no tenia `support/mine` y
+  detras del proxy la ruta habria dado error. El servidor esta en pausa: nadie lo vio.
+- **Visto:** 2026-12-09, en la ida y vuelta del cruce de 4d (`probar-cruce-local.sh`, paso 4 "de vuelta en PHP").
+- **Arreglado en:** C# `e172883` (`scripts/rutas-lib.sh`): las rutas con `whereNumber` en Laravel llevan solo digitos en Nginx
+  (`SOLO_NUMEROS`); `whereNumber` solo existe en esa ruta (buscado en `routes/`). Revisado tambien que ninguna ruta que sigue en PHP
+  quede atrapada por una cruzada (las 206 contra `route:list`). Prueba: la ida y vuelta completa (645 revisiones). Control: la primera
+  pasada, sin el arreglo, roja en esa ruta.
+
+### BUG-625 (sigue la familia, 2026-12-09): la invitacion sembrada del stand vencio
+- La invitacion de Gina (`invitacion-contrato-0001`) vence 3 dias despues del mundo sembrado: el 2026-12-09 a las 10:00. La prueba
+  con base de C# (`StandYLeadsTest`, aceptar 20 a la vez) la acepta con `RelojDelMundoSembrado` (C# `7bd355a`) y la cruzada
+  (`Cruzadas/StandYLeadsTest`) la deja vigente antes de aceptarla (backend `567a047`). El runner `48409602764` la vio roja (unica
+  falla); la C# con base completa en local paso 872.
+
+### El runner `48402162571` rojo sin nada roto: el MSI se actualizo solo
+- A las 15:58 del 2026-12-09 `unattended-upgrade` subio `libc6` y reinicio MySQL en medio de la corrida (375 rojos despues de las
+  15:59, todo verde antes). No es un bug del producto; queda para Kamilo decidir si el MSI corre las actualizaciones a otra hora.
+
 ## 2026-12-08 — M4d.7: la parte en vivo de Mission Control (sesion 70)
 
 ### BUG-627: El check-in de un partner por webhook no da los puntos de check-in ni avisa al kiosko (RESUELTO EN C# 2026-12-08, M4d.9, decision de Kamilo)

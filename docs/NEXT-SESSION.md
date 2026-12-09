@@ -10,6 +10,25 @@
 
 ---
 
+## 2026-12-09 (sesion 74): M4d.11 cruce de 4d (86 rutas y 3 de 4b), medido en el MSI; BUG-628
+
+- **Decisiones:** Kamilo pidio el cruce de corrido, parando solo por la lista roja o por una medicion peor que PHP (no paso). Sin
+  preguntar (decisiones.md): las 3 de 4b que usa Mission Control entran; se miden las lecturas de asistente; las que piden rol, las
+  escrituras y `e7-se-cae-algo.js` pasan a M4f.1; el Excel por `format=xlsx`; el boton del Excel espera su lab; BUG-628.
+- **Hecho:** C# `7bd355a` (Excel de leads; la invitacion sembrada vencida en la prueba con base), `d085aef` (formas del OpenAPI de 4d
+  por tabla y el medidor con cabecera del totem), `e172883` (el cruce y BUG-628), `4ed602f` (las 19 mediciones); backend `567a047` (la
+  cruzada del stand con la invitacion vigente); web `a0922a4` (el proxy del export pasa `format`). Roadmap 206/239.
+- **Pruebas:** C# sin base 425; C# con base completa en local 872; OpenApiContraPhpTest 0 diferencias; contratos del export contra C# 5
+  y 2 solo-php; cruzada del stand 4/4; ida y vuelta con el Nginx local 645 sin fallas (la primera pasada, roja por BUG-628). Runner
+  `48402162571` rojo por `unattended-upgrade` (reinicio MySQL a las 15:59; todo verde antes); runner `48409602764` todo verde menos la
+  cruzada de la invitacion (ya arreglada). Medicion en el MSI: 19 lecturas, todas mejor que PHP, 0 % de errores; kiosko 4 ms.
+- **Despliegue:** paso 10 (el totem va a C# con el mapa) y paso 12 (el mapa con las 206 rutas). Sigue el paso 14 (llaves de webhooks
+  con este cruce).
+- **Sigue:** mirar el runner de esta subida; despues M4d.12 (quitar PHP del modulo), en otra sesion. Para Kamilo: las 2 rutas de
+  asistentes de PHP sin consumidor (¿se borran en M4d.12?), el lab del boton del Excel y si el MSI corre sus actualizaciones a otra hora.
+
+---
+
 ## 2026-12-09 (sesion 73): M4d.10 en C# (soporte de la app, tracking y las 3 limpiezas de PHP en el Worker)
 
 - **Decisiones:** Kamilo (decisiones.md): `stories:cleanup`, `webhook:prune-logs` y la poda de ingresos del staff salen de
@@ -604,8 +623,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    maquina que compila no necesita salida a `fonts.googleapis.com` ni `fonts.gstatic.com`.
 10. **Actualizar los totems** (kiosko `8c0fb21`, M4d.2): el kiosko nuevo manda `device_now` (la hora de la tablet al enviar el lote
     sin conexion) para que el servidor corrija el reloj de la tablet. PHP lo ignora, asi que se puede actualizar antes que C#; un
-    totem que no se actualice sigue andando, con sus escaneos sin conexion marcados como hora dudosa. Las 4 rutas del totem siguen en
-    PHP hasta el cruce (M4d.11).
+    totem que no se actualice sigue andando, con sus escaneos sin conexion marcados como hora dudosa. Desde M4d.11 las 4 rutas del totem van
+    a C# con el mapa de Nginx (paso 12).
 11. **PHP, Api y Worker de C# del mismo corte, juntos, con el Worker corriendo:** varios trabajos salieron de PHP y los hace
     ahora el Worker (aviso de cambio de horario, vencer baneos, push programadas, correo directo sin outbox, y desde M3.2.3 la
     asistencia por sesion: el horario de `FlushSessionAttendanceJob` ya no esta en PHP; desde M4b.8 el vencimiento de canjes:
@@ -614,7 +633,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     salidas automaticas de las salas: salieron de `routes/console.php` y las corre el Worker (`salida-de-salas-al-final-del-dia` y
     `salida-de-salas-sin-sesion`).
 12. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
-    (9 rutas: health, version, auth/me, start/end/cancel/delay de sesiones, documents/zip y badge de Mi QR) instalado como
+    (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 206 desde M4d.11, con el arreglo de BUG-628) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
     Mientras la ruta de `badge` no vaya a C#, Mi QR sale sin la banda de etiquetas.
 13. **Despues de prender:** medir las rutas cruzadas detras del Nginx real y anotarlas (`rutas-duenos.md`, regla 20; hoy
