@@ -10,6 +10,23 @@
 
 ---
 
+## 2026-12-09 (sesion 73): M4d.10 en C# (soporte de la app, tracking y las 3 limpiezas de PHP en el Worker)
+
+- **Decisiones:** Kamilo (decisiones.md): `stories:cleanup`, `webhook:prune-logs` y la poda de ingresos del staff salen de
+  `routes/console.php` en el mismo despliegue que el Worker que las corre. Sin preguntar: las 3 rutas identicas a PHP, las limpiezas a
+  las mismas horas, el motivo de cruce nuevo `LimpiezaPorAntiguedad` (logs de webhooks huerfanos), `ExpireAttendeeBans` ya era de C#.
+- **Hecho:** backend `90d793a` (hueco `SoporteYTrackingTest`, cruzada `SoporteYTrackingDelAsistenteTest`, las 3 lineas fuera de
+  `routes/console.php` y su prueba de `StaffLockoutTest` a C#); C# `f7de384` (`Perfil/SoporteYTracking`, `Comun/LimpiezasPorAntiguedad`).
+  Roadmap 205/239.
+- **Pruebas:** hueco contra PHP en MySQL 24 y en orden inverso (sqlite) 24; 28 contra C# (sin las rutas 28 rojos); cruzada 3/3 con
+  control rojo; `LimpiezasPorAntiguedadTest` 3 con base y controles rojos; C# sin base 425; C# con base (Trabajos, Webhooks, Datos) 139;
+  PHP del modulo 54. Runner `48402162571` en cola al cierre.
+- **Despliegue:** paso 4 suma las limpiezas (PHP y C# nuevos juntos).
+- **Sigue:** mirar `48402162571`; despues M4d.11 (cruce de rutas de 4d, **[servidor]**: medir en el MSI) o M4d.12 (quitar PHP del
+  modulo); proponer y esperar.
+
+---
+
 ## 2026-12-08 (sesion 72): BUG-625 resuelto y M4d.9 webhooks entrantes en C# (con BUG-503 y BUG-627)
 
 - **Decisiones:** Kamilo (decisiones.md): BUG-503 con su plan (SHA-256 como Sanctum, `key_last4`, la migracion de las llaves en el
@@ -546,7 +563,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    ella el aviso de cambio de horario de C# falla al registrar) y `2026_12_03_130000` (suma `agenda_reminder`, M4c.7) y
    `2026_12_05_120000` (tabla `checkin_rejections`, M4d.2: sin ella el escaner de la puerta y el totem de sala de C# fallan al rechazar) y `2026_12_08_120000` (`event_sessions.interactive_mode` suma `trivia`, BUG-624: sin ella la pestana Trivia de Mission Control da 500) y `2026_12_08_130000` (`webhook_api_keys.key_last4`, BUG-503: inofensiva, llena los ultimos 4 de las llaves de hoy). Todas van
    ANTES del C# nuevo. **Recordatorios (M4c.7):** los tres salieron de `routes/console.php`; los corre el Worker de C#: PHP y C# nuevos juntos. **Recibos de Expo (M4c.6):**
-   `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos.
+   `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos. **Limpiezas (M4d.10):** `stories:cleanup`, `webhook:prune-logs` y la poda de ingresos del staff ya no estan en `routes/console.php`; las corre el Worker de C# (`LimpiezasPorAntiguedad`): PHP y C# nuevos van juntos.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
    viejo del staff que da 401 y correr `php artisan security:check` contra el `.env` real (S.7.2); confirmar que el super_admin
    puede entrar.
