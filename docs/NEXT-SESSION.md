@@ -524,7 +524,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    apagada; la columna nace en 1 para todas) y `2026_12_02_120000` (`session_favorites.in_person`, M4b.7a: Asistire presencialmente;
    nace en 0) y `2026_12_03_120000` (`push_notification_logs.notification_type` suma `session_changed` y `agenda_delayed`, M4c.6: sin
    ella el aviso de cambio de horario de C# falla al registrar) y `2026_12_03_130000` (suma `agenda_reminder`, M4c.7) y
-   `2026_12_05_120000` (tabla `checkin_rejections`, M4d.2: sin ella el escaner de la puerta y el totem de sala de C# fallan al rechazar) y `2026_12_08_120000` (`event_sessions.interactive_mode` suma `trivia`, BUG-624: sin ella la pestana Trivia de Mission Control da 500). Todas van
+   `2026_12_05_120000` (tabla `checkin_rejections`, M4d.2: sin ella el escaner de la puerta y el totem de sala de C# fallan al rechazar) y `2026_12_08_120000` (`event_sessions.interactive_mode` suma `trivia`, BUG-624: sin ella la pestana Trivia de Mission Control da 500) y `2026_12_08_130000` (`webhook_api_keys.key_last4`, BUG-503: inofensiva, llena los ultimos 4 de las llaves de hoy). Todas van
    ANTES del C# nuevo. **Recordatorios (M4c.7):** los tres salieron de `routes/console.php`; los corre el Worker de C#: PHP y C# nuevos juntos. **Recibos de Expo (M4c.6):**
    `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
@@ -583,7 +583,10 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 13. **Despues de prender:** medir las rutas cruzadas detras del Nginx real y anotarlas (`rutas-duenos.md`, regla 20; hoy
     "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
     `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
-
+14. **Solo en el despliegue que cruce los webhooks entrantes a C# (M4d.11), y en ese mismo despliegue:** `php artisan migrate
+    --path=database/migrations/cruce --force` (BUG-503: pasa las llaves de los partners a SHA-256) y `Webhooks__LlavesConHash=true` en la
+    Api. **Despues de esa migracion nadie puede ver una llave completa; la unica salida es regenerar.** Antes del cruce no se corre: el
+    check-in de PHP compara la llave en texto.
 ## SESION 2026-11-28 (Opus 5.5, 51) — M4a.5a CERRADA: BUG-587 Y BUG-586 EN WEBAPP Y APP; DECISIONES DELEGADAS PARA LA FASE 4
 
 - Decisiones Kamilo: el modulo que ya no esta vuelve al inicio con "Este módulo ya no está disponible." (sin lab); BUG-587 primero.

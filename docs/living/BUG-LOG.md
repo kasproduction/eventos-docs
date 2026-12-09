@@ -5,6 +5,16 @@
 
 ## 2026-12-08 — M4d.7: la parte en vivo de Mission Control (sesion 70)
 
+### BUG-627: El check-in de un partner por webhook no da los puntos de check-in ni avisa al kiosko (RESUELTO EN C# 2026-12-08, M4d.9, decision de Kamilo)
+- **Severidad propuesta:** MEDIA (la persona que entra por el sistema de registro de un partner no recibe sus 50 puntos y el kiosko y
+  Pulse no se enteran del ingreso)
+- **Que pasa:** `WebhookInboundController` solo hace `$attendee->update(['checked_in_at' => now()])`; no pasa por CheckinService como el
+  escaner de la puerta.
+- **Visto:** 2026-12-08, leyendo el controlador al portar M4d.9.
+- **Arreglado en:** C# `4ffe397` (Kamilo: cuenta como la puerta): da los puntos de check-in y avisa `checkin:update` con el aforo, uno y
+  en lote. Contratos `POST webhooks/checkin no da los puntos (PHP)` solo-php y `da los puntos ... (C#, BUG-627)` solo-csharp; la prueba
+  con base ve el aviso en el tablero de Pulse. Control: sin los puntos, el contrato de C# rojo.
+
 ### BUG-626: El ranking de Event Pulse no desempata: los iguales en puntos y la "ultima accion" de filas de la misma hora salen al azar (RESUELTO EN C# 2026-12-08, M4d.8, sin preguntar)
 - **Severidad propuesta:** BAJA (en el tablero proyectado, dos personas empatadas cambian de puesto entre recargas, y la "ultima accion" de
   quien sumo varias cosas a la misma hora puede no ser la ultima)
@@ -1460,12 +1470,19 @@ controles en rojo (roles sin filtrar por nivel; sin cuidar el ultimo super_admin
 - **Verificado:** si, 2026-11-01, leyendo `WebhookLogResource.php` (sin filtro por evento) frente a `WebhookEndpointResource` y `WebhookApiKeyResource` (con `where('event_id', EventContext::id())`).
 - **Arreglo:** el historial del admin nuevo (M2.4.3c) pasa por el filtro de raiz de C#: solo los logs que cuelgan de un webhook o una llave del evento; los que quedaron sin ninguno de los dos no se pueden atribuir y no salen. `Admin/HistorialDeWebhooksTest` lo cubre (control: sin el filtro, falla). PHP congelado: muere con Filament (M2.8.3).
 
-### BUG-503: Llaves de entrada de los partners en texto plano hasta M4d.9 (ABIERTO 2026-11-01; deuda de seguridad aceptada por Kamilo)
+### BUG-503: Llaves de entrada de los partners en texto plano hasta M4d.9 (ARREGLADO EN C# 2026-12-08, M4d.9, plan de Kamilo; la migracion a SHA-256 corre con el cruce de M4d.11)
 - **Severidad propuesta:** MEDIA (quien lea la tabla `webhook_api_keys`, un respaldo o un volcado de la base, puede marcar check-ins como cualquier partner)
 - **Que pasa:** la columna `key` de `webhook_api_keys` guarda la llave `wh_live_...` tal cual. El check-in de partners (`WebhookInboundController`, PHP hasta M4d.9) la busca comparando el texto (`where('key', $key)`), asi que no se puede pasar a hash sin romperlo, y PHP esta congelado.
 - **Verificado:** si, 2026-11-01, leyendo `WebhookInboundController::authenticate` y la migracion `create_webhook_api_keys_table` (`string('key', 64)->unique()`).
 - **Mientras tanto (M2.4.3b, C# `49e462a`):** la llave completa se entrega una sola vez (al crear o regenerar) y la API del admin nunca la vuelve a devolver; la lista y el detalle solo muestran los ultimos 4 caracteres.
 - **Cuando se cierra (decision de Kamilo, 2026-11-01):** en M4d.9, cuando el check-in de partners pase a C#: (1) migracion que pasa las llaves existentes a hash (el partner no nota nada: su llave sigue siendo la misma), (2) columna con los ultimos 4 caracteres (un hash no los guarda), (3) texto nuevo de la especificacion (ya no puede traer la llave completa: "la que se mostro al crearla, termina en abcd").
+- **Arreglado en (Kamilo 2026-12-08):** C# `4ffe397`, backend `17587aa`. `key` guarda el SHA-256 (como Sanctum) y `key_last4` los ultimos 4
+  (migracion `2026_12_08_130000`); la de pasar las llaves de hoy a SHA-256 vive en `database/migrations/cruce` y corre con el cruce de
+  M4d.11 (`--path`) junto con `Webhooks__LlavesConHash=true` (DESPLIEGUE PENDIENTE, paso 14). C# busca por SHA-256 y, hasta el cruce,
+  por el texto solo si empieza por `wh_live_` (un SHA-256 leido de la base nunca sirve); el camino en texto sale en M4d.12. La
+  especificacion ya no escribe la llave ("termina en abcd"). Pruebas: Feature `HashDeLlavesDeWebhookTest` (control: sin el SHA-256,
+  rojo), `Tests/Webhooks/WebhooksEntrantesTest` (SHA-256 y regenerar; control: sin exigir `wh_live_`, el SHA-256 entraba), cruzada de
+  llaves (con el interruptor apagado, PHP acepta la llave que crea C#).
 
 ### BUG-501: El resumen de Webhooks de Filament cuenta los envios de todos los eventos (RESUELTO POR REEMPLAZO 2026-11-04: el resumen de Webhooks de Filament se quito, M2.7.1. Antes: ABIERTO en PHP; resuelto en el admin nuevo, C# `8382bd6`)
 - **Cierre por reemplazo (M2.7.1, 2026-11-04):** el resumen de Webhooks de Filament se quito; lo prueba `tests/Feature/Filament/SoloLecturaEnElAdminNuevoTest`. PHP no se arregla (regla 6).
