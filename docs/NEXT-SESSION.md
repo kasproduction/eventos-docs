@@ -10,6 +10,26 @@
 
 ---
 
+## 2026-12-08 (sesion 72): BUG-625 resuelto y M4d.9 webhooks entrantes en C# (con BUG-503 y BUG-627)
+
+- **Decisiones:** Kamilo (decisiones.md): BUG-503 con su plan (SHA-256 como Sanctum, `key_last4`, la migracion de las llaves en el
+  mismo despliegue que el cruce de M4d.11; en la lista de despliegue: despues de esa migracion nadie puede ver una llave completa, la
+  unica salida es regenerar); BUG-627: el check-in por webhook cuenta como la puerta (puntos, aforo y aviso al kiosko). Sin preguntar:
+  las 2 rutas identicas a PHP (tambien el orden del lote de Laravel: primero las filas con correo).
+- **Hecho:** C# `81f0fe3` (las 2 rutas, `Webhooks/WebhooksEntrantes`) y `4ffe397` (BUG-503 por etapas con `Webhooks:LlavesConHash`,
+  BUG-627, la especificacion sin la llave); backend `486adab` (hueco `WebhooksEntrantesTest`, escenario `webhook-llaves` en PHP y C#,
+  cruzada), `17587aa` (migraciones `key_last4` y `database/migrations/cruce`, prueba Feature, par de BUG-627) y `2f6e672` (fecha de un
+  contrato de M4d.7 al 2036, familia de BUG-625). BUG-625 resuelto: el runner `48190583306` paso entero, con las dos cruzadas.
+- **Pruebas:** webhooks contra PHP en MySQL y en orden inverso 24 y 1 saltado; 29 contra C# (28 y 1 solo-php; sin las rutas 27 rojos);
+  C# con base de webhooks y llaves 69/69; C# sin base 424; cruzadas de webhooks 2/2, llaves 1/1 y webhooks del panel 2/2; controles
+  rojos: sin el webhook saliente, sin los puntos, sin exigir `wh_live_`, la migracion sin SHA-256. Runner `48198490450` corriendo al cierre.
+- **Despliegue:** paso 4 suma `2026_12_08_130000` (`key_last4`); paso 14 nuevo: solo con el cruce de los webhooks entrantes,
+  `migrate --path=database/migrations/cruce` y `Webhooks__LlavesConHash=true`.
+- **Sigue:** mirar `48198490450`; despues M4d.10 (soporte, tracking, `stories:cleanup`, `ExpireAttendeeBans`, `webhook:prune-logs`,
+  poda de `staff_security_events`) con hueco y porte seguidos; Kamilo no lo ha pedido aun.
+
+---
+
 ## 2026-12-08 (sesion 71): BUG-625 (el reloj real contra el mundo sembrado) y M4d.8 Event Pulse en C#
 
 - **Decisiones:** Kamilo (decisiones.md): las etiquetas de la "ultima accion" del ranking de Pulse ("Puntos otorgados", "Canjeó un
