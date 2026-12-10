@@ -347,7 +347,7 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] **Export de leads tambien en Excel (.xlsx): falta el boton** (Kamilo 2026-12-06, decisiones.md). Hecho en M4d.11 (C# `7bd355a`,
       web `a0922a4`): `GET me/leads/export?event_id=..&format=xlsx` da las mismas filas que el CSV en un libro de Excel y el proxy de la
       webapp pasa `format`. Falta: el boton en la webapp (`StandStatsM`, hoy un solo icono de exportar) y en la app (`stand-stats.tsx`,
-      hoy una hoja con correo, WhatsApp, guardar y compartir), con su lab antes.
+      hoy una hoja con correo, WhatsApp, guardar y compartir). **Sin lab (Kamilo 2026-12-09):** el boton del Excel va junto al del CSV.
 - [ ] Opcional: 3 vitest de `TESTS-PENDIENTES.md` que no existen (fetchers SSR de speakers, SpeakersView, highlight de agenda);
       el E2E ya cubre el flujo
 

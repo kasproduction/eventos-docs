@@ -1508,6 +1508,10 @@ controles en rojo (roles sin filtrar por nivel; sin cuidar el ultimo super_admin
   especificacion ya no escribe la llave ("termina en abcd"). Pruebas: Feature `HashDeLlavesDeWebhookTest` (control: sin el SHA-256,
   rojo), `Tests/Webhooks/WebhooksEntrantesTest` (SHA-256 y regenerar; control: sin exigir `wh_live_`, el SHA-256 entraba), cruzada de
   llaves (con el interruptor apagado, PHP acepta la llave que crea C#).
+- **Etapa 3 (M4d.12, 2026-12-09, C# `66350a1`, backend `55a022a`):** salio el camino en texto y el interruptor `Webhooks:LlavesConHash`: C#
+  busca solo por SHA-256 y siempre guarda el SHA-256. Las bases de prueba y de medicion corren la migracion del cruce al sembrar. Prueba:
+  `WebhooksEntrantesTest` (una fila en texto ya no entra; control: con la busqueda en texto, rojo); 28 contratos de webhooks contra C#;
+  cruzadas de webhooks y de llaves (la de llaves usa el check-in de C#). La migracion del paso 14 de despliegue ahora es obligatoria.
 
 ### BUG-501: El resumen de Webhooks de Filament cuenta los envios de todos los eventos (RESUELTO POR REEMPLAZO 2026-11-04: el resumen de Webhooks de Filament se quito, M2.7.1. Antes: ABIERTO en PHP; resuelto en el admin nuevo, C# `8382bd6`)
 - **Cierre por reemplazo (M2.7.1, 2026-11-04):** el resumen de Webhooks de Filament se quito; lo prueba `tests/Feature/Filament/SoloLecturaEnElAdminNuevoTest`. PHP no se arregla (regla 6).

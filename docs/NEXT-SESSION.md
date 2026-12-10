@@ -10,6 +10,25 @@
 
 ---
 
+## 2026-12-09 (sesion 75): M4d.12, los tres puntos (10 rutas fuera de PHP, BUG-503 etapa 3, ultimo punto del push); MSI de madrugada
+
+- **Decisiones (Kamilo):** las 2 rutas de asistentes sin consumidor se borran con las 8; el boton del Excel va junto al CSV, sin lab
+  (PENDIENTES §5); las actualizaciones del MSI a la madrugada (hecho: `apt-daily` 2:30 y `apt-daily-upgrade` 3:30, sin recuperar al
+  prender); M4d.12 de corrido. Sin preguntar (decisiones.md 2026-12-09): verificado que PHP no manda push vivo antes de dejar los
+  canales; los push a una persona saltan a los baneados; las bases de prueba corren la migracion del cruce; los controladores de 4d ya
+  cruzados esperan la semana despues del cruce en produccion (M4d.12 sigue abierta solo por eso).
+- **Hecho:** C# `66350a1` (el push al banear y BUG-503 etapa 3); backend `55a022a` (10 rutas, 3 controladores, 2 comandos, 13
+  contratos y sus pruebas; cruzadas de baneos, webhooks y llaves al dia); web `c3db025` (tipos del admin). Roadmap 206/239.
+- **Pruebas:** C# sin base 425; C# con base 867 (las 9 restantes chocaron en Redis con la suite de PHP corriendo a la vez; solas, 27/27);
+  BaneosTest con dos controles rojos (sin filtro de baneados y borrando los canales); WebhooksEntrantesTest con control rojo (llave en
+  texto); PHP suite 1362; contratos de PHP contra MySQL 1252 (en SQLite 30 rojos que son diferencias de SQLite, no de esto); contratos
+  de webhooks contra C# 28; cruzadas WebhooksEntrantes 2, Baneos 2 y LlavesDeEntrada 1.
+- **Despliegue:** el paso 14 (migracion de las llaves) ahora es obligatorio en el despliegue del cruce: sin ella ningun partner entra.
+- **Sigue:** mirar el runner de esta subida (prender el MSI); despues M4e.1 (Data Center sobre la replica, empieza 4e); el boton del Excel junto al
+  CSV en la webapp y la app (PENDIENTES §5, sin lab).
+
+---
+
 ## 2026-12-09 (sesion 74): M4d.11 cruce de 4d (86 rutas y 3 de 4b), medido en el MSI; BUG-628
 
 - **Decisiones:** Kamilo pidio el cruce de corrido, parando solo por la lista roja o por una medicion peor que PHP (no paso). Sin
@@ -640,8 +659,9 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
     `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
 14. **Solo en el despliegue que cruce los webhooks entrantes a C# (M4d.11), y en ese mismo despliegue:** `php artisan migrate
-    --path=database/migrations/cruce --force` (BUG-503: pasa las llaves de los partners a SHA-256) y `Webhooks__LlavesConHash=true` en la
-    Api. **Despues de esa migracion nadie puede ver una llave completa; la unica salida es regenerar.** Antes del cruce no se corre: el
+    --path=database/migrations/cruce --force` (BUG-503: pasa las llaves de los partners a SHA-256). **Obligatoria desde M4d.12:** C# ya
+    solo busca la llave por su SHA-256 (salio el interruptor `Webhooks__LlavesConHash`), asi que sin esta migracion ningun partner entra.
+    **Despues de esa migracion nadie puede ver una llave completa; la unica salida es regenerar.** Antes del cruce no se corre: el
     check-in de PHP compara la llave en texto.
 ## SESION 2026-11-28 (Opus 5.5, 51) — M4a.5a CERRADA: BUG-587 Y BUG-586 EN WEBAPP Y APP; DECISIONES DELEGADAS PARA LA FASE 4
 
