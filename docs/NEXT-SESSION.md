@@ -10,6 +10,23 @@
 
 ---
 
+## 2026-12-10 (sesion 76): M4e.1 en curso, el Data Center en C# (hueco hecho, 17 rutas escritas, 80/84 contratos contra C#)
+
+- **Decisiones (Kamilo):** M4e.1 porta 17 de las 19 rutas; `POST export` y `POST export-all` pasan a M4e.2 (anotado en el roadmap); el 403
+  del organizador (solo lectura) identico a PHP. Sin preguntar (decisiones.md 2026-12-10): desempates por id donde PHP no ordena; un
+  token de la app da 403 "Rol sin acceso"; la URL del embed sale del host del pedido, como `url()` de Laravel.
+- **Hecho:** backend `a9242fa` (hueco: 74 contratos en `DataCenterTest`, 3 escenarios, el staff con token del panel en el seeder, la
+  cruzada `Cruzadas/DataCenterTest`); C# `cb1aeef` (`src/Api/DataCenter`: acceso, cifras en SQL sobre la replica con cache versionada
+  por `dc:stats:{id}:ver`, avisos, metas, programados y embeds).
+- **Pruebas:** hueco contra PHP en MySQL 94/94 (dos veces); 84 contratos contra C# 80 verdes y 4 rojos (los 3 de crear embed y el flujo de
+  embeds de AdminTest: la URL; arreglado en `cb1aeef` SIN volver a correr); C# sin base 425. **Falta:** el control rojo sin el bloque
+  (comentar `MapDataCenter`), la cruzada, la C# con base (el seeder cambio), el orden inverso y sumar los 84 nombres a
+  `contratos-csharp.txt` (lista en el scratchpad de la sesion: regenerarla de `DataCenterTest.php`, ver memoria).
+- **Despliegue:** nada nuevo (las rutas no se cruzan hasta M4e.10).
+- **Sigue:** cerrar M4e.1 con lo que falta arriba; despues M4e.2 (con las 2 rutas de exportar) y el boton del Excel junto al CSV.
+
+---
+
 ## 2026-12-09 (sesion 75): M4d.12, los tres puntos (10 rutas fuera de PHP, BUG-503 etapa 3, ultimo punto del push); MSI de madrugada
 
 - **Decisiones (Kamilo):** las 2 rutas de asistentes sin consumidor se borran con las 8; el boton del Excel va junto al CSV, sin lab
