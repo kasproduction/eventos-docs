@@ -10,6 +10,19 @@
 
 ---
 
+## 2026-12-12 (sesion 77): M4e.1 verde en local; falta el runner del MSI
+
+- **Decision (Kamilo):** M4e.1 se cierra solo con el runner del MSI en verde entero, incluida la C# con base.
+- **Hecho:** backend `e32f85c` (BUG-629: los 9 contratos que dependen del motor se saltan solo en el orden inverso), C# `7d593cc`
+  (los 84 en `contratos-csharp.txt`; BUG-630: el token de kiko es el 12), docs `294e2fb`.
+- **Pruebas en local:** 84/84 contra C# (control 84 rojos), cruzada 4/4 (control: la de la meta roja), C# con base 524/524, sin base
+  425, orden inverso 1281 y 98 saltadas, Data Center en MySQL 74/74.
+- **Runner del MSI:** el de `7d593cc` arranco el 2026-12-13 01:04 UTC (run 49049090328, ~48 min).
+- **Sigue:** mirar `gh run list -L 2` en eventos-api-dotnet. Verde entero: M4e.1 `[x]` en el roadmap y COMPLETADO. Rojo: arreglar con
+  control y volver a subir. Despues M4e.2 (con las 2 rutas de exportar) y el boton del Excel junto al CSV.
+
+---
+
 ## 2026-12-10 (sesion 76): M4e.1 en curso, el Data Center en C# (hueco hecho, 17 rutas escritas, 80/84 contratos contra C#)
 
 - **Decisiones (Kamilo):** M4e.1 porta 17 de las 19 rutas; `POST export` y `POST export-all` pasan a M4e.2 (anotado en el roadmap); el 403
