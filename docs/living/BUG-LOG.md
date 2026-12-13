@@ -3,7 +3,16 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
-## 2026-12-13 — M4e.1: el runner del MSI (sesion 78)
+## 2026-12-13 — M4e.1 y M4e.2 (sesion 78)
+
+### BUG-632: El exporte "Favoritos de Sesiones" del Data Center falla siempre en PHP (RESUELTO EN C# 2026-12-13, M4e.2b, sin preguntar)
+- **Severidad propuesta:** MEDIA (un boton del Data Center que nunca entrega el archivo; solo el staff lo ve)
+- **Que pasa:** `ExportSessionFavoritesJob` escribe `$f->created_at?->format('d/m/Y H:i')`, pero `SessionFavorite` tiene
+  `$timestamps = false`: created_at llega como texto y `format()` revienta (`Call to a member function format() on string`).
+  La columna es NOT NULL con la hora por defecto, asi que con una sola favorita el exporte falla y llega el aviso de error.
+- **Visto:** 2026-12-13, al sacar el SQL de los trabajos de la tanda 1 de M4e.2b contra la base de contratos.
+- **Arreglado en:** C# (la fecha sale en `d/m/Y H:i`, lo que el trabajo quiso; Anexo B: es un archivo que baja el staff). PHP no se
+  toca. Prueba: cruzada `BUG-632` (PHP revienta; el CSV de C# es el que PHP quiso escribir). Control: con la fecha sin formato, roja.
 
 ### BUG-631: Prueba intermitente de C# con base: la lista de quienes miran sale [4,1] en vez de [1,4] (RESUELTO 2026-12-13, prueba, sin preguntar)
 - **Severidad propuesta:** BAJA (de pruebas; nada en produccion)

@@ -10,6 +10,20 @@
 
 ---
 
+## 2026-12-13 (sesion 79): M4e.2a cerrada; M4e.2b verde en local (los 44 exportes en C#)
+
+- **M4e.2a cerrada:** runner de `199f9e4` (49080877901) verde entero: C# sin base 434, contratos 1336, orden inverso 1291, PHP 1361,
+  C# con base 524, cruzadas 199.
+- **Pedido de Kamilo:** decir antes si algun exporte no tenia consumidor: ninguno (los 44 tienen boton en el Data Center y se programan).
+- **M4e.2b verde en local:** 4 tandas de cruzada archivo contra archivo (25, 19, 16 y 14 casos), Data Center entero 78/78, contratos
+  del Data Center 94/94, C# sin base 443; 19 controles rojos. BUG-632 (favoritos de sesiones falla siempre en PHP) arreglado en C#.
+- **Trampas de esta sesion:** (1) con empates de orden MySQL entrega distinto segun la consulta: usar la de Eloquent tal cual (sacarla
+  con DB::listen); (2) un control que sale verde puede ser un dato que no toca el caso (ranking sin empates, stock sin negativos):
+  sembrar el caso y repetir; (3) no compilar C# mientras corren controles en segundo plano (el build choca con el binario en uso).
+- **Sigue:** el runner de la subida de M4e.2b. Verde: M4e.2b `[x]` y M4e.2c (el ZIP maestro, `export-all`).
+
+---
+
 ## 2026-12-13 (sesion 78): M4e.1 cerrada; M4e.2a verde en local
 
 - **M4e.1 cerrada:** el runner de `7d593cc` salio rojo solo por BUG-631 (prueba de la fase 3 que dependia del orden; arreglada con
