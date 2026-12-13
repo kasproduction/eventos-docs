@@ -10,6 +10,20 @@
 
 ---
 
+## 2026-12-13 (sesion 78): M4e.1 cerrada; M4e.2a verde en local
+
+- **M4e.1 cerrada:** el runner de `7d593cc` salio rojo solo por BUG-631 (prueba de la fase 3 que dependia del orden; arreglada con
+  control en C# `6e1f72c`). El runner de `6e1f72c` (49076082831) salio verde entero: roadmap `[x]` y COMPLETADO.
+- **Decision (Kamilo):** M4e.2 partida en a (base y 6 exportes), b (38 en tandas) y c (ZIP maestro); sin correo al terminar, como PHP.
+- **M4e.2a verde en local:** backend `d472058`, C# `199f9e4`. Contratos de `POST export` 10/10 contra C# (control: 10 rojos), los 94
+  del Data Center 94/94, cruzada de exportes 11/11 (5 controles rojos), C# sin base 434, DataCenterTest PHP 84 en MySQL y 75 + 9
+  saltadas en orden inverso. Decisiones delegadas en decisiones.md (2026-12-13). Despliegue: `Almacen__RutaPrivada` (paso 8).
+- **Trampa:** la C# con base en local ensucio `eventos_contratos_base` (60 puntos `reward_refund`): resembrar antes de los contratos.
+- **Runner del MSI:** el de `199f9e4` arranco el 2026-12-13 07:15 UTC (run 49080877901).
+- **Sigue:** mirar ese runner. Verde: M4e.2a `[x]` y M4e.2b (los 38 exportes en tandas de unos 10). Rojo: arreglar con control.
+
+---
+
 ## 2026-12-12 (sesion 77): M4e.1 verde en local; falta el runner del MSI
 
 - **Decision (Kamilo):** M4e.1 se cierra solo con el runner del MSI en verde entero, incluida la C# con base.
