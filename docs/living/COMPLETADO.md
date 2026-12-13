@@ -8,6 +8,12 @@
 
 ---
 
+## 2026-12-13: el Data Center en C# (M4e.1)
+
+- [x] **M4e.1** Las 17 rutas del Data Center en C# (cifras, metas, avisos de exportaciones, programados y embeds), identicas a PHP
+  (backend `e32f85c`, C# `7d593cc` y `6e1f72c`). Cerrada con el runner del MSI verde entero (49076082831), como pidio Kamilo.
+  BUG-629, 630 y 631. Exportar y exportar todo siguen en M4e.2.
+
 ## 2026-12-02: ficha de sesion con En mi agenda / Asistire presencialmente (B.4, M4b.7a)
 
 - [x] **B.4 Ficha de sesion** (de PENDIENTES §5): dos estados, "En mi agenda" y "Asistire presencialmente" (decision de Kamilo: no tres),

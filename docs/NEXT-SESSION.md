@@ -662,6 +662,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 8. **Variables del Worker de C#:** las mismas de conexion, `App__Key`, `App__QrSecret`, `App__Url`, `App__WebappUrl`,
    `Php__Cache__*`, `Redis__BaseSocket`, `Servicios__Socket__*`, `Servicios__Webapp__*`, `Correo__*`, `Almacen__*`, y
    `Servicios__WebPush__LlavePublica`, `__LlavePrivada` y `__Asunto` (las VAPID de PHP; sin ellas no manda al navegador).
+   **M4e.2a:** `Almacen__RutaPrivada` en el Worker y en la Api = el `storage/app/private` de PHP (los exportes del Data Center van ahi
+   y PHP los sirve por su enlace firmado; sin R2 y sin esta variable, el exporte falla con su aviso de error).
 9. **Variables de la webapp:** `ADMIN_API_URL` (la API del panel de EventOS, `<C#>/api/admin/v1`; falta en `.env.example`),
    `API_INTERNAL_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_APP_URL`, `WEBAPP_INTERNAL_SECRET`,
    `MAGIC_LINK_SECRET`, `CDN_HOSTNAME` (sin el, las imagenes de R2 no se ven), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y Sentry.
