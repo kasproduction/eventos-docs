@@ -3,6 +3,18 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-13 — M4e.1: el runner del MSI (sesion 78)
+
+### BUG-631: Prueba intermitente de C# con base: la lista de quienes miran sale [4,1] en vez de [1,4] (RESUELTO 2026-12-13, prueba, sin preguntar)
+- **Severidad propuesta:** BAJA (de pruebas; nada en produccion)
+- **Que pasa:** `FachadaInternaTest.Borrar_por_la_API_saca_del_historial_y_avisa_BUG448...` compara `/internal/session/viewers` como
+  texto `[1,4]`. C# ordena por la hora de entrada en milisegundos (`AudienciaDelHub.VivasAsync`); si ana y dario entran en el mismo
+  milisegundo, el empate sale en el orden del hash de Redis. Node da el orden de llegada. El unico lector, `GameService::getVirtualPool`
+  de PHP, hace `merge()->unique()` y sortea: el orden no cuenta, asi que C# no se toca.
+- **Visto:** 2026-12-13, runner del MSI de `7d593cc` (run 49049090328): C# con base 523/524; lo demas verde.
+- **Arreglado en:** C# (la prueba compara los ids como conjunto, con el porque). Prueba: la sola 3/3 y `FachadaInternaTest` con base
+  10/10, sin base 425. Controles: con la lista invertida en C#, verde; con `Take(1)`, roja.
+
 ## 2026-12-12 — M4e.1: el Data Center en C# (sesion 77)
 
 ### BUG-630: Una prueba de C# con base da 401 desde M4e.1: el token sembrado de kiko se corrio del 11 al 12 (RESUELTO 2026-12-12, prueba)
