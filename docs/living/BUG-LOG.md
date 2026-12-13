@@ -3,6 +3,29 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-12 — M4e.1: el Data Center en C# (sesion 77)
+
+### BUG-630: Una prueba de C# con base da 401 desde M4e.1: el token sembrado de kiko se corrio del 11 al 12 (RESUELTO 2026-12-12, prueba)
+- **Severidad propuesta:** BAJA (de pruebas; nada en produccion)
+- **Que pasa:** M4e.1 (backend `a9242fa`) siembra el token del panel del staff antes que el de kiko: el del staff queda con el id 11
+  y el de kiko pasa al 12. `FiltrosDeAccesoTest.Pendiente_de_aprobacion_es_403_como_el_snapshot` armaba `11|contrato-kiko-...` a mano
+  y recibia 401 en vez del 403 de "pendiente de aprobacion". Las demas pruebas buscan el token por nombre (buscado en C#, backend y
+  e2e). El runner de `cb1aeef` no llego a ese paso (se paro en el orden inverso, BUG-629).
+- **Visto:** 2026-12-12, C# con base en local: 523/524.
+- **Arreglado en:** C# (la prueba usa el 12, con el porque). Prueba: `FiltrosDeAccesoTest` con base 16/16. Control: la corrida con el 11, roja.
+
+### BUG-629: La comparativa entre eventos y las metas del Data Center salen sin orden en PHP (RESUELTO EN C# 2026-12-10, M4e.1, sin preguntar)
+- **Severidad propuesta:** BAJA (en MySQL salen por id y por metrica, por el indice; nadie lo ve hoy, pero nada lo garantiza)
+- **Que pasa:** `GET data-center/multi` arma la lista con `whereIn('id', ...)->get()` y `GET data-center/{event}/goals` con
+  `dc_event_goals ... ->get()`, los dos sin `orderBy`. MySQL los entrega por id y por metrica (el indice unico `event_id, metric`);
+  con otro plan o en sqlite cambian. Lo mismo, ya resuelto con la misma regla en el porte, en las otras listas del Data Center
+  (sesiones, patrocinadores, juegos, fotos, acciones, avisos, programados, embeds: decisiones.md 2026-12-10).
+- **Visto:** 2026-12-11, runner del MSI de `cb1aeef`: el paso de orden inverso (sqlite) dio 3 rojos de orden (multi, metas, actualizar
+  una meta) y 6 de `filters` (columna JSON que MySQL reescribe y sqlite guarda tal cual; no es un bug: diferencia del motor).
+- **Arreglado en:** C# `cb1aeef` (multi por id; metas por metrica y id, como MySQL). Los 9 contratos se saltan solo en el orden
+  inverso, con su razon (backend, `tests/Contratos/DataCenterTest.php`); en MySQL siguen fijando el orden contra C#. Prueba: orden
+  inverso 65 verdes y 9 saltados, MySQL 74/74. Control: el runner de `cb1aeef`, con los 9 rojos.
+
 ## 2026-12-09 — M4d.11: el cruce de 4d (sesion 74)
 
 ### BUG-628: El mapa de Nginx manda `GET events/support/mine` a C# aunque la ruta este en PHP (RESUELTO 2026-12-09, M4d.11, sin preguntar)
