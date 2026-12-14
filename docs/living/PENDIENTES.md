@@ -598,6 +598,8 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] Juegos: subasta de puntos, "¿donde esta el sponsor?", speed-dating (`project_gamification_ideas`; agrupar con B.2)
 
 ### Backend nice-to-have (NO bloqueante — verificados 2026-07-14 como NO construidos)
+
+- [ ] **Exporte programado del Data Center: mandar el reporte por correo al destinatario** (2026-12-14, M4e.4). La pantalla pide "Email destinatario (opcional)" y lo guarda, pero ni PHP ni C# lo mandan: el reporte queda solo como aviso de quien lo programo. C# lo porto identico (el correo viaja en los filtros como `_email_to` y nadie lo lee). Hacerlo pide plantilla, texto y propuesta propia; mientras tanto, o se quita el campo de la pantalla o se deja.
 - [ ] Search server-side params standardizados
 - [ ] AttendeeResource unificado
 - [ ] Endpoint cancelar solicitud (`DELETE /contacts/request/{id}`)

@@ -27,8 +27,16 @@
   a la vez, el ZIP de documentos a la cola `documents`. `ColasDelWorkerTest` 11, `DosWorkersTest` con Redis real, 2 controles rojos,
   el Worker real arrancado en cada modo, C# sin base 465.
 - **Despliegue:** paso 8 (los dos procesos del Worker y el retiro del worker de PHP cuando el cruce este en produccion).
-- **Sigue:** mirar los runners (el de M4e.2c, 49392828016, y el de M4e.3). Verdes: M4e.2c, M4e.2 y M4e.3 `[x]` y COMPLETADO. Despues
-  M4e.4 (exportaciones programadas cada 5 minutos y `exports:cleanup`). Rojo: arreglar con control.
+- **Los runners de M4e.2c (49392828016) y M4e.3 (49401894722) salieron ROJOS por BUG-635, no por el codigo:** los tokens sembrados
+  el 2026-12-06 vencieron a los 7 dias (93 pruebas de C# con base con 401). Arreglado en `ContratoSeeder` (creados 10 anos adelante):
+  C# con base en local 524/524.
+- **Reglas nuevas (Kamilo, decisiones.md 2026-12-14):** quitar de PHP lo que pasa a C# es la regla 4 y no se pregunta; "identico a
+  PHP" no se pregunta; una sola opcion recomendada no es pregunta; el resto de 4e va seguido, con reporte de diez lineas por tarea.
+- **M4e.4 verde en local (misma sesion):** `ExportesProgramados` y la limpieza de exportes en el Worker; las dos tareas fuera de
+  `routes/console.php`. Cruzada 2/2 contra la tarea de verdad de PHP antes de quitarla, 4 controles rojos, C# sin base 484. El correo
+  del destinatario queda identico a PHP (no se manda; PENDIENTES §12).
+- **Sigue:** mirar el runner de la subida de M4e.4 (lleva M4e.2c, M4e.3, M4e.4 y BUG-635). Verde: las tres `[x]`, M4e.2 `[x]` y
+  COMPLETADO. Despues M4e.5 (recap: primero la decision de Kamilo, portar o redisenar), M4e.7 y M4e.10.
 
 ---
 
@@ -681,7 +689,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    ella el aviso de cambio de horario de C# falla al registrar) y `2026_12_03_130000` (suma `agenda_reminder`, M4c.7) y
    `2026_12_05_120000` (tabla `checkin_rejections`, M4d.2: sin ella el escaner de la puerta y el totem de sala de C# fallan al rechazar) y `2026_12_08_120000` (`event_sessions.interactive_mode` suma `trivia`, BUG-624: sin ella la pestana Trivia de Mission Control da 500) y `2026_12_08_130000` (`webhook_api_keys.key_last4`, BUG-503: inofensiva, llena los ultimos 4 de las llaves de hoy). Todas van
    ANTES del C# nuevo. **Recordatorios (M4c.7):** los tres salieron de `routes/console.php`; los corre el Worker de C#: PHP y C# nuevos juntos. **Recibos de Expo (M4c.6):**
-   `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos. **Limpiezas (M4d.10):** `stories:cleanup`, `webhook:prune-logs` y la poda de ingresos del staff ya no estan en `routes/console.php`; las corre el Worker de C# (`LimpiezasPorAntiguedad`): PHP y C# nuevos van juntos.
+   `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos. **Limpiezas (M4d.10):** `stories:cleanup`, `webhook:prune-logs` y la poda de ingresos del staff ya no estan en `routes/console.php`; las corre el Worker de C# (`LimpiezasPorAntiguedad`): PHP y C# nuevos van juntos. **Exportes del Data Center (M4e.4):** `exports:cleanup` y `dc:scheduled-exports` ya no estan en `routes/console.php`; los corre el Worker de C# (`limpiar-exportes-viejos` a las 3:00 y `exportes-programados` cada 5 minutos): PHP y C# nuevos van juntos, y el Worker necesita `Almacen__RutaPrivada` y `Almacen__RutaPublica` para limpiar el disco.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
    viejo del staff que da 401 y correr `php artisan security:check` contra el `.env` real (S.7.2); confirmar que el super_admin
    puede entrar.

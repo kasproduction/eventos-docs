@@ -21,6 +21,26 @@
   con "~30 min" y "~20 min", el contador que no baja) y `ZipMaestroTest`. Controles rojos: CSV dentro del `.xlsx`, minutos con
   decimales y contador bajando.
 
+### BUG-636: Cruzada intermitente: "retrasar y finalizar antes del fin dejan las mismas horas en C# y en PHP" (ABIERTO 2026-12-14, pruebas, vista 1 vez)
+- **Severidad propuesta:** BAJA (prueba; sola pasa)
+- **Que pasa:** en la corrida de todas las cruzadas en local (267) salio roja a los 3 segundos; corrida sola dos veces seguidas, verde
+  (14 s). No fue una comparacion que fallo sino una excepcion, y no quedo guardado el mensaje (la salida estaba filtrada).
+- **Visto:** 2026-12-14, 1 de 267. No toca nada de M4e.4. Conteo: 1. A la tercera se investiga la causa (regla de las intermitentes);
+  la proxima vez, guardar el mensaje completo.
+
+### BUG-635: Desde el 2026-12-13 a las 10:00, 93 pruebas de C# con base dan 401: los tokens sembrados vencieron (RESUELTO 2026-12-14, pruebas, sin preguntar)
+- **Severidad propuesta:** ALTA para las pruebas (el runner del MSI sale rojo en cualquier subida); el sistema esta bien
+- **Que pasa:** `ContratoSeeder` crea los tokens de las personas de prueba con el reloj congelado el 2026-12-06 10:00. Sanctum vence
+  un token a los 7 dias de creado (`SANCTUM_TOKEN_EXPIRATION`, 10080 minutos), en PHP y en C#. Las pruebas de C# con base y las
+  cruzadas corren con el reloj real: desde el 2026-12-13 a las 10:00 (hora de Bogota) todo pedido con un token sembrado da 401. Es
+  la misma familia de BUG-625 (el baneo sembrado que vencia a los 2 dias).
+- **Visto:** 2026-12-14, runner 49392828016 (la subida de M4e.2c): C# con base 93 rojas de 524, casi todas "esperaba 200, llego 401".
+  El runner anterior (2026-12-13 08:44 UTC, antes de la hora de vencimiento) habia salido verde. Reproducido en local sin los
+  cambios de M4e.2c (`Auth.MeTest`: 3 rojas de 4).
+- **Arreglado en:** `ContratoSeeder` del backend: los tokens sembrados quedan creados 10 anos adelante (como el baneo de BUG-625). PHP
+  de la aplicacion no se toca. Prueba: C# con base en local 524/524 con la base resembrada (antes `Auth.MeTest` 3 rojas de 4, que es
+  el control) y 185 contratos de ingreso de PHP en MySQL.
+
 ### BUG-634: La cruzada "el programado que crea C# lo entiende el corredor de PHP" falla cada lunes (RESUELTO 2026-12-14, prueba, sin preguntar)
 - **Severidad propuesta:** BAJA (solo la prueba; el codigo esta bien)
 - **Que pasa:** la prueba pedia que la proxima corrida semanal quedara a 7 dias o menos del inicio de hoy. Un lunes, el proximo
