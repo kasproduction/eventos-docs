@@ -562,6 +562,7 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] Revisar la autenticacion del admin: como funciona + cuando expiran los tokens (nota Kamilo; encaja con el frente Seguridad del Staff)
 
 ### Unificacion SPAs (~10-12h) **[congelado hasta M4e.7 o la fase 3 (Kamilo 2026-11-05): son paginas servidas por PHP; se reescriben cuando pasen a Next o a C#]**
+- [ ] La pagina de la invitacion al stand (`/join-team`, ya de C#, M4e.7b) separa las fechas del lugar con "·": va contra la regla de interfaz (nunca "·" como separador). Se porto identica; cambiarlo cuando se toque la pagina (2026-12-14).
 
 > Cada SPA usa toasts/modales/colores/fetch wrappers diferentes. Crear biblioteca compartida.
 

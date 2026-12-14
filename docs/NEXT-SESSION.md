@@ -39,8 +39,9 @@
   (`PaginasDeEnlaces`), byte a byte con PHP; cruzada 14/14 y 3 controles rojos. BUG-637 (restablecer la clave manda a una pantalla
   que la app no tiene). Trampa: en las cruzadas PHP firma con `eventos-backend.test`; para que C# valide, `URL::forceRootUrl` con
   `CRUZADAS_APP_URL`.
+- **M4e.7b verde en local (misma sesion):** `/join-team/{token}` en C#, cruzada 11/11 byte a byte, 2 controles rojos.
 - **Sigue:** mirar los runners (el de M4e.4, 49412051480, y el de M4e.7a). Verdes: M4e.2c, M4e.2, M4e.3, M4e.4 y M4e.7a `[x]` y
-  COMPLETADO. Despues M4e.7b (`/join-team`), c (`/dc-embed`) y d (display y Mission Control, con la emision del token de operador),
+  COMPLETADO. Despues M4e.7c (`/dc-embed`) y d (display y Mission Control, con la emision del token de operador),
   y M4e.10. M4e.5 (recap) espera la decision de Kamilo: portar o redisenar.
 
 ---
@@ -699,7 +700,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    viejo del staff que da 401 y correr `php artisan security:check` contra el `.env` real (S.7.2); confirmar que el super_admin
    puede entrar.
 6. **`npm run build` en eventos-backend** (tema de Filament: estilos de los avisos de solo lectura).
-7. **Runtime de ASP.NET Core 10.0.15 o mas** en la maquina de la Api y del Worker (GHSA-wr8v-9x5q-ggcm, M3.1.1; `dotnet --list-runtimes`).
+7. **Runtime de ASP.NET Core 10.0.15 o mas** en la maquina de la Api y del Worker (GHSA-wr8v-9x5q-ggcm, M3.1.1; `dotnet --list-runtimes`). **M4e.7a y b:** las paginas de enlaces y de la invitacion al stand las sirve la Api: `App__DeepLinkScheme` (por defecto `eventos`), `App__StoreUrlIos` y `App__StoreUrlAndroid` con los valores de `APP_DEEP_LINK_SCHEME`, `APP_STORE_URL_IOS` y `APP_STORE_URL_ANDROID` de PHP (sin ellas los botones de las tiendas apuntan a `#`).
    **Tiempo real (M3.1.6):** `TiempoReal__OrigenesPermitidos` con los origenes de la webapp y las paginas estaticas (como
    `ALLOWED_ORIGINS` de Node); vacia, ningun navegador entra al hub.
    **Tiempo real (M3.3.2 y M3.5.3):** `socket.<dominio>` va a la Api de C# (127.0.0.1:8080) solo con `/tiempo-real` y `/internal/`
