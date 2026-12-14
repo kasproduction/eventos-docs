@@ -10,7 +10,7 @@
 
 ---
 
-## 2026-12-14 (sesion 80): M4e.2b cerrada; M4e.2c (el ZIP maestro) verde en local
+## 2026-12-14 (sesion 80): M4e.2b cerrada; M4e.2c, M4e.3, M4e.4, M4e.7a y M4e.7b verdes en local; BUG-635 (tokens sembrados vencidos)
 
 - **MSI al arrancar:** el runner de `c349a80` (49088751480) verde entero: M4e.2b `[x]` y COMPLETADO.
 - **Decisiones (Kamilo):** en Excel, el ZIP maestro de C# trae XLSX de verdad (PHP mete CSV con nombre `.xlsx`); la espera dice
@@ -42,7 +42,10 @@
 - **M4e.7b verde en local (misma sesion):** `/join-team/{token}` en C#, cruzada 11/11 byte a byte, 2 controles rojos.
 - **Error mio con el MSI:** cada push de C# cancela el runner en curso (`cancel-in-progress`); los de M4e.4 (49412051480) y M4e.7a
   (49414749464) quedaron cancelados sin resultado. **El que vale es el 49416097810** (lleva todo lo de la sesion). No subir C# mientras corre.
-- **Sigue:** mirar el runner 49416097810. Verdes: M4e.2c, M4e.2, M4e.3, M4e.4 y M4e.7a `[x]` y
+- **Hecho (commits):** backend `5ac704d`, `aa36175`, `223ad4c`, `a8db759`; C# `47ee70c`, `bde4928`, `7bd4a6e`, `302bbfe`, `0d871e5`.
+- **Pruebas en local (ultima corrida):** C# sin base 484; C# con base 524/524 (antes de M4e.4); cruzadas 266/267 (BUG-636, intermitente)
+  y la de paginas 25/25; contratos del Data Center contra C# 103/103.
+- **Sigue:** mirar el runner 49416097810. Verde: M4e.2c, M4e.2, M4e.3, M4e.4, M4e.7a y M4e.7b `[x]` y
   COMPLETADO. Despues M4e.7c (`/dc-embed`) y d (display y Mission Control, con la emision del token de operador),
   y M4e.10. M4e.5 (recap) espera la decision de Kamilo: portar o redisenar.
 
