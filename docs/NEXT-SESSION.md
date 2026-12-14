@@ -35,8 +35,13 @@
 - **M4e.4 verde en local (misma sesion):** `ExportesProgramados` y la limpieza de exportes en el Worker; las dos tareas fuera de
   `routes/console.php`. Cruzada 2/2 contra la tarea de verdad de PHP antes de quitarla, 4 controles rojos, C# sin base 484. El correo
   del destinatario queda identico a PHP (no se manda; PENDIENTES §12).
-- **Sigue:** mirar el runner de la subida de M4e.4 (lleva M4e.2c, M4e.3, M4e.4 y BUG-635). Verde: las tres `[x]`, M4e.2 `[x]` y
-  COMPLETADO. Despues M4e.5 (recap: primero la decision de Kamilo, portar o redisenar), M4e.7 y M4e.10.
+- **M4e.7 partida en a, b, c y d; M4e.7a verde en local (misma sesion):** las tres paginas de enlaces de correo en C#
+  (`PaginasDeEnlaces`), byte a byte con PHP; cruzada 14/14 y 3 controles rojos. BUG-637 (restablecer la clave manda a una pantalla
+  que la app no tiene). Trampa: en las cruzadas PHP firma con `eventos-backend.test`; para que C# valide, `URL::forceRootUrl` con
+  `CRUZADAS_APP_URL`.
+- **Sigue:** mirar los runners (el de M4e.4, 49412051480, y el de M4e.7a). Verdes: M4e.2c, M4e.2, M4e.3, M4e.4 y M4e.7a `[x]` y
+  COMPLETADO. Despues M4e.7b (`/join-team`), c (`/dc-embed`) y d (display y Mission Control, con la emision del token de operador),
+  y M4e.10. M4e.5 (recap) espera la decision de Kamilo: portar o redisenar.
 
 ---
 

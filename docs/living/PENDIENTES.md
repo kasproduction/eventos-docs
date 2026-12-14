@@ -401,6 +401,7 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] ~~Commitear el trabajo del recap del working tree~~ -> archivado 2026-10-22 (ver arriba): rediseño y reparacion
 
 ### Pendientes menores app (Kiosk / Silent disco)
+- [ ] **Restablecer la clave desde el correo en la app (BUG-637, 2026-12-14):** el enlace manda a `eventos://reset-password`, que la app no tiene como pantalla, y la redireccion automatica pega mal el correo (`&amp;`). Decidir si la app lleva esa pantalla o si se restablece en la webapp; despues se arregla la pagina (ya es de C#, M4e.7a).
 
 - [ ] Kiosko: verificar scan endpoint < 100ms en VPS real (en local Windows ~150ms, Linux produccion estimado ~50ms)
 - [ ] Staff app: cola offline MMKV + batch sync (nice-to-have, solo si zonas sin WiFi son problema real)

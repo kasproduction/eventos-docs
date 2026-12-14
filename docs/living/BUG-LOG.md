@@ -21,6 +21,18 @@
   con "~30 min" y "~20 min", el contador que no baja) y `ZipMaestroTest`. Controles rojos: CSV dentro del `.xlsx`, minutos con
   decimales y contador bajando.
 
+### BUG-637: La pagina de restablecer la clave manda a una pantalla de la app que no existe, y con el correo mal pegado (ABIERTO 2026-12-14, visto en el codigo)
+- **Severidad propuesta:** MEDIA si alguien restablece la clave desde el correo en la app; sin confirmar en un telefono
+- **Que pasa:** dos cosas, leidas en el codigo al portar `/password/reset/{token}` (M4e.7a), ninguna probada en un telefono:
+  1. La pagina redirige a `eventos://reset-password?token=..&email=..`, pero en eventos-app no encontre una pantalla `reset-password`
+     (en `app/(auth)` solo estan `activate-account` y `pending-approval`).
+  2. Dentro del `<script>` Blade escribe el enlace con las entidades de HTML: `...token=X&amp;email=Y`. Un script no las traduce, asi
+     que la redireccion automatica lleva `amp;email` en vez de `email` (el boton "Abrir EventOS" si lleva el enlace bien).
+- **En C#:** portado identico, byte a byte (regla: identico a PHP no se pregunta). Arreglarlo pide decidir primero el punto 1 (si la
+  app va a tener esa pantalla o el restablecer se hace en la webapp). PENDIENTES §7.
+- **De paso, tambien solo leido:** el display de sesion llama `POST /admin/games/{id}/spin|draw`, que su token de display no tiene
+  permitido (`TokenDeOperador`): ese boton deberia dar 401 o 403. Se mira al portar el display (M4e.7d).
+
 ### BUG-636: Cruzada intermitente: "retrasar y finalizar antes del fin dejan las mismas horas en C# y en PHP" (ABIERTO 2026-12-14, pruebas, vista 1 vez)
 - **Severidad propuesta:** BAJA (prueba; sola pasa)
 - **Que pasa:** en la corrida de todas las cruzadas en local (267) salio roja a los 3 segundos; corrida sola dos veces seguidas, verde
