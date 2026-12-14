@@ -13,6 +13,10 @@
 - [x] **M4e.1** Las 17 rutas del Data Center en C# (cifras, metas, avisos de exportaciones, programados y embeds), identicas a PHP
   (backend `e32f85c`, C# `7d593cc` y `6e1f72c`). Cerrada con el runner del MSI verde entero (49076082831), como pidio Kamilo.
   BUG-629, 630 y 631. Exportar y exportar todo siguen en M4e.2.
+- [x] **M4e.2a** Exportar del Data Center en C#: la base y los 6 primeros exportes, archivo contra archivo con PHP (backend `d472058`,
+  C# `199f9e4`; runner 49080877901 verde entero).
+- [x] **M4e.2b** Los 38 exportes que faltaban, en 4 tandas con su cruzada y sus controles (backend `fe9e6b2`, C# `c349a80`; runner
+  49088751480 verde entero). BUG-632 arreglado en C#. Falta el ZIP maestro (M4e.2c).
 
 ## 2026-12-02: ficha de sesion con En mi agenda / Asistire presencialmente (B.4, M4b.7a)
 

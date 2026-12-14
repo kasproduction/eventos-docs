@@ -10,6 +10,24 @@
 
 ---
 
+## 2026-12-14 (sesion 80): M4e.2b cerrada; M4e.2c (el ZIP maestro) verde en local
+
+- **MSI al arrancar:** el runner de `c349a80` (49088751480) verde entero: M4e.2b `[x]` y COMPLETADO.
+- **Decisiones (Kamilo):** en Excel, el ZIP maestro de C# trae XLSX de verdad (PHP mete CSV con nombre `.xlsx`); la espera dice
+  "~30 min" en minutos enteros; en la cruzada los CSV van byte a byte contra PHP y los Excel contra el exporte suelto de C#.
+  Sin preguntar (decisiones.md 2026-12-14): el contador de exportes en cola no baja, favoritos sale con datos, formato raro = CSV.
+- **M4e.2c verde en local:** `GenerarZipMaestro`, `AvisosDeExportes` (los avisos de Filament, compartidos con `GenerarExporte`) y
+  `POST export-all`. 9 contratos nuevos (PHP en MySQL, orden inverso y contra C#: los 103 del Data Center 103/103; control sin la
+  ruta 9 rojos); cruzada M4e.2c 3/3 y el Data Center entero 81/81; 5 controles rojos; C# sin base 454. BUG-633 (las fallas de PHP
+  arregladas en C#) y BUG-634 (una cruzada vieja que fallaba cada lunes).
+- **Trampas de esta sesion:** (1) Redis devuelve como texto el numero que guarda `Cache::put`, tambien el de PHP; (2) para correr
+  solo una parte de `contratos-csharp.txt` hay que filtrar la lista a mano (el script no tiene filtro).
+- **Despliegue:** nada nuevo (las rutas del Data Center no se cruzan hasta M4e.10).
+- **Sigue:** el runner de esta subida. Verde: M4e.2c y M4e.2 `[x]`, COMPLETADO, y M4e.3 (worker de Hangfire aparte para `exports`,
+  `documents` y `pdf`). Rojo: arreglar con control.
+
+---
+
 ## 2026-12-13 (sesion 79): M4e.2a cerrada; M4e.2b verde en local (los 44 exportes en C#)
 
 - **M4e.2a cerrada:** runner de `199f9e4` (49080877901) verde entero: C# sin base 434, contratos 1336, orden inverso 1291, PHP 1361,

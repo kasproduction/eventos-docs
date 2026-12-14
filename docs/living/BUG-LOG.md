@@ -3,6 +3,31 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-14 — M4e.2c (sesion 80)
+
+### BUG-633: El ZIP maestro del Data Center en PHP: Excel que no abre, minutos con decimales y contador que baja de mas (RESUELTO EN C# 2026-12-14, M4e.2c)
+- **Severidad propuesta:** MEDIA (el boton "Descargar Todo" del Data Center; solo el staff lo ve)
+- **Que pasa:** tres fallas de `exportAll` y `ExportMasterZipJob`, vistas al leer el codigo antes de portar:
+  1. Con formato Excel el trabajo escribe CSV (`fputcsv`) en archivos con nombre `.xlsx`: Excel no los abre.
+  2. El mensaje de la espera hace `(int) ceil($segundos) / 60` (el `(int)` se aplica antes de dividir): dice
+     "Intenta en ~29.983333333333 min." en cuanto pasa un segundo.
+  3. Al terminar llama `ExportService::markCompleted`, que baja el contador de exportes en cola sin que `exportAll` lo haya subido:
+     con uno en cola, deja pedir un tercero.
+  Ademas, un `format` que no es texto (un arreglo) da 500 despues de dejar puesta la espera de 30 minutos.
+- **Visto:** 2026-12-14. La 1 no se probo abriendo un archivo de PHP en Excel: la cruzada confirma que el `.xlsx` de PHP empieza por
+  el BOM de un CSV.
+- **Arreglado en:** C# (`GenerarZipMaestro`, `ExportarTodoAsync`). La 1 y la 2 las decidio Kamilo (decisiones.md 2026-12-14); la 3 y
+  el formato, sin preguntar. PHP no se toca. Pruebas: cruzadas `M4e.2c` (XLSX contra el exporte suelto de C#, la espera compartida
+  con "~30 min" y "~20 min", el contador que no baja) y `ZipMaestroTest`. Controles rojos: CSV dentro del `.xlsx`, minutos con
+  decimales y contador bajando.
+
+### BUG-634: La cruzada "el programado que crea C# lo entiende el corredor de PHP" falla cada lunes (RESUELTO 2026-12-14, prueba, sin preguntar)
+- **Severidad propuesta:** BAJA (solo la prueba; el codigo esta bien)
+- **Que pasa:** la prueba pedia que la proxima corrida semanal quedara a 7 dias o menos del inicio de hoy. Un lunes, el proximo
+  lunes a las 9:00 queda a 7 dias y 9 horas (7.375): roja. Es lo que hace `now()->next('Monday')` en PHP y lo mismo en C#.
+- **Visto:** 2026-12-14 (lunes), al correr la cruzada entera del Data Center para M4e.2c.
+- **Arreglado en:** `tests/Cruzadas/DataCenterTest.php` del backend: menos de 8 dias. Control: el mismo dia, con `<= 7`, roja (7.375).
+
 ## 2026-12-13 — M4e.1 y M4e.2 (sesion 78)
 
 ### BUG-632: El exporte "Favoritos de Sesiones" del Data Center falla siempre en PHP (RESUELTO EN C# 2026-12-13, M4e.2b, sin preguntar)
