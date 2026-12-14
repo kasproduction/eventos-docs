@@ -22,9 +22,13 @@
   arregladas en C#) y BUG-634 (una cruzada vieja que fallaba cada lunes).
 - **Trampas de esta sesion:** (1) Redis devuelve como texto el numero que guarda `Cache::put`, tambien el de PHP; (2) para correr
   solo una parte de `contratos-csharp.txt` hay que filtrar la lista a mano (el script no tiene filtro).
-- **Despliegue:** nada nuevo (las rutas del Data Center no se cruzan hasta M4e.10).
-- **Sigue:** el runner de esta subida. Verde: M4e.2c y M4e.2 `[x]`, COMPLETADO, y M4e.3 (worker de Hangfire aparte para `exports`,
-  `documents` y `pdf`). Rojo: arreglar con control.
+- **Decision (Kamilo):** no se espera al MSI para seguir: tras la subida se arranca la tarea siguiente y el runner se mira al terminar.
+- **M4e.3 verde en local (misma sesion):** el Worker en dos modos (`Worker__Modo` liviano o pesado; sin modo, todo), el pesado con 2
+  a la vez, el ZIP de documentos a la cola `documents`. `ColasDelWorkerTest` 11, `DosWorkersTest` con Redis real, 2 controles rojos,
+  el Worker real arrancado en cada modo, C# sin base 465.
+- **Despliegue:** paso 8 (los dos procesos del Worker y el retiro del worker de PHP cuando el cruce este en produccion).
+- **Sigue:** mirar los runners (el de M4e.2c, 49392828016, y el de M4e.3). Verdes: M4e.2c, M4e.2 y M4e.3 `[x]` y COMPLETADO. Despues
+  M4e.4 (exportaciones programadas cada 5 minutos y `exports:cleanup`). Rojo: arreglar con control.
 
 ---
 
@@ -710,6 +714,13 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `Servicios__WebPush__LlavePublica`, `__LlavePrivada` y `__Asunto` (las VAPID de PHP; sin ellas no manda al navegador).
    **M4e.2a:** `Almacen__RutaPrivada` en el Worker y en la Api = el `storage/app/private` de PHP (los exportes del Data Center van ahi
    y PHP los sirve por su enlace firmado; sin R2 y sin esta variable, el exporte falla con su aviso de error).
+   **M4e.3 (Kamilo 2026-12-14): el Worker corre en DOS procesos en el mismo servidor**, con las mismas variables y una mas cada uno:
+   `Worker__Modo=liviano` (correos, `default` y los recurrentes) y `Worker__Modo=pesado` (`exports`, `documents` y `pdf`, 2 trabajos a
+   la vez; `Worker__Trabajos` lo cambia). Dos servicios (dos unidades de systemd o dos contenedores del mismo binario). Con uno solo
+   sin `Worker__Modo` atiende todo, pero un ZIP largo frena los correos. Al arrancar, cada uno escribe "Worker en modo ...: colas ...":
+   revisar que esten los dos. **Cuando el cruce del Data Center (M4e.10) este en produccion:** retirar el worker de PHP de exportes
+   (`docker/Dockerfile.worker` y `docker/docker-compose.worker.yml` de eventos-backend, y su contenedor `eventos-worker-exports`); es
+   un toque a PHP, se pregunta antes.
 9. **Variables de la webapp:** `ADMIN_API_URL` (la API del panel de EventOS, `<C#>/api/admin/v1`; falta en `.env.example`),
    `API_INTERNAL_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_APP_URL`, `WEBAPP_INTERNAL_SECRET`,
    `MAGIC_LINK_SECRET`, `CDN_HOSTNAME` (sin el, las imagenes de R2 no se ven), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y Sentry.
