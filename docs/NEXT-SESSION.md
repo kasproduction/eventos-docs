@@ -40,7 +40,9 @@
   que la app no tiene). Trampa: en las cruzadas PHP firma con `eventos-backend.test`; para que C# valide, `URL::forceRootUrl` con
   `CRUZADAS_APP_URL`.
 - **M4e.7b verde en local (misma sesion):** `/join-team/{token}` en C#, cruzada 11/11 byte a byte, 2 controles rojos.
-- **Sigue:** mirar los runners (el de M4e.4, 49412051480, y el de M4e.7a). Verdes: M4e.2c, M4e.2, M4e.3, M4e.4 y M4e.7a `[x]` y
+- **Error mio con el MSI:** cada push de C# cancela el runner en curso (`cancel-in-progress`); los de M4e.4 (49412051480) y M4e.7a
+  (49414749464) quedaron cancelados sin resultado. **El que vale es el 49416097810** (lleva todo lo de la sesion). No subir C# mientras corre.
+- **Sigue:** mirar el runner 49416097810. Verdes: M4e.2c, M4e.2, M4e.3, M4e.4 y M4e.7a `[x]` y
   COMPLETADO. Despues M4e.7c (`/dc-embed`) y d (display y Mission Control, con la emision del token de operador),
   y M4e.10. M4e.5 (recap) espera la decision de Kamilo: portar o redisenar.
 
