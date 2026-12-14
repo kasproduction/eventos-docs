@@ -45,6 +45,9 @@
 - **Hecho (commits):** backend `5ac704d`, `aa36175`, `223ad4c`, `a8db759`; C# `47ee70c`, `bde4928`, `7bd4a6e`, `302bbfe`, `0d871e5`.
 - **Pruebas en local (ultima corrida):** C# sin base 484; C# con base 524/524 (antes de M4e.4); cruzadas 266/267 (BUG-636, intermitente)
   y la de paginas 25/25; contratos del Data Center contra C# 103/103.
+- **Metodo con el MSI (Kamilo, decisiones.md 2026-12-14):** una sola subida de C# por sesion, al final; nunca subir con un runner
+  corriendo; seguir en local mientras corre; decir el resultado del runner sin que lo pidan; en cada cierre, el avance real (hechas en
+  local, cerradas con runner verde, las que faltan). Kamilo: "ya estamos a 14, se va a acabar el año y no vamos a terminar esto".
 - **Sigue:** mirar el runner 49416097810. Verde: M4e.2c, M4e.2, M4e.3, M4e.4, M4e.7a y M4e.7b `[x]` y
   COMPLETADO. Despues M4e.7c (`/dc-embed`) y d (display y Mission Control, con la emision del token de operador),
   y M4e.10. M4e.5 (recap) espera la decision de Kamilo: portar o redisenar.
