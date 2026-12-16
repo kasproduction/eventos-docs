@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab: personas participando en Mission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Los mismos valores de public/mission-control/styles.css */
+:root{
+  --bg:#0A0A0A;--bg-1:#0E0E0E;--bg-2:#141414;
+  --b:rgba(255,255,255,0.06);--b-hi:rgba(255,255,255,0.08);
+  --t:#FFFFFF;--t2:rgba(255,255,255,0.6);--t3:rgba(255,255,255,0.4);--t4:rgba(255,255,255,0.25);
+  --green:#3BBF7A;
+  --r:8px;--r-l:12px;
+  --f:'Urbanist',system-ui,sans-serif;--fh:'Plus Jakarta Sans',var(--f);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font-family:var(--f);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;padding:40px 32px 64px}
+.lab-head{max-width:1180px;margin:0 auto 32px}
+.lab-head h1{font-family:var(--fh);font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px}
+.lab-head p{color:var(--t2);max-width:760px}
+.lab-head p + p{margin-top:6px}
+.lab-grid{max-width:1180px;margin:0 auto;display:grid;gap:28px}
+.opt{background:var(--bg-1);border:1px solid var(--b);border-radius:var(--r-l);padding:20px 20px 22px}
+.opt-top{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.opt-letter{font-family:var(--fh);font-weight:800;font-size:18px}
+.opt-name{font-family:var(--fh);font-weight:700;font-size:15px}
+.opt-rec{font-family:var(--fh);font-size:11px;font-weight:700;color:var(--bg);background:var(--t);border-radius:999px;padding:2px 10px}
+.opt-why{color:var(--t2);margin-bottom:16px;max-width:820px}
+.stage{background:var(--bg);border-radius:var(--r);padding:14px;max-width:720px}
+
+/* Tarjetas de Mission Control, tal cual */
+.mc-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc-metrics.cinco{grid-template-columns:repeat(5,1fr)}
+.mc-metric{background:rgba(255,255,255,.04);border-radius:var(--r);padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.03)}
+.mc-metric-lbl{font-family:var(--fh);font-size:10px;font-weight:700;letter-spacing:.02em;color:var(--t4);margin-bottom:4px}
+.mc-metric-val{font-family:var(--fh);font-weight:800;font-size:20px;color:var(--t);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.mc-metric-sub{font-size:10px;color:var(--t4);margin-top:3px}
+
+/* Lo nuevo de cada opcion */
+.de{font-size:12px;font-weight:700;color:var(--t3);letter-spacing:0}
+.desglose{display:flex;gap:10px;margin-top:6px;font-size:10px;color:var(--t3)}
+.desglose b{font-family:var(--fh);font-weight:700;color:var(--t2);font-variant-numeric:tabular-nums}
+.ancha{grid-column:span 2}
+.barra{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.barra i{display:block;height:100%;border-radius:2px;background:var(--t)}
+.fila{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.par{display:flex;align-items:baseline;gap:6px}
+.par small{font-size:10px;color:var(--t4)}
+.nota{color:var(--t3);font-size:12px;margin-top:12px;max-width:720px}
+.def{max-width:1180px;margin:36px auto 0;border-top:1px solid var(--b);padding-top:20px;color:var(--t2)}
+.def h2{font-family:var(--fh);font-size:14px;font-weight:700;color:var(--t);margin-bottom:8px}
+.def li{margin:4px 0 4px 18px}
+</style>
+</head>
+<body>
+
+<div class="lab-head">
+  <h1>Personas participando, en Mission Control</h1>
+  <p>Hoy la tarjeta Engagement cuenta mensajes y preguntas, no personas: una sola persona que escribe 50 mensajes la sube igual que 50 personas. La idea es poder responder en vivo "cuántos hay conectados" y "cuánta gente está participando".</p>
+  <p>Las tres opciones usan los mismos datos de ejemplo: 128 conectados, 47 personas distintas han participado (31 en el chat, 8 con preguntas, 29 votando).</p>
+</div>
+
+<div class="lab-grid">
+
+  <section class="opt">
+    <div class="opt-top"><span class="opt-letter">A</span><span class="opt-name">Participando reemplaza a Engagement</span><span class="opt-rec">Recomendada</span></div>
+    <p class="opt-why">Siguen siendo cuatro tarjetas. La cuarta pasa de un porcentaje difícil de explicar a un número de personas, con su parte de la audiencia debajo. Es la que menos cambia la pantalla.</p>
+    <div class="stage">
+      <div class="mc-metrics">
+        <div class="mc-metric"><div class="mc-metric-lbl">Audiencia</div><div class="mc-metric-val">128</div><div class="mc-metric-sub">en vivo</div></div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Mensajes</div><div class="mc-metric-val">342</div><div class="mc-metric-sub">14/min</div></div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Preguntas</div><div class="mc-metric-val">9</div><div class="mc-metric-sub">3 pendientes</div></div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Participando</div><div class="mc-metric-val">47 <span class="de">de 128</span></div><div class="mc-metric-sub">37 % de la audiencia</div></div>
+      </div>
+    </div>
+    <p class="nota">Se pierde el porcentaje de Engagement de hoy. El desglose (chat, preguntas, votos) no se ve en la tarjeta.</p>
+  </section>
+
+  <section class="opt">
+    <div class="opt-top"><span class="opt-letter">B</span><span class="opt-name">Una quinta tarjeta con el desglose</span></div>
+    <p class="opt-why">Engagement se queda como está y se suma Participando con cuántas personas van en el chat, en preguntas y en votos. Da más detalle, pero las cinco tarjetas quedan más angostas.</p>
+    <div class="stage">
+      <div class="mc-metrics cinco">
+        <div class="mc-metric"><div class="mc-metric-lbl">Audiencia</div><div class="mc-metric-val">128</div><div class="mc-metric-sub">en vivo</div></div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Mensajes</div><div class="mc-metric-val">342</div><div class="mc-metric-sub">14/min</div></div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Preguntas</div><div class="mc-metric-val">9</div><div class="mc-metric-sub">3 pendientes</div></div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Engagement</div><div class="mc-metric-val">100%</div><div class="mc-metric-sub">351 / 128</div></div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Participando</div><div class="mc-metric-val">47</div><div class="desglose"><span><b>31</b> chat</span><span><b>8</b> preg.</span><span><b>29</b> votos</span></div></div>
+      </div>
+    </div>
+    <p class="nota">Con los datos de ejemplo, el Engagement de hoy marca 100 % aunque solo participa el 37 % de la gente: los dos números juntos se contradicen.</p>
+  </section>
+
+  <section class="opt">
+    <div class="opt-top"><span class="opt-letter">C</span><span class="opt-name">Audiencia y participación en una sola tarjeta ancha</span></div>
+    <p class="opt-why">La primera tarjeta ocupa dos espacios y responde las dos preguntas juntas: cuántos hay y cuántos de ellos participan, con una barra y el desglose. Engagement sale.</p>
+    <div class="stage">
+      <div class="mc-metrics">
+        <div class="mc-metric ancha">
+          <div class="fila">
+            <div><div class="mc-metric-lbl">Audiencia</div><div class="mc-metric-val">128</div></div>
+            <div style="text-align:right"><div class="mc-metric-lbl">Participando</div><div class="mc-metric-val">47 <span class="de">37 %</span></div></div>
+          </div>
+          <div class="barra"><i style="width:37%"></i></div>
+          <div class="desglose"><span><b>31</b> en el chat</span><span><b>8</b> con preguntas</span><span><b>29</b> votando</span></div>
+        </div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Mensajes</div><div class="mc-metric-val">342</div><div class="mc-metric-sub">14/min</div></div>
+        <div class="mc-metric"><div class="mc-metric-lbl">Preguntas</div><div class="mc-metric-val">9</div><div class="mc-metric-sub">3 pendientes</div></div>
+      </div>
+    </div>
+    <p class="nota">Es la más completa de leer de un vistazo y la que más cambia la fila: la tarjeta ancha queda más alta que las otras dos.</p>
+  </section>
+
+</div>
+
+<div class="def">
+  <h2>Qué cuenta como "participando" (igual en las tres)</h2>
+  <ul>
+    <li>Personas distintas que en esta sesión escribieron en el chat, hicieron una pregunta o votaron en una encuesta. Cada persona cuenta una sola vez aunque haga las tres cosas.</li>
+    <li>Es el acumulado de la sesión, no "en los últimos minutos". Por eso puede pasar de la audiencia si alguien participó y ya se fue; en ese caso el porcentaje se topa en 100 %.</li>
+    <li>El staff y los moderadores no cuentan.</li>
+    <li>Se actualiza en vivo, sin recargar.</li>
+  </ul>
+</div>
+
+</body>
+</html>

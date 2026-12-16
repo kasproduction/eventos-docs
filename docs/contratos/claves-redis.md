@@ -111,6 +111,7 @@ cache de palabras bloqueadas y el slow mode por sesion. `/internal/session/viewe
 |---|---|---|---|---|
 | `hub:conexiones:{persona}` | conjunto ordenado conexion → ultima vez vista (s) | 180 s, renovada cada 30 s | `ConexionesDelHub` | Tope de 5 conexiones por persona en todas las copias; vencen a los 90 s sin renovar. Pulse usa `-(evento + 900000)`; una pantalla del operador con su sesion, `-(sesion + 10^12)` (M4d.2b, BUG-592: cupo por sesion) |
 | `hub:audiencia:session:{id}` | hash conexion → JSON `{Persona, Nombre, Rol, Desde, Cuenta, Asistente}` | 12 h | `AudienciaDelHub` | Quien mira la sesion (audiencia, `session-metrics`, `session/viewers`) |
+| `hub:participa:session:{id}:chat`, `:preguntas`, `:votos`, `:todos` y `:lista` | conjuntos de ids de asistente (`todos` es la union); `lista` marca que ya se sembro de la base | 12 h, se renueva al sumar a alguien | `ParticipacionDelHub` | Cuanta gente distinta participa en la sesion (`session:participation` de Mission Control) |
 | `hub:activos:{evento}` y `hub:activos:eventos` | conjunto ordenado persona → ultima vez vista; set de eventos | 180 s | `ActivosDelHub` | `pulse:active_users` con el total de todas las copias (BUG-544) |
 | `hub:activos:candado` | texto | 9 s | `ActivosDelHub` | Que una sola copia reparta la cuenta cada 10 s |
 | `hub:pulse:{evento}` | set de conexiones | 1 dia | `ConexionesLocales` | Las conexiones del tablero de Pulse (el check-in sin nombre no les llega) |

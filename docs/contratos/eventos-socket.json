@@ -78,6 +78,13 @@
       "escuchan": ["mission-control"]
     },
     {
+      "nombre": "session:participation", "tipado": false, "sala": "solo las conexiones del staff que miran la sesion (y a quien entra del staff, al join:session)",
+      "emisor": "hub de C# (ParticipacionDelHub, con debounce de 500 ms cuando alguien nuevo escribe en el chat, pregunta o vota)",
+      "payload": { "sessionId": "int", "count": "int", "chat": "int", "questions": "int", "votes": "int" },
+      "escuchan": ["mission-control"],
+      "nota": "2026-12-16. Personas distintas, acumulado de la sesion, sin el staff. Solo existe en el hub de C# (Node no lo tuvo)."
+    },
+    {
       "nombre": "poll:new", "tipado": true, "sala": "session:{sessionId} si scope=session con sesion; si no event:{eventId}",
       "emisor": "Laravel /internal/poll/broadcast (PollController:472)",
       "payload": { "id": "int", "title": "string", "scope": "string", "status": "string", "session_id": "int?", "sessionId": "int?", "event_id": "int", "eventId": "int", "questions": "PollQuestion[]", "my_answers": "any[]" },
