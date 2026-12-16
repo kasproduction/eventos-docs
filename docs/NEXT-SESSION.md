@@ -102,7 +102,9 @@
   `encuestas-con-respuestas` en PHP y en C#; se me olvido el de C# y 10 salieron rojos por eso), 32/32 contra C#, 3 controles rojos
   (permiso, orden de las pendientes, solo las no aprobadas), OpenAPI en 0. **Ninguna ruta de `/api/v1` queda en PHP.** La prueba del
   proxy ya no tiene una escritura fija "que sigue en PHP" (no queda ninguna).
-- **Sigue:** mirar el runner; subir C# (encuestas) cuando termine; medir el historial del chat y la lista de encuestas en el MSI; M4e.8c;
+- **Runner 49921323599 (`f922a15`, favorito e historial del chat y el arreglo de la cruzada): verde entero.** C# de las encuestas
+  (`ef4621b`) subido despues: **runner 49931688838**.
+- **Sigue:** mirar el runner 49931688838; medir el historial del chat y la lista de encuestas en el MSI; M4e.8c;
   propuesta de la zona horaria por evento.
  Despues M4e.8c (medir un exporte con carga en el MSI: hay que
   disenar la medicion, el Worker pesado generando mientras la API atiende) y decidir el hueco de las 13 rutas.
