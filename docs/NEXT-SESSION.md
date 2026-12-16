@@ -69,6 +69,18 @@
     deshacen con el cambio inverso o con el archivo ya en un commit.
   - **Hueco nuevo (roadmap, arriba de 4f):** 13 rutas de `/api/v1` siguen en PHP sin tarea (8 de `admin/polls`, `stats`, `viewers` y
     `export` de sesiones, el historial del chat y el favorito de la agenda). Kamilo decide donde entran.
+- **Mission Control con personas participando (Kamilo, lab `design/features/mc-participando`, opcion C2):** hecho y probado en local, SIN
+  SUBIR (esperando que termine el runner 49895927291: otro push de C# lo cancela). C# `03e7e69` (`ParticipacionDelHub`, evento
+  `session:participation`), backend `d004795` (la fila de cifras de `public/mission-control`), docs `8005dc2`. Pruebas: 3 con base
+  (siembra, en vivo sin el staff, preguntar y votar por la API) y 3 controles rojos; C# sin base 594; tiempo real, en vivo y paginas con
+  base 137; cruzada de las pantallas del operador 28/28; probado en el navegador contra el hub real (2 de 3 conectados participan).
+  **Subir juntos C# y backend** (la pagina de Mission Control se compara letra por letra).
+- **En cola (Kamilo):** de las 13 rutas que siguen en PHP, las 3 de sesiones (`stats`, `viewers`, `export`) se borran DESPUES de sumar al
+  "Resumen de Sesiones" de C# lo que mostraban y no esta en el Data Center (lista en la conversacion: fin programado, conectados
+  ahora, permanencia promedio, preguntas por estado, upvotes, la mas votada, votantes y resultados de polls, estrellas 5 a 1; y empresa
+  y cargo en "Asistencia por Sesion"). Ojo: las cruzadas del Data Center comparan esos exportes byte a byte contra PHP
+  (`tests/Cruzadas/DataCenterTest.php`, resumen y ZIP maestro): hay que ensenarles las columnas solo de C#. Las otras 10 rutas
+  (favorito de la agenda, historial del chat y las 8 de `admin/polls`) esperan el dale de Kamilo para portarse.
 - **Sigue:** mirar el runner 49895927291. Verde: M4e.8a y M4e.8b `[x]`. Despues M4e.8c (medir un exporte con carga en el MSI: hay que
   disenar la medicion, el Worker pesado generando mientras la API atiende) y decidir el hueco de las 13 rutas.
 
