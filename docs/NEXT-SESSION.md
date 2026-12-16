@@ -10,6 +10,33 @@
 
 ---
 
+## 2026-12-15 (sesion 81): M4e.2, M4e.3, M4e.4, M4e.7a y M4e.7b cerradas; M4e.7c y M4e.7d verdes en local (las paginas que quedaban en PHP)
+
+- **MSI al arrancar:** el runner de `0d871e5` (49416097810) verde entero: M4e.2 (con M4e.2c), M4e.3, M4e.4, M4e.7a y M4e.7b `[x]` y
+  COMPLETADO. La fase 4e queda 5/10 y el roadmap 210/239.
+- **Decisiones (sin preguntar, decisiones.md 2026-12-15):** en `/dc-embed` el acceso se suma en la base (dos visitas a la vez cuentan
+  dos); en Mission Control y el display, una sesion que no existe o un id que no es numero dan 404 "Sesion no encontrada" (PHP
+  mostraba la pagina de error de Laravel). Kamilo puede cambiar ese texto.
+- **M4e.7c verde en local:** `/dc-embed/{token}` en C# (`Paginas/PaginaDelEmbed`, `Filtros.DeJson`), con `embed.html` de PHP tal
+  cual. Cruzada 16/16 byte a byte y 9 controles rojos; `PaginaDelEmbedTest` 15.
+- **M4e.7d verde en local:** `/monitor/{id}` y `/display/session/{id}` en C# (`Paginas/PantallasDelOperador`, la firma del display en
+  `EnlaceDeOperador`, `EmisionDeTokens.EmitirDeOperadorAsync`). Cruzada `PantallasDelOperadorTest` 28/28 (paginas byte a byte menos
+  el token, el token igual al de PHP con su ficha del socket, 20 enlaces que no sirven) y 15 controles rojos.
+- **Trampas de esta sesion:** (1) `json_encode(4.0)` da `4`, no `4.0` (sin JSON_PRESERVE_ZERO_FRACTION); (2) dos controles salieron
+  verdes porque el dato sembrado no tocaba el caso (menos de 6 filas; ninguna sesion borrada): sembrar el caso y repetir; (3) el
+  evento sembrado ya vencio para el reloj real, asi que los enlaces del operador dan 410: la cruzada mueve `end_date`.
+- **Despliegue:** paso 12 (al cruzar en M4e.8: sin `X-Frame-Options` en `/dc-embed/`; los estaticos de Mission Control siguen
+  saliendo de `public/` de PHP; `Servicios__Socket__Url` es la direccion que alcanza el navegador del operador).
+- **Hecho (commits):** C# `3473b2b`, `df3440b`; backend `34ae384`, `5ed6efb`. Una sola subida de C#, al final.
+- **Pruebas en local (ultima corrida):** C# sin base 504; cruzadas de paginas, pantallas, sesiones, Data Center, auth y webhooks
+  178/178. La suite completa la corre el runner 49693025927 (lanzado 2026-12-16 01:28 UTC).
+- **Avance real de 4e:** cerradas con runner verde 5/10 (M4e.1, 2, 3, 4 y 6); hechas en local M4e.7c y d (con el runner verde cierra
+  M4e.7: 6/10); faltan M4e.10, M4e.5 (recap, espera la decision de Kamilo: portar o redisenar), M4e.8 (servidor) y M4e.9.
+- **Sigue:** mirar el runner 49693025927. Verde: M4e.7c, M4e.7d y M4e.7 `[x]` y COMPLETADO. Despues M4e.10 (el Data Center entra con
+  el token del staff por un puente de la webapp): cambia lo que ve el staff, va con propuesta antes de construir.
+
+---
+
 ## 2026-12-14 (sesion 80): M4e.2b cerrada; M4e.2c, M4e.3, M4e.4, M4e.7a y M4e.7b verdes en local; BUG-635 (tokens sembrados vencidos)
 
 - **MSI al arrancar:** el runner de `c349a80` (49088751480) verde entero: M4e.2b `[x]` y COMPLETADO.
