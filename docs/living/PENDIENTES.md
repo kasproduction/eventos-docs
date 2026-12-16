@@ -388,6 +388,11 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 > `AttendanceCheckModal.tsx:24` arreglado (BUG-394, eventos-app `3b845dc`); `leaderboard.tsx:1387-1388` (BUG-392) y
 > `ContestBanner.tsx:25` (BUG-393) siguen abiertos, son visuales y van con lab de diseño (M0.6.1).
 
+- [ ] **Zona horaria configurable por evento desde el panel** (Kamilo 2026-12-16: "deberia ser configurable desde el administrador").
+  Hoy todo asume Bogota: la instalacion guarda las horas en `APP_TIMEZONE` (America/Bogota) y la zona esta fija en ~78 archivos de C#
+  (`ZonaDeLaApp`) y ~22 de la webapp. `events.timezone` existe (todos en America/Bogota) y solo lo usan el `.ics`, la pagina publica y
+  algunos correos de PHP. Un evento fuera de Colombia mostraria mal la agenda, el panel, los correos y los exportes. Propuesta pendiente
+  (con costo): la base sigue en una zona y cada evento muestra en la suya, con un selector en los ajustes del evento.
 - [ ] **El `docs/api.json` de PHP esta desactualizado** (visto 2026-12-16): regenerarlo (`scramble:export`) quita 10 rutas ya borradas en M4d.12 y
   cambia 16 operaciones; una de ellas rompe `OpenApiContraPhpTest` (`POST auth/check-email`: PHP dice `email_sent`, C# `invitation_token`).
   Regenerar, revisar las 16 diferencias contra los snapshots y ajustar lo que toque. Hoy se edita a mano al quitar rutas.

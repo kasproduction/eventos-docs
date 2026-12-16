@@ -3,6 +3,16 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-16 — las rutas que seguian en PHP (sesion 82, noche)
+
+### BUG-640: "Asistire presencialmente" guardaba la fecha del favorito en UTC y no en hora de Bogota (RESUELTO 2026-12-16, visto en el codigo)
+- **Severidad propuesta:** BAJA (la columna "Fecha favorito" del exporte de favoritos salia 5 horas despues para quien marco Asistire)
+- **Causa:** `AsistenciaPresencial` (M4b.7a) escribe `session_favorites` con SQL directo; ahi EF no pasa la fecha por su conversion a la
+  hora de la base y fue la UTC.
+- **Arreglo:** la hora con `ZonaDeLaApp.HaciaLaBase`, igual en el favorito nuevo de la agenda. Prueba `AsistenciaPresencialTest` (la fila
+  dice 10:00 con el reloj sembrado); control: con la UTC dice 15:00. Las filas viejas no se tocan (la funcion aun no esta en produccion).
+- **Patron:** fecha escrita con SQL directo sin pasar por la conversion de EF. Buscar `ExecuteSqlAsync` con fechas al portar.
+
 ## 2026-12-16 — M4e.10 (sesion 82)
 
 ### BUG-639: `SlugDeLaravel` de C# se come los ordinales ("10ª edición" da `10-edicion`; PHP da `10a-edicion`) (ABIERTO 2026-12-16, visto en una prueba)

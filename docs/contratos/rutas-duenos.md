@@ -241,6 +241,8 @@
 | GET | `/monitor/{sessionId}` | C# | 2026-12-16 | sin medir |
 | GET | `/display/session/{sessionId}` | C# | 2026-12-16 | sin medir |
 | GET | `/data-center/{resto}` | C# | 2026-12-16 | sin medir |
+| POST | `/api/v1/events/{eventId}/agenda/{sessionId}/favorite` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/sessions/{sessionId}/chat/messages` | C# | 2026-12-16 | sin medir |
 
 Ademas, todo `/api/admin/v1/*` es de C# (API del admin nuevo, M2.1.4): Nginx manda el prefijo entero
 (`proxy/nginx-api.conf`), sin pasar por esta tabla.

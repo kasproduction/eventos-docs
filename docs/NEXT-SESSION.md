@@ -88,8 +88,14 @@
   byte en las columnas de PHP (tanda 1 y ZIP maestro). C# sin base 594, exportes y Data Center con base 83, PHP sesiones y seguridad
   293, contratos de operacion 37. El `api.json` de PHP se edito a mano (regenerarlo trae 16 diferencias viejas: PENDIENTES).
 - **Subida (una sola):** C# con Mission Control y las columnas; backend con Mission Control, la salida de las rutas y la cruzada.
-- **Sigue:** mirar el runner de esta subida. Despues: M4e.8c (medir un exporte con carga) y las 10 rutas que quedan en PHP (favorito
-  de la agenda, historial del chat, 8 de `admin/polls`): esperan el dale de Kamilo para portarse.
+- **Favorito de la agenda e historial del chat en C# (Kamilo: dale):** contratos que faltaban (13, escenario `chat-con-historial` en PHP y
+  en C#), en rojo contra C# y despues 13/13; 3 controles rojos; cruzadas las dos rutas (OpenAPI en 0, ida y vuelta 741 sin fallas).
+  BUG-640 arreglado con prueba y control. C# sin base 594; contenido, en vivo y contratos con base 39. Commits: C# (local, se sube
+  cuando termine el runner 49909455537), backend con los contratos. Sin cruzada: PHP ya no lee `session_favorites` en vivo (la agenda,
+  "lo mio" y el Data Center son de C#). Falta medir el historial del chat en el MSI (lectura de asistente).
+- **Kamilo pidio (2026-12-16):** la zona horaria configurable por evento desde el panel (PENDIENTES, con diagnostico; propuesta con
+  costo despues de estas rutas). Y lo de servidor, junto en dos sesiones (memoria).
+- **Sigue:** subir C#; medir el historial del chat en el MSI; las 8 de `admin/polls` (Mission Control); M4e.8c.
  Despues M4e.8c (medir un exporte con carga en el MSI: hay que
   disenar la medicion, el Worker pesado generando mientras la API atiende) y decidir el hueco de las 13 rutas.
 
