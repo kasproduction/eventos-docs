@@ -98,7 +98,12 @@
 - **Runner 49909455537: ROJO por una prueba mia** (la cruzada nueva de empresa y cargo asumia el orden de la tabla; el exporte no ordena
   y en el MSI salio en otro). Arreglada emparejando por correo, control rojo con el cargo en blanco. Error mio: una prueba que depende
   del orden sin ORDER BY (como BUG-596: rojo solo en el MSI). Subido junto con C# (favorito e historial del chat).
-- **Sigue:** mirar el runner nuevo; medir el historial del chat en el MSI; las 8 de `admin/polls` (Mission Control); M4e.8c.
+- **Las 8 de `admin/polls` (Mission Control) en C# y cruzadas (Kamilo: dale):** 24 contratos nuevos (escenario
+  `encuestas-con-respuestas` en PHP y en C#; se me olvido el de C# y 10 salieron rojos por eso), 32/32 contra C#, 3 controles rojos
+  (permiso, orden de las pendientes, solo las no aprobadas), OpenAPI en 0. **Ninguna ruta de `/api/v1` queda en PHP.** La prueba del
+  proxy ya no tiene una escritura fija "que sigue en PHP" (no queda ninguna).
+- **Sigue:** mirar el runner; subir C# (encuestas) cuando termine; medir el historial del chat y la lista de encuestas en el MSI; M4e.8c;
+  propuesta de la zona horaria por evento.
  Despues M4e.8c (medir un exporte con carga en el MSI: hay que
   disenar la medicion, el Worker pesado generando mientras la API atiende) y decidir el hueco de las 13 rutas.
 
