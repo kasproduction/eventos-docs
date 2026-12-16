@@ -8,6 +8,19 @@
 
 ---
 
+## 2026-12-15: exportes, Worker y paginas de enlaces en C# (M4e.2, M4e.3, M4e.4, M4e.7a y M4e.7b)
+
+Cerradas con el runner del MSI de C# `0d871e5` (49416097810) verde entero.
+
+- [x] **M4e.2c** El ZIP maestro del Data Center (`POST export-all`) con XLSX de verdad y la espera en minutos enteros (C# `47ee70c`,
+  backend `5ac704d`). BUG-633 y BUG-634. Con esto cierra **M4e.2** (los 44 exportes y el maestro).
+- [x] **M4e.3** El Worker en dos modos, liviano y pesado (exports, documents y pdf con 2 a la vez) (C# `bde4928`).
+- [x] **M4e.4** Exportes programados cada 5 minutos y limpieza de exportes a las 3:00 en el Worker; las dos tareas fuera de PHP
+  (C# `7bd4a6e`, backend `aa36175`). BUG-635 (tokens sembrados vencidos) arreglado en el mismo commit de backend.
+- [x] **M4e.7a** Las paginas de los enlaces de correo (restablecer la clave, activar la cuenta y verificar el correo), byte a byte
+  con PHP (C# `302bbfe`, backend `223ad4c`). BUG-637 anotado.
+- [x] **M4e.7b** La pagina publica de la invitacion al stand (`/join-team/{token}`), byte a byte con PHP (C# `0d871e5`, backend `a8db759`).
+
 ## 2026-12-13: el Data Center en C# (M4e.1)
 
 - [x] **M4e.1** Las 17 rutas del Data Center en C# (cifras, metas, avisos de exportaciones, programados y embeds), identicas a PHP
