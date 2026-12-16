@@ -95,7 +95,10 @@
   "lo mio" y el Data Center son de C#). Falta medir el historial del chat en el MSI (lectura de asistente).
 - **Kamilo pidio (2026-12-16):** la zona horaria configurable por evento desde el panel (PENDIENTES, con diagnostico; propuesta con
   costo despues de estas rutas). Y lo de servidor, junto en dos sesiones (memoria).
-- **Sigue:** subir C#; medir el historial del chat en el MSI; las 8 de `admin/polls` (Mission Control); M4e.8c.
+- **Runner 49909455537: ROJO por una prueba mia** (la cruzada nueva de empresa y cargo asumia el orden de la tabla; el exporte no ordena
+  y en el MSI salio en otro). Arreglada emparejando por correo, control rojo con el cargo en blanco. Error mio: una prueba que depende
+  del orden sin ORDER BY (como BUG-596: rojo solo en el MSI). Subido junto con C# (favorito e historial del chat).
+- **Sigue:** mirar el runner nuevo; medir el historial del chat en el MSI; las 8 de `admin/polls` (Mission Control); M4e.8c.
  Despues M4e.8c (medir un exporte con carga en el MSI: hay que
   disenar la medicion, el Worker pesado generando mientras la API atiende) y decidir el hueco de las 13 rutas.
 
