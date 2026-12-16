@@ -745,7 +745,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 3. **Antes de migrar:** `SELECT COUNT(*) FROM outbox_emails WHERE sent_at IS NULL` tiene que dar 0 (lo que quede se pierde al
    salir el job de PHP; M2.3.6a).
 4. **Migraciones de Laravel** (`php artisan migrate --force`, con `APP_URL` ya bien puesto) y `php artisan db:seed
-   --class=EmailTemplateSeeder` (plantillas nuevas: 2FA del staff, bienvenida, aprobacion del registro). Son 22 desde agosto:
+   --class=EmailTemplateSeeder` y `--class=RecapEmailTemplateSeeder` (M4e.5c: la plantilla del correo `recap_ready`; sin ella el recap se genera pero no avisa) (plantillas nuevas: 2FA del staff, bienvenida, aprobacion del registro). Son 22 desde agosto:
    `2026_09_26_100000` a `2026_09_29_300001` (2FA del staff, 8), `2026_10_12_100000`, `2026_10_23_100000/110000/120000`,
    `2026_10_25_120000/130000` (outbox), `2026_10_26_100000` (rol organizador), `2026_10_30_120000` (keyvisuals),
    `2026_10_31_100000` (`skipped` en email_logs), `2026_11_01_120000` (cuerpo y cabeceras de webhook_logs),
@@ -797,6 +797,13 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    revisar que esten los dos. **Cuando el cruce del Data Center (M4e.10) este en produccion:** retirar el worker de PHP de exportes
    (`docker/Dockerfile.worker` y `docker/docker-compose.worker.yml` de eventos-backend, y su contenedor `eventos-worker-exports`); es
    un toque a PHP, se pregunta antes.
+   **M4e.5c (recap): el Worker pesado necesita Chromium y salida a internet.** En la maquina (o en la imagen) del proceso con
+   `Worker__Modo=pesado`: desde la carpeta publicada, `.playwright/node/linux-x64/node .playwright/package/cli.js install --with-deps
+   chromium --only-shell` (lo deja en `~/.cache/ms-playwright` del usuario que corre el Worker), o `Recap__Navegador=<ruta>` si ya hay
+   un Chromium; la imagen `aspnet` del Dockerfile no lo trae. Sale a `fonts.googleapis.com` y `fonts.gstatic.com` (las letras) y a la
+   foto de cada persona. Las imagenes van a `recaps/{evento}/` del disco publico o de R2 (`Almacen__*`). `App__Url` da el dominio del
+   enlace corto `/r/{codigo}` que va impreso en la imagen y en el correo: tiene que ser el publico. Prueba al prender: finalizar un
+   evento de prueba y ver un `recaps/...png` y el correo. `/r/{code}` se cruza a C# en M4e.8.
 9. **Variables de la webapp:** `ADMIN_API_URL` (la API del panel de EventOS, `<C#>/api/admin/v1`; falta en `.env.example`),
    `API_INTERNAL_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_APP_URL`, `WEBAPP_INTERNAL_SECRET`,
    `MAGIC_LINK_SECRET`, `CDN_HOSTNAME` (sin el, las imagenes de R2 no se ven), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y Sentry.
