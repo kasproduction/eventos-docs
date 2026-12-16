@@ -81,7 +81,16 @@
   y cargo en "Asistencia por Sesion"). Ojo: las cruzadas del Data Center comparan esos exportes byte a byte contra PHP
   (`tests/Cruzadas/DataCenterTest.php`, resumen y ZIP maestro): hay que ensenarles las columnas solo de C#. Las otras 10 rutas
   (favorito de la agenda, historial del chat y las 8 de `admin/polls`) esperan el dale de Kamilo para portarse.
-- **Sigue:** mirar el runner 49895927291. Verde: M4e.8a y M4e.8b `[x]`. Despues M4e.8c (medir un exporte con carga en el MSI: hay que
+- **Runner 49895927291: verde entero. M4e.8a y M4e.8b cerradas.**
+- **Resumen de Sesiones ampliado y fuera de PHP las rutas de una sesion (Kamilo):** C# suma 13 columnas al final del Resumen de Sesiones
+  y empresa y cargo a la Asistencia por Sesion; salen de PHP `stats`, `viewers` y `export` de sesiones, `/admin/sessions/{id}/export-csv` y
+  `ExportSessionStatsJob`. Cruzada nueva con los valores contra `SessionStatsService` y 3 controles rojos; la de siempre sigue byte a
+  byte en las columnas de PHP (tanda 1 y ZIP maestro). C# sin base 594, exportes y Data Center con base 83, PHP sesiones y seguridad
+  293, contratos de operacion 37. El `api.json` de PHP se edito a mano (regenerarlo trae 16 diferencias viejas: PENDIENTES).
+- **Subida (una sola):** C# con Mission Control y las columnas; backend con Mission Control, la salida de las rutas y la cruzada.
+- **Sigue:** mirar el runner de esta subida. Despues: M4e.8c (medir un exporte con carga) y las 10 rutas que quedan en PHP (favorito
+  de la agenda, historial del chat, 8 de `admin/polls`): esperan el dale de Kamilo para portarse.
+ Despues M4e.8c (medir un exporte con carga en el MSI: hay que
   disenar la medicion, el Worker pesado generando mientras la API atiende) y decidir el hueco de las 13 rutas.
 
 ---

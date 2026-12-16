@@ -388,6 +388,9 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 > `AttendanceCheckModal.tsx:24` arreglado (BUG-394, eventos-app `3b845dc`); `leaderboard.tsx:1387-1388` (BUG-392) y
 > `ContestBanner.tsx:25` (BUG-393) siguen abiertos, son visuales y van con lab de diseño (M0.6.1).
 
+- [ ] **El `docs/api.json` de PHP esta desactualizado** (visto 2026-12-16): regenerarlo (`scramble:export`) quita 10 rutas ya borradas en M4d.12 y
+  cambia 16 operaciones; una de ellas rompe `OpenApiContraPhpTest` (`POST auth/check-email`: PHP dice `email_sent`, C# `invitation_token`).
+  Regenerar, revisar las 16 diferencias contra los snapshots y ajustar lo que toque. Hoy se edita a mano al quitar rutas.
 - [ ] **Rediseño del recap entero, despues de la fase 4** (Kamilo 2026-12-16): M4e.5 lo porta a C# tal cual; el rediseño (la imagen,
   `my-recap`, la pantalla de la webapp y la archivada de Expo, juntas) va despues. Al rediseñar: el serial separa con "·"
   (`EVENTO·2026·#0421`, regla de interfaz de Kas) y la pagina "no disponible" de `/r/{code}` esta sin tildes.

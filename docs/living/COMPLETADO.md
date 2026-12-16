@@ -8,6 +8,15 @@
 
 ---
 
+## 2026-12-16: el Data Center, el recap y las paginas de PHP pasan al proxy de C# (M4e.8a y M4e.8b)
+
+Cerradas con el runner del MSI de C# `9451182` (49895927291) verde entero.
+
+- [x] **M4e.8a** Las 19 rutas del Data Center y `my-recap` cruzadas, con su forma en el OpenAPI (0 diferencias con PHP); `my-recap`
+  medida en el MSI: p95 sostenida PHP 5446 ms / C# 7 ms (C# `e2f37b1`, `bcec41b`).
+- [x] **M4e.8b** 9 paginas fuera de `/api/` cruzadas (enlaces de correo, invitacion al stand, recap, embed, Mission Control y display) y
+  la pantalla vieja `/data-center` de PHP manda al Data Center del panel (C# `9451182`). 235 rutas cruzadas en total.
+
 ## 2026-12-16: el recap ya sale de C# (M4e.5)
 
 Cerrada con el runner del MSI de C# `0b21929` (49829077089) verde entero. Se porto tal cual (decision de Kamilo); el rediseño queda en PENDIENTES.
