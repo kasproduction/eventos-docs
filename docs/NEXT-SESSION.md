@@ -10,7 +10,7 @@
 
 ---
 
-## 2026-12-16 (sesion 82): M4e.7 cerrada (4e 6/10); M4e.10 verde en local (el Data Center entra con la sesion del panel)
+## 2026-12-16 (sesion 82): M4e.7 y M4e.10 cerradas (4e 7/10); M4e.5 (recap) verde en local en sus cuatro partes
 
 - **MSI al arrancar:** el runner de `df3440b` (49693025927) verde entero: M4e.7c, M4e.7d y M4e.7 `[x]` y COMPLETADO. La fase 4e
   queda 6/10 y el roadmap 211/239.
@@ -32,8 +32,22 @@
 - **Hecho (commits):** C# `8214f12`; web `32607b3`. Una sola subida de C#, al final.
 - **Avance real de 4e:** cerradas con runner verde 6/10 (M4e.1, 2, 3, 4, 6 y 7); hecha en local M4e.10; faltan M4e.5 (recap,
   espera la decision de Kamilo: portar o redisenar), M4e.8 (servidor) y M4e.9.
-- **Sigue:** mirar el runner de `8214f12`. Verde: M4e.10 `[x]` y COMPLETADO (4e 7/10). Despues, lo unico de 4e que se puede hacer
-  en local sin el servidor es M4e.5 (recap): pide la decision de Kamilo. M4e.8 pide el servidor y M4e.9 va despues del cruce.
+- **Runner de `8214f12` (49807055342): verde entero. M4e.10 cerrada** (4e 7/10, roadmap 212/239).
+- **Decision de Kamilo (misma sesion):** el recap se porta tal cual; el rediseño va a PENDIENTES para despues de la fase 4; el Data
+  Center queda sin boton "Volver al panel".
+- **M4e.5 partida en a, b, c y d, las cuatro verdes en local:** `my-recap` (a), `/r/{code}` (b), la imagen con Playwright, el correo
+  `recap_ready` y generar al finalizar (c), y "Regenerar recap" en el perfil del panel (d). De PHP salieron la accion de Filament y
+  el reparto del observador (regla 4). Motivo nuevo de cruce `VerificacionDelRecap`; paquete nuevo Microsoft.Playwright 1.65.2.
+- **Hecho (commits de M4e.5):** C# `10d2eb1`, `6c7366e`, `0b21929`; backend `162e8de`, `46bba41`, `62ec123`; web `7e3d6c0`.
+- **Pruebas en local (ultima corrida):** C# sin base 587; con base Recaps, Branding, perfil y transversales verdes; contratos de
+  `my-recap` 8/8 contra C#; cruzadas de Recap y Branding 10/10; web vitest 912, e2e del panel 19/19, Ayuda 22/22; PHP Recap y solo
+  lectura 202. Controles rojos: 30 entre las cuatro partes.
+- **Error mio:** el CI de la webapp de `32607b3` quedo rojo (AyudaTest: el capitulo nuevo del Data Center dice "contraseña" y el
+  buscador halla dos tareas); arreglado en `7e3d6c0`. BUG-639 anotado (ordinales en `SlugDeLaravel`).
+- **Pendiente con el MSI (cuando lo prendas):** la prueba del navegador real sale omitida alli; para que corra, instalar Chromium
+  (`playwright install chromium --only-shell`) y poner `EVENTOS_NAVEGADOR_DEL_RECAP=1` en `verificar.sh`.
+- **Sigue:** mirar el runner 49829077089 (`0b21929`, lanzado 2026-12-16 15:10 UTC) y el CI de la web. Verde: M4e.5a, b, c, d y
+  M4e.5 `[x]` y COMPLETADO (4e 8/10). Despues solo quedan M4e.8 (servidor) y M4e.9: proponer que sigue fuera de 4e.
 
 ---
 
