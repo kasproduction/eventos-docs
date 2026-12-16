@@ -54,7 +54,23 @@
   falla: esperaron 56 minutos el candado del MSI (`flock /tmp/eventos-msi.lock`) mientras corria el runner de C#, y las 249 pruebas
   alcanzaron a correr 4 minutos. Relanzadas con el MSI libre: **verdes en 6 minutos** (CI de la web verde entero). Trampa: si la web y C# se suben a la vez, las e2e de la web se
   quedan sin tiempo; se relanzan cuando termine el de C# (`gh run rerun <id> --failed`).
-- **Sigue:** de 4e solo quedan M4e.8 (servidor) y M4e.9 (despues del cruce): proponer que sigue fuera de 4e.
+- **Misma sesion, despues (Kamilo: "dale" a M4e.8 en el MSI, como M4d.11):** M4e.8 partida en a, b y c.
+  - **MSI:** Chromium de Playwright 1.65.2 instalado (`npx -y playwright@1.65.2 install chromium --only-shell`); la prueba del navegador
+    real del recap paso alla (2/2, imagen revisada) y `verificar.sh` la prende por defecto.
+  - **Decision de Kamilo:** al cruzar el Data Center, la pantalla vieja `/data-center` de PHP manda al Data Center del panel.
+  - **M4e.8a verde en local:** las 19 rutas del Data Center y `my-recap` cruzadas; OpenAPI contra PHP en 0; ida y vuelta 705 sin fallas;
+    `my-recap` medida en el MSI (PHP 5446 ms / C# 7 ms de p95 sostenida, 0 % de errores).
+  - **M4e.8b verde en local:** el proxy cruza 9 paginas fuera de `/api/`; `/data-center` redirige al panel desde C#; ida y vuelta 735
+    sin fallas. Rutas cruzadas: 235.
+  - **Hecho (commits):** C# `e2f37b1`, `bcec41b`, `9451182`. Una sola subida. **Runner que vale: 49895927291** (2026-12-16 20:21 UTC).
+  - **Errores mios:** (1) deje `MSYS_NO_PATHCONV=1` puesto y `probar-cruce-local.sh` se cayo al compilar (esa variable solo para el
+    generador de formas); (2) un commit salio con una prueba roja porque encadene con `&&` un `grep` que siempre acierta (arreglado en
+    `bcec41b`, antes de subir); (3) un `git checkout` para deshacer un control se llevo un cambio sin guardar: los controles se
+    deshacen con el cambio inverso o con el archivo ya en un commit.
+  - **Hueco nuevo (roadmap, arriba de 4f):** 13 rutas de `/api/v1` siguen en PHP sin tarea (8 de `admin/polls`, `stats`, `viewers` y
+    `export` de sesiones, el historial del chat y el favorito de la agenda). Kamilo decide donde entran.
+- **Sigue:** mirar el runner 49895927291. Verde: M4e.8a y M4e.8b `[x]`. Despues M4e.8c (medir un exporte con carga en el MSI: hay que
+  disenar la medicion, el Worker pesado generando mientras la API atiende) y decidir el hueco de las 13 rutas.
 
 ---
 
@@ -836,8 +852,9 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    **Data Center (M4e.10):** la pantalla vive en la webapp (`/admin/data-center`) y llama a C# por el puente con la misma
    `ADMIN_API_URL` (usa su origen mas `/api/v1/data-center`): no pide variables nuevas. El navegador de quien la abre si sale a
    `fonts.googleapis.com` y `fonts.gstatic.com` (letras e iconos, como cuando la servia PHP). Sin R2, la Api necesita
-   `Almacen__RutaPrivada` apuntando al mismo disco donde el Worker deja los exportes (paso 8). El `/data-center` de PHP sigue vivo
-   con el login de Filament hasta M4e.9.
+   `Almacen__RutaPrivada` apuntando al mismo disco donde el Worker deja los exportes (paso 8). **Desde M4e.8 (Kamilo 2026-12-16):** con el mapa de Nginx del paso 12, el
+   `/data-center` de PHP (login de Filament) manda al Data Center del panel: lo redirige la Api a `App__WebappUrl` + `/admin/data-center`
+   (sin `App__WebappUrl` en la Api, manda al dominio de la API y no abre). La pantalla de PHP se borra en M4e.9.
 10. **Actualizar los totems** (kiosko `8c0fb21`, M4d.2): el kiosko nuevo manda `device_now` (la hora de la tablet al enviar el lote
     sin conexion) para que el servidor corrija el reloj de la tablet. PHP lo ignora, asi que se puede actualizar antes que C#; un
     totem que no se actualice sigue andando, con sus escaneos sin conexion marcados como hora dudosa. Desde M4d.11 las 4 rutas del totem van
@@ -850,9 +867,13 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     salidas automaticas de las salas: salieron de `routes/console.php` y las corre el Worker (`salida-de-salas-al-final-del-dia` y
     `salida-de-salas-sin-sesion`).
 12. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
-    (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 206 desde M4d.11, con el arreglo de BUG-628) instalado como
+    (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 235 desde M4e.8, con el arreglo de BUG-628: las 19 del Data Center, `my-recap` y 9 paginas fuera de `/api/`) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
     Mientras la ruta de `badge` no vaya a C#, Mi QR sale sin la banda de etiquetas.
+    **M4e.8b: `proxy/nginx-api.conf` trae una location nueva** para las paginas fuera de `/api/` (`/r/`, `/dc-embed/`, `/password/reset/`,
+    `/join/`, `/join-team/`, `/auth/verify-email/`, `/monitor/`, `/display/session/` y `/data-center`): hay que copiar el archivo nuevo a
+    `/etc/nginx/eventos/`, no solo el mapa. Probar despues de recargar: `curl -sI https://<api>/data-center` da 302 al panel con
+    `X-Backend: dotnet`, y `/mission-control/index.html` sigue saliendo de PHP.
     **M4e.7c (al cruzar `/dc-embed/` en M4e.8):** que Nginx no le sume `X-Frame-Options` a esa ruta (la pagina se incrusta en el tablero
     del cliente: C# manda `Content-Security-Policy: frame-ancestors *`, como PHP).
     **M4e.7d (al cruzar `/monitor/` y `/display/session/` en M4e.8):** los estaticos de esas pantallas (`/mission-control/*`,

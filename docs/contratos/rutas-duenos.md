@@ -212,6 +212,35 @@
 | POST | `/api/v1/track` | C# | 2026-12-09 | sin medir |
 | POST | `/api/v1/webhooks/checkin` | C# | 2026-12-09 | sin medir |
 | POST | `/api/v1/webhooks/checkin/batch` | C# | 2026-12-09 | sin medir |
+| GET | `/api/v1/data-center/events` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/data-center/multi` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/data-center/{event}/stats` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/data-center/{event}/exports` | C# | 2026-12-16 | sin medir |
+| POST | `/api/v1/data-center/{event}/export` | C# | 2026-12-16 | sin medir |
+| POST | `/api/v1/data-center/{event}/export-all` | C# | 2026-12-16 | sin medir |
+| DELETE | `/api/v1/data-center/{event}/export/{id}` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/data-center/{event}/notifications` | C# | 2026-12-16 | sin medir |
+| POST | `/api/v1/data-center/{event}/notifications/read-all` | C# | 2026-12-16 | sin medir |
+| DELETE | `/api/v1/data-center/{event}/notifications/clear` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/data-center/{event}/goals` | C# | 2026-12-16 | sin medir |
+| POST | `/api/v1/data-center/{event}/goals` | C# | 2026-12-16 | sin medir |
+| DELETE | `/api/v1/data-center/{event}/goals/{metric}` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/data-center/{event}/scheduled` | C# | 2026-12-16 | sin medir |
+| POST | `/api/v1/data-center/{event}/scheduled` | C# | 2026-12-16 | sin medir |
+| DELETE | `/api/v1/data-center/{event}/scheduled/{id}` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/data-center/{event}/embeds` | C# | 2026-12-16 | sin medir |
+| POST | `/api/v1/data-center/{event}/embeds` | C# | 2026-12-16 | sin medir |
+| DELETE | `/api/v1/data-center/{event}/embeds/{token}` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/events/{eventId}/my-recap` | C# | 2026-12-16 | MSI 2026-12-16: p95 sostenida PHP 5446 ms / C# 7 ms; CPU por pedido PHP 35.44 ms / C# 7.46 ms; errores PHP 0.0 % / C# 0.0 % (personas sin asistencia: responde threshold_not_met; con el recap armado se mide en M4f.1) |
+| GET | `/r/{code}` | C# | 2026-12-16 | sin medir |
+| GET | `/dc-embed/{token}` | C# | 2026-12-16 | sin medir |
+| GET | `/password/reset/{token}` | C# | 2026-12-16 | sin medir |
+| GET | `/join/{token}` | C# | 2026-12-16 | sin medir |
+| GET | `/join-team/{token}` | C# | 2026-12-16 | sin medir |
+| GET | `/auth/verify-email/{id}/{hash}` | C# | 2026-12-16 | sin medir |
+| GET | `/monitor/{sessionId}` | C# | 2026-12-16 | sin medir |
+| GET | `/display/session/{sessionId}` | C# | 2026-12-16 | sin medir |
+| GET | `/data-center/{resto}` | C# | 2026-12-16 | sin medir |
 
 Ademas, todo `/api/admin/v1/*` es de C# (API del admin nuevo, M2.1.4): Nginx manda el prefijo entero
 (`proxy/nginx-api.conf`), sin pasar por esta tabla.
