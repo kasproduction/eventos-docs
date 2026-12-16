@@ -5,6 +5,13 @@
 
 ## 2026-12-16 — M4e.10 (sesion 82)
 
+### BUG-639: `SlugDeLaravel` de C# se come los ordinales ("10ª edición" da `10-edicion`; PHP da `10a-edicion`) (ABIERTO 2026-12-16, visto en una prueba)
+- **Severidad propuesta:** BAJA (el slug de un evento, de un tipo de sesion o el encabezado de una importacion con "ª" o "º")
+- **Que pasa:** `Str::slug` de PHP pasa "ª" a "a" y "º" a "o"; `Api/Comun/SlugDeLaravel` descompone con FormD, que no toca esas dos letras, y
+  las descarta. Visto al portar el serial del recap (M4e.5a): `ServicioDeRecapTest` fallo con "Cumbre Ñandú & Café — 10ª edición".
+- **Arreglado** solo en el serial del recap (`ServicioDeRecap.SlugSinSeparador`, con su vector de PHP). `SlugDeLaravel` queda igual
+  (no bloquea; regla "un bug se anota y se arregla si bloquea o si Kamilo lo decide"): arreglo de dos lineas y un caso en `SlugDeLaravelTest`.
+
 ### BUG-638: El organizador que abre a mano una pagina de adentro del panel ve la pagina de error en vez de volver al Data Center (ABIERTO 2026-12-16, visto en la e2e)
 - **Severidad propuesta:** BAJA (el organizador no tiene enlaces a esas paginas: entra por `/admin` y ahi si lo lleva al Data Center)
 - **Que pasa:** con el rol organizador, `/admin/eventos/1/speakers` (o cualquier pagina de un evento) muestra el error del panel. El

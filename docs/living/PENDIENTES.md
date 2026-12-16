@@ -388,6 +388,9 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 > `AttendanceCheckModal.tsx:24` arreglado (BUG-394, eventos-app `3b845dc`); `leaderboard.tsx:1387-1388` (BUG-392) y
 > `ContestBanner.tsx:25` (BUG-393) siguen abiertos, son visuales y van con lab de diseño (M0.6.1).
 
+- [ ] **Rediseño del recap entero, despues de la fase 4** (Kamilo 2026-12-16): M4e.5 lo porta a C# tal cual; el rediseño (la imagen,
+  `my-recap`, la pantalla de la webapp y la archivada de Expo, juntas) va despues. Al rediseñar: el serial separa con "·"
+  (`EVENTO·2026·#0421`, regla de interfaz de Kas) y la pagina "no disponible" de `/r/{code}` esta sin tildes.
 - [ ] Rediseño y reparacion del recap de la app: lab de diseño aprobado y funcionando contra el backend real (que ya
   existe). Partir de la rama de archivo y de `docs/ROADMAP-RECAP.md`.
 - [ ] Revisar aparte, de la misma rama: la vibracion al tocar (4 hooks) y los reintentos de red de `lib/api.ts`.
