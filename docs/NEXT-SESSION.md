@@ -766,6 +766,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 206 desde M4d.11, con el arreglo de BUG-628) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
     Mientras la ruta de `badge` no vaya a C#, Mi QR sale sin la banda de etiquetas.
+    **M4e.7c (al cruzar `/dc-embed/` en M4e.8):** que Nginx no le sume `X-Frame-Options` a esa ruta (la pagina se incrusta en el tablero
+    del cliente: C# manda `Content-Security-Policy: frame-ancestors *`, como PHP).
 13. **Despues de prender:** medir las rutas cruzadas detras del Nginx real y anotarlas (`rutas-duenos.md`, regla 20; hoy
     "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
     `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
