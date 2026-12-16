@@ -3,6 +3,18 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-16 — M4e.10 (sesion 82)
+
+### BUG-638: El organizador que abre a mano una pagina de adentro del panel ve la pagina de error en vez de volver al Data Center (ABIERTO 2026-12-16, visto en la e2e)
+- **Severidad propuesta:** BAJA (el organizador no tiene enlaces a esas paginas: entra por `/admin` y ahi si lo lleva al Data Center)
+- **Que pasa:** con el rol organizador, `/admin/eventos/1/speakers` (o cualquier pagina de un evento) muestra el error del panel. El
+  marco del evento (`eventos/[eventId]/layout.tsx`) pide a la vez quien entra, sus eventos y los contadores; `GET /events` le da 403
+  al organizador y ese error llega antes que la redireccion de `quienEntra`. En PHP, `SoloDataCenter` lo devuelve desde cualquier pagina.
+- **Visto:** 2026-12-16 en `e2e-admin/data-center.spec.ts` (la primera version de la prueba lo esperaba en el Data Center). Viene de
+  antes de M4e.10: la redireccion ya existia, hacia el backend.
+- **Sin arreglar** (no bloquea; regla "un bug se anota y se arregla si bloquea o si Kamilo lo decide"). Arreglo probable: en ese
+  marco, esperar a `quienEntra` antes de pedir lo demas. La prueba cubre la entrada (`/admin`), que si funciona.
+
 ## 2026-12-14 — M4e.2c (sesion 80)
 
 ### BUG-633: El ZIP maestro del Data Center en PHP: Excel que no abre, minutos con decimales y contador que baja de mas (RESUELTO EN C# 2026-12-14, M4e.2c)

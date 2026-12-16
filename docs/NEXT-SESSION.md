@@ -10,6 +10,33 @@
 
 ---
 
+## 2026-12-16 (sesion 82): M4e.7 cerrada (4e 6/10); M4e.10 verde en local (el Data Center entra con la sesion del panel)
+
+- **MSI al arrancar:** el runner de `df3440b` (49693025927) verde entero: M4e.7c, M4e.7d y M4e.7 `[x]` y COMPLETADO. La fase 4e
+  queda 6/10 y el roadmap 211/239.
+- **Decisiones (Kamilo, decisiones.md 2026-12-16):** el Data Center abre a pantalla completa, en el evento elegido en el panel, y la
+  descarga de un exporte del disco privado tiene ruta nueva en C# con token y firma.
+- **M4e.10 verde en local:** la pantalla de PHP tal cual en la webapp (`/admin/data-center/{evento}`, copiada con
+  `scripts/copiar-data-center.mjs`), el puente `/admin/data-center/api` (el token no llega al navegador), la descarga por
+  `/admin/data-center/descargas` y, en C#, `GET data-center/{event}/exports/{archivo}` (`DescargaDeExporte`). Las 19 rutas de C# ya
+  aceptaban el token del staff desde M4e.1. El organizador entra directo, en solo lectura. Sale la tarjeta "Abrir Data Center".
+- **Pruebas en local (ultima corrida):** C# sin base 514; descarga 13/13 con base y 5 controles rojos; transversales con base 63;
+  webapp vitest 912 (10 del puente), `e2e-admin` Data Center 4/4 y Entrada 9/9 contra el C# real, 7 controles rojos; Ayuda del Data
+  Center recapturada y revisada.
+- **Trampas de esta sesion:** (1) `server-only` no se resuelve en vitest: alias a `tests/stubs/server-only.ts`; (2) la politica de
+  contenido de la webapp no deja pasar Google Fonts: la pantalla del Data Center tiene la suya (la ultima regla de `next.config.ts`
+  gana); (3) el organizador en una pagina de adentro del panel ve el error (BUG-638, viene de antes).
+- **Para Kamilo, sin decidir:** la pantalla no tiene boton para volver al panel (en PHP tampoco): se vuelve con el boton de atras
+  del navegador, y la Ayuda lo dice. Si quieres un "Volver al panel", va con lab.
+- **Despliegue:** paso 9 (la pantalla del Data Center vive en la webapp; nada nuevo que configurar).
+- **Hecho (commits):** C# `8214f12`; web `32607b3`. Una sola subida de C#, al final.
+- **Avance real de 4e:** cerradas con runner verde 6/10 (M4e.1, 2, 3, 4, 6 y 7); hecha en local M4e.10; faltan M4e.5 (recap,
+  espera la decision de Kamilo: portar o redisenar), M4e.8 (servidor) y M4e.9.
+- **Sigue:** mirar el runner de `8214f12`. Verde: M4e.10 `[x]` y COMPLETADO (4e 7/10). Despues, lo unico de 4e que se puede hacer
+  en local sin el servidor es M4e.5 (recap): pide la decision de Kamilo. M4e.8 pide el servidor y M4e.9 va despues del cruce.
+
+---
+
 ## 2026-12-15 (sesion 81): M4e.2, M4e.3, M4e.4, M4e.7a y M4e.7b cerradas; M4e.7c y M4e.7d verdes en local (las paginas que quedaban en PHP)
 
 - **MSI al arrancar:** el runner de `0d871e5` (49416097810) verde entero: M4e.2 (con M4e.2c), M4e.3, M4e.4, M4e.7a y M4e.7b `[x]` y
@@ -778,6 +805,11 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `REDIS_DB`; opcional `TORRE_SERVIDOR`).
    **Build de la webapp (BUG-555):** ya no sale a Google: Urbanist y Plus Jakarta Sans van en `src/fonts` (`next/font/local`). La
    maquina que compila no necesita salida a `fonts.googleapis.com` ni `fonts.gstatic.com`.
+   **Data Center (M4e.10):** la pantalla vive en la webapp (`/admin/data-center`) y llama a C# por el puente con la misma
+   `ADMIN_API_URL` (usa su origen mas `/api/v1/data-center`): no pide variables nuevas. El navegador de quien la abre si sale a
+   `fonts.googleapis.com` y `fonts.gstatic.com` (letras e iconos, como cuando la servia PHP). Sin R2, la Api necesita
+   `Almacen__RutaPrivada` apuntando al mismo disco donde el Worker deja los exportes (paso 8). El `/data-center` de PHP sigue vivo
+   con el login de Filament hasta M4e.9.
 10. **Actualizar los totems** (kiosko `8c0fb21`, M4d.2): el kiosko nuevo manda `device_now` (la hora de la tablet al enviar el lote
     sin conexion) para que el servidor corrija el reloj de la tablet. PHP lo ignora, asi que se puede actualizar antes que C#; un
     totem que no se actualice sigue andando, con sus escaneos sin conexion marcados como hora dudosa. Desde M4d.11 las 4 rutas del totem van
