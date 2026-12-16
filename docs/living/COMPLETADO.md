@@ -8,6 +8,14 @@
 
 ---
 
+## 2026-12-16: las paginas que quedaban en PHP ya salen de C# (M4e.7)
+
+Cerradas con el runner del MSI de C# `df3440b` (49693025927) verde entero.
+
+- [x] **M4e.7c** La vista publica del Data Center (`/dc-embed/{token}`), byte a byte con PHP (C# `3473b2b`, backend `34ae384`).
+- [x] **M4e.7d** Mission Control y el display de sala (`/monitor/{id}` y `/display/session/{id}`) con el token acotado del operador,
+  byte a byte con PHP menos el token (C# `df3440b`, backend `5ed6efb`). Con esto cierra **M4e.7** (a, b, c y d).
+
 ## 2026-12-15: exportes, Worker y paginas de enlaces en C# (M4e.2, M4e.3, M4e.4, M4e.7a y M4e.7b)
 
 Cerradas con el runner del MSI de C# `0d871e5` (49416097810) verde entero.
