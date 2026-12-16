@@ -8,6 +8,14 @@
 
 ---
 
+## 2026-12-16: el Data Center entra con la sesion del panel de EventOS (M4e.10)
+
+Cerrada con el runner del MSI de C# `8214f12` (49807055342) verde entero.
+
+- [x] **M4e.10** El Data Center abre desde el panel con la misma sesion, a pantalla completa y en el evento elegido; la pantalla de PHP
+  tal cual en la webapp, un puente que pone el token (no llega al navegador), el organizador en solo lectura y la descarga de un
+  exporte del disco privado con token y firma (C# `8214f12`, web `32607b3`). BUG-638 anotado.
+
 ## 2026-12-16: las paginas que quedaban en PHP ya salen de C# (M4e.7)
 
 Cerradas con el runner del MSI de C# `df3440b` (49693025927) verde entero.
