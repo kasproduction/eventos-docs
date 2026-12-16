@@ -8,6 +8,17 @@
 
 ---
 
+## 2026-12-16: el recap ya sale de C# (M4e.5)
+
+Cerrada con el runner del MSI de C# `0b21929` (49829077089) verde entero. Se porto tal cual (decision de Kamilo); el rediseño queda en PENDIENTES.
+
+- [x] **M4e.5a** `GET events/{id}/my-recap`: cifras, nivel, serial, codigo y cache de 24 h (C# `10d2eb1`, backend `162e8de`). BUG-639 anotado.
+- [x] **M4e.5b** `/r/{code}`, la verificacion publica, con la pagina de PHP tal cual (mismos commits). Se cruza en M4e.8.
+- [x] **M4e.5c** La imagen con Playwright en el Worker pesado, el correo `recap_ready` y generar al finalizar el evento (C# `6c7366e`,
+  backend `46bba41`). En el MSI la prueba del navegador real sale omitida hasta instalar Chromium.
+- [x] **M4e.5d** "Regenerar recap" en el perfil del asistente del panel; de PHP salieron la accion de Filament y el reparto del
+  observador (C# `0b21929`, backend `62ec123`, web `7e3d6c0`). Con esto cierra **M4e.5** y los dos huecos de M2.6.4b.
+
 ## 2026-12-16: el Data Center entra con la sesion del panel de EventOS (M4e.10)
 
 Cerrada con el runner del MSI de C# `8214f12` (49807055342) verde entero.

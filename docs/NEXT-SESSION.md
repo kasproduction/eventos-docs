@@ -48,6 +48,13 @@
   (`playwright install chromium --only-shell`) y poner `EVENTOS_NAVEGADOR_DEL_RECAP=1` en `verificar.sh`.
 - **Sigue:** mirar el runner 49829077089 (`0b21929`, lanzado 2026-12-16 15:10 UTC) y el CI de la web. Verde: M4e.5a, b, c, d y
   M4e.5 `[x]` y COMPLETADO (4e 8/10). Despues solo quedan M4e.8 (servidor) y M4e.9: proponer que sigue fuera de 4e.
+- **Runner 49829077089 (`0b21929`): verde entero. M4e.5 cerrada** con sus cuatro partes (4e 8/10, roadmap 213/239); cierran los
+  dos huecos de M2.6.4b. (El computador se apago despues del cierre: no se perdio nada, todo estaba subido.)
+- **CI de la web de `7e3d6c0` (49829052780):** `check` verde; las e2e salieron canceladas por el tope de 60 minutos, no por una
+  falla: esperaron 56 minutos el candado del MSI (`flock /tmp/eventos-msi.lock`) mientras corria el runner de C#, y las 249 pruebas
+  alcanzaron a correr 4 minutos. Relanzadas con el MSI libre: **verdes en 6 minutos** (CI de la web verde entero). Trampa: si la web y C# se suben a la vez, las e2e de la web se
+  quedan sin tiempo; se relanzan cuando termine el de C# (`gh run rerun <id> --failed`).
+- **Sigue:** de 4e solo quedan M4e.8 (servidor) y M4e.9 (despues del cruce): proponer que sigue fuera de 4e.
 
 ---
 
