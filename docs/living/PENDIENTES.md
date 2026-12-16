@@ -389,10 +389,23 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 > `ContestBanner.tsx:25` (BUG-393) siguen abiertos, son visuales y van con lab de diseño (M0.6.1).
 
 - [ ] **Zona horaria configurable por evento desde el panel** (Kamilo 2026-12-16: "deberia ser configurable desde el administrador").
-  Hoy todo asume Bogota: la instalacion guarda las horas en `APP_TIMEZONE` (America/Bogota) y la zona esta fija en ~78 archivos de C#
-  (`ZonaDeLaApp`) y ~22 de la webapp. `events.timezone` existe (todos en America/Bogota) y solo lo usan el `.ics`, la pagina publica y
-  algunos correos de PHP. Un evento fuera de Colombia mostraria mal la agenda, el panel, los correos y los exportes. Propuesta pendiente
-  (con costo): la base sigue en una zona y cada evento muestra en la suya, con un selector en los ajustes del evento.
+  **Se decide despues de la fase 4, salvo que llegue un cliente fuera de Colombia (Kamilo). No arrancar.**
+  - **Hoy:** el panel YA deja elegir la zona del evento (asistente de creacion e Identidad: Colombia, Mexico, Argentina, Chile...; columna
+    `events.timezone`), pero casi nada la respeta: solo el `.ics`, la pagina publica y el correo de bienvenida. Todo lo demas asume
+    Bogota: la base guarda las horas en `APP_TIMEZONE` (America/Bogota) y la zona esta fija en C# (`ZonaDeLaApp`, ~60 archivos: el panel
+    21, en vivo 6, totems 5, exportes 4, social 4, contenido 4, auth 4...) y en ~17 archivos de la webapp (10 del panel). Elegir "Mexico"
+    hoy no cambia la agenda, el panel, los exportes, Mission Control ni el kiosko: **el selector engaña**.
+  - **Propuesta:** la base sigue guardando todo en una sola zona (Bogota; cambiarla obliga a migrar todas las fechas guardadas). Cada
+    evento MUESTRA y RECIBE las horas en la suya: C# convierte con la zona del evento al armar cada respuesta y al leer cada fecha que
+    llega (hoy lo hace con la fija), la webapp y la app pintan con la zona que les dice el evento (no la del telefono) y los correos,
+    los exportes, el `.ics` y el recap igual. Los trabajos por hora (recordatorios, salidas automaticas de sala, cierre del dia a las
+    23:30, exportes programados) se calculan con la hora del evento.
+  - **Costo (alcance, no tiempo):** C# ~60 archivos que hoy usan `ZonaDeLaApp` pasan a pedir la zona del evento; la webapp ~17; la app y
+    el kiosko revisar como formatean; las pruebas que fijan la hora (contratos con el reloj de Bogota, cruzadas) suman un evento en otra
+    zona; PHP no se toca (se apaga en la fase 5). Riesgo: es transversal; un lugar que quede con la fija muestra una hora corrida sin
+    error a la vista. Con un evento de prueba en otra zona en el mundo sembrado se ve cada pantalla.
+  - **Mientras tanto (opcion barata, tambien por decidir):** esconder el selector del panel o dejarlo solo en Colombia, para que nadie
+    elija una zona que no se respeta.
 - [ ] **El `docs/api.json` de PHP esta desactualizado** (visto 2026-12-16): regenerarlo (`scramble:export`) quita 10 rutas ya borradas en M4d.12 y
   cambia 16 operaciones; una de ellas rompe `OpenApiContraPhpTest` (`POST auth/check-email`: PHP dice `email_sent`, C# `invitation_token`).
   Regenerar, revisar las 16 diferencias contra los snapshots y ajustar lo que toque. Hoy se edita a mano al quitar rutas.
