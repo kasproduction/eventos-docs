@@ -768,6 +768,9 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     Mientras la ruta de `badge` no vaya a C#, Mi QR sale sin la banda de etiquetas.
     **M4e.7c (al cruzar `/dc-embed/` en M4e.8):** que Nginx no le sume `X-Frame-Options` a esa ruta (la pagina se incrusta en el tablero
     del cliente: C# manda `Content-Security-Policy: frame-ancestors *`, como PHP).
+    **M4e.7d (al cruzar `/monitor/` y `/display/session/` en M4e.8):** los estaticos de esas pantallas (`/mission-control/*`,
+    `/js/realtime/*`) siguen saliendo de `public/` de PHP por Nginx; `Servicios__Socket__Url` de la Api es la direccion del tiempo
+    real que alcanza el navegador del operador (como `SOCKET_SERVER_URL` en PHP).
 13. **Despues de prender:** medir las rutas cruzadas detras del Nginx real y anotarlas (`rutas-duenos.md`, regla 20; hoy
     "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
     `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
