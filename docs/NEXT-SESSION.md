@@ -43,6 +43,10 @@
 - **Mediciones lanzadas al cierre** (un vigilante corre al terminar el runner 49931688838, de `ef4621b`): el historial del chat
   (`medir-cruce.sh`) y M4e.8c (`scripts/medir-exporte-con-carga.sh`, 5.000 asistentes, la API sola y con el Worker pesado exportando).
   Si la sesion se cerro antes, no corrieron: repetirlas. Los crudos quedan en `/srv/eventos-medicion/resultados/`.
+- **Al cierre (Kamilo):** la fase 4 queda "local hecho" (plegada) y se pasa a la fase 5; la regla de borrar PHP una semana despues del
+  cruce en produccion se mantiene. **Para decidir (Kamilo):** M5.1.4 no se puede hacer mientras PHP viva (Filament lee el 2FA); propuse A
+  (recomendada: no cambiar el cifrado, al apagar PHP solo quitar el nombre "Laravel") o B (pasar a DataProtection con llavero
+  respaldado). Y seguir con las 14 faltas del panel frente a Filament (PENDIENTES §8, "al cerrar la fase 4").
 - **Sigue:** mirar el runner 49931688838 (encuestas); ver si corrieron las mediciones (si no, correrlas) y anotarlas (M4e.8c en el roadmap,
   el chat en `rutas-csharp.tsv` con `anotar-medicion.sh`); con M4e.8c cerrada queda 4e en M4e.9 (quitar PHP) y lo de servidor.
 

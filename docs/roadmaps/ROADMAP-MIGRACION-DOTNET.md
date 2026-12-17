@@ -494,7 +494,10 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 43/51
+<details>
+<summary><b>Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 43/51 (local HECHO 2026-12-16 salvo M4e.8c, que se mide en el MSI; faltan M4a.6, M4b.9, M4c.10, M4d.12 y M4e.9, una semana tras el cruce en produccion, y M4f.1 y M4f.2, servidor)</b></summary>
+
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 43/51 (local HECHO 2026-12-16 salvo M4e.8c, que se mide en el MSI; faltan M4a.6, M4b.9, M4c.10, M4d.12 y M4e.9, una semana tras el cruce en produccion, y M4f.1 y M4f.2, servidor)
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -727,10 +730,9 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
   es una senal, no la prueba).
 
 
----
+</details>
 
-<details>
-<summary><b>Fase 5: Apagar PHP (10 a 12 sesiones; plan 3 semanas) — 0/13</b></summary>
+---
 
 ## Fase 5: Apagar PHP (10 a 12 sesiones; plan 3 semanas) — 0/13
 
@@ -753,7 +755,6 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [ ] M5.3.2 Version final del mismo `docs/ARQUITECTURA.md` de M1.5.9 (no uno nuevo): sin PHP ni Node, solo API, hub, worker, Next, Redis, MySQL y R2; `rutas-duenos.md` queda toda en C# y se archiva. Y el runbook del dia del evento (B6.3) reescrito **[local]**
 - [ ] M5.3.3 Retrospectiva con numeros: semanas reales por fase contra las estimadas, para la proxima vez (la medicion del hito 4 es M5.2.5) **[local]**
 
-</details>
 
 ---
 
