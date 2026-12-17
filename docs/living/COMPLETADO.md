@@ -8,6 +8,18 @@
 
 ---
 
+## 2026-12-16: ninguna ruta de la API queda en PHP; Mission Control dice cuanta gente participa
+
+Fuera del roadmap (el hueco de 13 rutas visto al cruzar 4e). Verde en el runner 49921323599; las encuestas (`ef4621b`) esperan el runner
+49931688838 (en curso al cierre).
+
+- [x] El favorito de la agenda y el historial del chat de una sesion en C# y cruzados (C# `f922a15`, backend `73fbec7`). BUG-640.
+- [x] Las 8 encuestas de Mission Control (`admin/polls`) en C# y cruzadas (C# `ef4621b`, backend `ad6a7de`).
+- [x] Las estadisticas de una sesion (`stats`, `viewers`, `export`) salen de PHP; lo que daban esta en el Resumen de Sesiones (13 columnas
+  nuevas) y la Asistencia por Sesion (empresa y cargo) del Data Center de C# (C# `70a0418`, backend `660b610`, `f81a038`).
+- [x] Mission Control: "Audiencia y participacion" (personas distintas que escriben, preguntan o votan, en vivo) y Mensajes y Preguntas
+  en una sola tarjeta; sale Engagement (C# `03e7e69`, backend `d004795`).
+
 ## 2026-12-16: el Data Center, el recap y las paginas de PHP pasan al proxy de C# (M4e.8a y M4e.8b)
 
 Cerradas con el runner del MSI de C# `9451182` (49895927291) verde entero.

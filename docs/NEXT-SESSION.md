@@ -10,44 +10,44 @@
 
 ---
 
-## 2026-12-16 (sesion 82): M4e.7 y M4e.10 cerradas (4e 7/10); M4e.5 (recap) verde en local en sus cuatro partes
+## 2026-12-16 (sesion 83): M4e.5, M4e.8a y M4e.8b cerradas; ninguna ruta de /api/v1 queda en PHP; Mission Control con participacion
 
-- **MSI al arrancar:** el runner de `df3440b` (49693025927) verde entero: M4e.7c, M4e.7d y M4e.7 `[x]` y COMPLETADO. La fase 4e
-  queda 6/10 y el roadmap 211/239.
-- **Decisiones (Kamilo, decisiones.md 2026-12-16):** el Data Center abre a pantalla completa, en el evento elegido en el panel, y la
-  descarga de un exporte del disco privado tiene ruta nueva en C# con token y firma.
-- **M4e.10 verde en local:** la pantalla de PHP tal cual en la webapp (`/admin/data-center/{evento}`, copiada con
-  `scripts/copiar-data-center.mjs`), el puente `/admin/data-center/api` (el token no llega al navegador), la descarga por
-  `/admin/data-center/descargas` y, en C#, `GET data-center/{event}/exports/{archivo}` (`DescargaDeExporte`). Las 19 rutas de C# ya
-  aceptaban el token del staff desde M4e.1. El organizador entra directo, en solo lectura. Sale la tarjeta "Abrir Data Center".
-- **Pruebas en local (ultima corrida):** C# sin base 514; descarga 13/13 con base y 5 controles rojos; transversales con base 63;
-  webapp vitest 912 (10 del puente), `e2e-admin` Data Center 4/4 y Entrada 9/9 contra el C# real, 7 controles rojos; Ayuda del Data
-  Center recapturada y revisada.
-- **Trampas de esta sesion:** (1) `server-only` no se resuelve en vitest: alias a `tests/stubs/server-only.ts`; (2) la politica de
-  contenido de la webapp no deja pasar Google Fonts: la pantalla del Data Center tiene la suya (la ultima regla de `next.config.ts`
-  gana); (3) el organizador en una pagina de adentro del panel ve el error (BUG-638, viene de antes).
-- **Para Kamilo, sin decidir:** la pantalla no tiene boton para volver al panel (en PHP tampoco): se vuelve con el boton de atras
-  del navegador, y la Ayuda lo dice. Si quieres un "Volver al panel", va con lab.
-- **Despliegue:** paso 9 (la pantalla del Data Center vive en la webapp; nada nuevo que configurar).
-- **Hecho (commits):** C# `8214f12`; web `32607b3`. Una sola subida de C#, al final.
-- **Avance real de 4e:** cerradas con runner verde 6/10 (M4e.1, 2, 3, 4, 6 y 7); hecha en local M4e.10; faltan M4e.5 (recap,
-  espera la decision de Kamilo: portar o redisenar), M4e.8 (servidor) y M4e.9.
-- **Runner de `8214f12` (49807055342): verde entero. M4e.10 cerrada** (4e 7/10, roadmap 212/239).
-- **Decision de Kamilo (misma sesion):** el recap se porta tal cual; el rediseño va a PENDIENTES para despues de la fase 4; el Data
-  Center queda sin boton "Volver al panel".
-- **M4e.5 partida en a, b, c y d, las cuatro verdes en local:** `my-recap` (a), `/r/{code}` (b), la imagen con Playwright, el correo
-  `recap_ready` y generar al finalizar (c), y "Regenerar recap" en el perfil del panel (d). De PHP salieron la accion de Filament y
-  el reparto del observador (regla 4). Motivo nuevo de cruce `VerificacionDelRecap`; paquete nuevo Microsoft.Playwright 1.65.2.
-- **Hecho (commits de M4e.5):** C# `10d2eb1`, `6c7366e`, `0b21929`; backend `162e8de`, `46bba41`, `62ec123`; web `7e3d6c0`.
-- **Pruebas en local (ultima corrida):** C# sin base 587; con base Recaps, Branding, perfil y transversales verdes; contratos de
-  `my-recap` 8/8 contra C#; cruzadas de Recap y Branding 10/10; web vitest 912, e2e del panel 19/19, Ayuda 22/22; PHP Recap y solo
-  lectura 202. Controles rojos: 30 entre las cuatro partes.
-- **Error mio:** el CI de la webapp de `32607b3` quedo rojo (AyudaTest: el capitulo nuevo del Data Center dice "contraseña" y el
-  buscador halla dos tareas); arreglado en `7e3d6c0`. BUG-639 anotado (ordinales en `SlugDeLaravel`).
-- **Pendiente con el MSI (cuando lo prendas):** la prueba del navegador real sale omitida alli; para que corra, instalar Chromium
-  (`playwright install chromium --only-shell`) y poner `EVENTOS_NAVEGADOR_DEL_RECAP=1` en `verificar.sh`.
-- **Sigue:** mirar el runner 49829077089 (`0b21929`, lanzado 2026-12-16 15:10 UTC) y el CI de la web. Verde: M4e.5a, b, c, d y
-  M4e.5 `[x]` y COMPLETADO (4e 8/10). Despues solo quedan M4e.8 (servidor) y M4e.9: proponer que sigue fuera de 4e.
+- **MSI al arrancar** (despues de un apagon del computador, sin perdidas): el runner de `0b21929` (49829077089) verde entero: M4e.5 `[x]`
+  con sus cuatro partes (4e 8/10, roadmap 213/239). Las e2e de la web se habian cancelado por esperar el candado del MSI: relanzadas, verdes.
+- **Decisiones (Kamilo, decisiones.md 2026-12-16):** `/data-center` viejo de PHP manda al panel al cruzar; Mission Control con
+  "personas participando" (lab `design/features/mc-participando`, C2 con Mensajes y Preguntas apiladas, sale Engagement); las
+  estadisticas de una sesion (`stats`, `viewers`, `export`) se borran de PHP despues de sumar al Resumen de Sesiones de C# lo que faltaba;
+  lo de servidor junto en dos sesiones (memoria); la zona horaria por evento se decide despues de la fase 4 (PENDIENTES, con propuesta y
+  costo; el selector del panel hoy no se respeta).
+- **Hecho:**
+  - M4e.8 partida en a, b y c. **M4e.8a y M4e.8b cerradas** (runner 49895927291): las 19 del Data Center y `my-recap` cruzadas (OpenAPI en 0,
+    `my-recap` medida en el MSI: PHP 5446 ms / C# 7 ms); 9 paginas fuera de `/api/` cruzadas y `/data-center` al panel. Chromium en el MSI
+    y `verificar.sh` corre la imagen real del recap.
+  - Mission Control: el hub cuenta personas distintas que participan (`session:participation`, `ParticipacionDelHub`); la fila de cifras
+    en dos tarjetas.
+  - Resumen de Sesiones de C# con 13 columnas nuevas y Asistencia por Sesion con empresa y cargo; salen de PHP `stats`, `viewers` y
+    `export` de sesiones, `/admin/sessions/{id}/export-csv` y `ExportSessionStatsJob`.
+  - Las 10 rutas que seguian en PHP sin tarea, en C# y cruzadas: favorito de la agenda e historial del chat (13 contratos nuevos,
+    BUG-640) y las 8 de `admin/polls` de Mission Control (24 contratos nuevos). **Ninguna ruta de `/api/v1` la atiende PHP.**
+  - Commits: C# `e2f37b1`, `bcec41b`, `9451182`, `03e7e69`, `70a0418`, `f922a15`, `ef4621b`, `e520fb4`; backend `d004795`, `660b610`,
+    `73fbec7`, `f81a038`, `ad6a7de`.
+- **Pruebas:** C# sin base 594; con base: en vivo, contratos y autenticacion 84, exportes y Data Center 83, tiempo real y paginas 137;
+  contratos nuevos contra C# 13/13 y 32/32 (hueco en rojo y controles rojos en cada parte); cruzadas de Data Center y pantallas del
+  operador verdes; idas y vueltas del proxy sin fallas (705, 735, 741, 759). Runners: 49895927291 y 49921323599 verdes; 49909455537
+  rojo por una prueba mia que dependia del orden (arreglada).
+- **Errores mios:** `MSYS_NO_PATHCONV` puesto rompio una corrida del cruce; un commit local con una prueba roja; un `git checkout` que
+  deshizo un cambio sin guardar; la prueba de empresa y cargo dependia del orden (rojo solo en el MSI); el escenario nuevo de encuestas
+  solo en PHP al principio (10 rojos); el contador de la fase 4 no se actualizo al cerrar M4e.5.
+- **Despliegue:** pasos 9 y 12 (la location nueva de `proxy/nginx-api.conf` para las paginas, `App__WebappUrl` en la Api, 245 rutas en
+  el mapa). Mission Control y sus archivos van con el backend (`public/mission-control`).
+- **Mediciones lanzadas al cierre** (un vigilante corre al terminar el runner 49931688838, de `ef4621b`): el historial del chat
+  (`medir-cruce.sh`) y M4e.8c (`scripts/medir-exporte-con-carga.sh`, 5.000 asistentes, la API sola y con el Worker pesado exportando).
+  Si la sesion se cerro antes, no corrieron: repetirlas. Los crudos quedan en `/srv/eventos-medicion/resultados/`.
+- **Sigue:** mirar el runner 49931688838 (encuestas); ver si corrieron las mediciones (si no, correrlas) y anotarlas (M4e.8c en el roadmap,
+  el chat en `rutas-csharp.tsv` con `anotar-medicion.sh`); con M4e.8c cerrada queda 4e en M4e.9 (quitar PHP) y lo de servidor.
+
+<details><summary>Notas de la sesion 83 escritas sobre la marcha</summary>
+
 - **Runner 49829077089 (`0b21929`): verde entero. M4e.5 cerrada** con sus cuatro partes (4e 8/10, roadmap 213/239); cierran los
   dos huecos de M2.6.4b. (El computador se apago despues del cierre: no se perdio nada, todo estaba subido.)
 - **CI de la web de `7e3d6c0` (49829052780):** `check` verde; las e2e salieron canceladas por el tope de 60 minutos, no por una
@@ -109,6 +109,50 @@
  Despues M4e.8c (medir un exporte con carga en el MSI: hay que
   disenar la medicion, el Worker pesado generando mientras la API atiende) y decidir el hueco de las 13 rutas.
 
+
+</details>
+
+---
+
+
+## 2026-12-16 (sesion 82): M4e.7 y M4e.10 cerradas (4e 7/10); M4e.5 (recap) verde en local en sus cuatro partes
+
+- **MSI al arrancar:** el runner de `df3440b` (49693025927) verde entero: M4e.7c, M4e.7d y M4e.7 `[x]` y COMPLETADO. La fase 4e
+  queda 6/10 y el roadmap 211/239.
+- **Decisiones (Kamilo, decisiones.md 2026-12-16):** el Data Center abre a pantalla completa, en el evento elegido en el panel, y la
+  descarga de un exporte del disco privado tiene ruta nueva en C# con token y firma.
+- **M4e.10 verde en local:** la pantalla de PHP tal cual en la webapp (`/admin/data-center/{evento}`, copiada con
+  `scripts/copiar-data-center.mjs`), el puente `/admin/data-center/api` (el token no llega al navegador), la descarga por
+  `/admin/data-center/descargas` y, en C#, `GET data-center/{event}/exports/{archivo}` (`DescargaDeExporte`). Las 19 rutas de C# ya
+  aceptaban el token del staff desde M4e.1. El organizador entra directo, en solo lectura. Sale la tarjeta "Abrir Data Center".
+- **Pruebas en local (ultima corrida):** C# sin base 514; descarga 13/13 con base y 5 controles rojos; transversales con base 63;
+  webapp vitest 912 (10 del puente), `e2e-admin` Data Center 4/4 y Entrada 9/9 contra el C# real, 7 controles rojos; Ayuda del Data
+  Center recapturada y revisada.
+- **Trampas de esta sesion:** (1) `server-only` no se resuelve en vitest: alias a `tests/stubs/server-only.ts`; (2) la politica de
+  contenido de la webapp no deja pasar Google Fonts: la pantalla del Data Center tiene la suya (la ultima regla de `next.config.ts`
+  gana); (3) el organizador en una pagina de adentro del panel ve el error (BUG-638, viene de antes).
+- **Para Kamilo, sin decidir:** la pantalla no tiene boton para volver al panel (en PHP tampoco): se vuelve con el boton de atras
+  del navegador, y la Ayuda lo dice. Si quieres un "Volver al panel", va con lab.
+- **Despliegue:** paso 9 (la pantalla del Data Center vive en la webapp; nada nuevo que configurar).
+- **Hecho (commits):** C# `8214f12`; web `32607b3`. Una sola subida de C#, al final.
+- **Avance real de 4e:** cerradas con runner verde 6/10 (M4e.1, 2, 3, 4, 6 y 7); hecha en local M4e.10; faltan M4e.5 (recap,
+  espera la decision de Kamilo: portar o redisenar), M4e.8 (servidor) y M4e.9.
+- **Runner de `8214f12` (49807055342): verde entero. M4e.10 cerrada** (4e 7/10, roadmap 212/239).
+- **Decision de Kamilo (misma sesion):** el recap se porta tal cual; el rediseño va a PENDIENTES para despues de la fase 4; el Data
+  Center queda sin boton "Volver al panel".
+- **M4e.5 partida en a, b, c y d, las cuatro verdes en local:** `my-recap` (a), `/r/{code}` (b), la imagen con Playwright, el correo
+  `recap_ready` y generar al finalizar (c), y "Regenerar recap" en el perfil del panel (d). De PHP salieron la accion de Filament y
+  el reparto del observador (regla 4). Motivo nuevo de cruce `VerificacionDelRecap`; paquete nuevo Microsoft.Playwright 1.65.2.
+- **Hecho (commits de M4e.5):** C# `10d2eb1`, `6c7366e`, `0b21929`; backend `162e8de`, `46bba41`, `62ec123`; web `7e3d6c0`.
+- **Pruebas en local (ultima corrida):** C# sin base 587; con base Recaps, Branding, perfil y transversales verdes; contratos de
+  `my-recap` 8/8 contra C#; cruzadas de Recap y Branding 10/10; web vitest 912, e2e del panel 19/19, Ayuda 22/22; PHP Recap y solo
+  lectura 202. Controles rojos: 30 entre las cuatro partes.
+- **Error mio:** el CI de la webapp de `32607b3` quedo rojo (AyudaTest: el capitulo nuevo del Data Center dice "contraseña" y el
+  buscador halla dos tareas); arreglado en `7e3d6c0`. BUG-639 anotado (ordinales en `SlugDeLaravel`).
+- **Pendiente con el MSI (cuando lo prendas):** la prueba del navegador real sale omitida alli; para que corra, instalar Chromium
+  (`playwright install chromium --only-shell`) y poner `EVENTOS_NAVEGADOR_DEL_RECAP=1` en `verificar.sh`.
+- **Sigue:** mirar el runner 49829077089 (`0b21929`, lanzado 2026-12-16 15:10 UTC) y el CI de la web. Verde: M4e.5a, b, c, d y
+  M4e.5 `[x]` y COMPLETADO (4e 8/10). Despues solo quedan M4e.8 (servidor) y M4e.9: proponer que sigue fuera de 4e.
 ---
 
 ## 2026-12-15 (sesion 81): M4e.2, M4e.3, M4e.4, M4e.7a y M4e.7b cerradas; M4e.7c y M4e.7d verdes en local (las paginas que quedaban en PHP)
@@ -904,7 +948,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     salidas automaticas de las salas: salieron de `routes/console.php` y las corre el Worker (`salida-de-salas-al-final-del-dia` y
     `salida-de-salas-sin-sesion`).
 12. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
-    (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 235 desde M4e.8, con el arreglo de BUG-628: las 19 del Data Center, `my-recap` y 9 paginas fuera de `/api/`) instalado como
+    (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 245 desde el 2026-12-16 (toda `/api/v1`), con el arreglo de BUG-628: las 19 del Data Center, `my-recap` y 9 paginas fuera de `/api/`) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
     Mientras la ruta de `badge` no vaya a C#, Mi QR sale sin la banda de etiquetas.
     **M4e.8b: `proxy/nginx-api.conf` trae una location nueva** para las paginas fuera de `/api/` (`/r/`, `/dc-embed/`, `/password/reset/`,
