@@ -10,6 +10,35 @@
 
 ---
 
+## 2026-12-18 (sesion 84): fase 4 con su retro, M5.1.4, BUG-593 cerrado, pendientes de la app, ensayo del despliegue y guion de servidor
+
+- **MSI al arrancar:** runner 49931688838 (encuestas) verde; las mediciones de la sesion 83 habian corrido.
+- **Decisiones (Kamilo, decisiones.md 2026-12-18):** M5.1.4 con la opcion A (el cifrado de Laravel se queda); regla 36 (toda ruta de
+  PHP con dueño); las faltas del panel que entran (Escritorio con lab, Bloqueos, 4 buscadores, arrastrar) y que van despues de lo
+  del servidor; las paginas personalizadas de la app en Perfil junto a Ayuda; aplicar migraciones ya subidas en local o en el MSI no
+  se pregunta (memoria); **el servidor se instala limpio, sin el snapshot de agosto** (no hay datos de cliente que conservar).
+- **Hecho:**
+  - M4e.8c (exporte con carga: +2 ms, 0 % de errores) y M4e.8 cerradas; el historial del chat medido (PHP 6025 ms / C# 6 ms).
+  - M5.1.4 cerrada sin codigo; M4f.2 (retro de la fase 4: 40 sesiones contra 88 a 105 estimadas, 61 bugs, como se escaparon las 13
+    rutas) y M4f.3 (las 13 rutas) cerradas; ARQUITECTURA v7. Roadmap 217/240.
+  - BUG-593 cerrado: probado en la app (emulador) y en la webapp (Chrome) contra el hub de C#, cada uno con su control.
+  - Pendientes de la app para la siguiente publicacion: `device_now`, Excel de leads junto al CSV (app y webapp), banda de etiquetas
+    en Mi QR, paginas en Perfil con su lista y el tema de la app, Intereses sin emoji, Perfil sin punto medio. App `7fbb5b9`, web
+    `c280b92`.
+  - Ensayo del despliegue en el MSI (C# `c1ed7a5` a `7671757`, [skip ci]): la lista "DESPLIEGUE PENDIENTE" y `deploy.sh` corregidos
+    (.NET y los servicios de C#, pnpm 10 y Node 22, npm en el backend, `CI=true`, `SESSION_SECURE_COOKIE`, 28 migraciones, Horizon
+    mientras viva Filament) y `docs/infra/GUION-SERVIDOR.md`.
+  - Las 5 migraciones de PHP pendientes aplicadas en `eventos_db` local.
+- **Pruebas:** app: tsc limpio y 8 archivos de pruebas (5 nuevos, con control rojo); webapp: tsc limpio, vitest 914/914, CI y Ayuda del
+  MSI verdes; ensayo: todos los pasos verdes detras del Nginx (ZIP maestro de 44 archivos y recap con Chromium).
+- **Errores mios:** me desoriente al arrancar (pregunte lo que ya estaba decidido); puse la entrada de paginas en el inicio sin
+  preguntar; varias fallas del script del ensayo (APP_KEY antes de composer, nivel de registro, socket de PHP).
+- **Despliegue:** la lista se corrigio con el ensayo (pasos 2 a 15); el guion manda el orden.
+- **Sigue (Kamilo, al cierre):** (1) repetir en el MSI solo la fase de base por el camino limpio (`eventos:instalar`, sin snapshot) y
+  ajustar la lista y el guion; (2) en `GUION-SERVIDOR.md` dos secciones: "Humo" (10 minutos despues de cada despliegue) y "Simulacro
+  de evento" (una pagina por rol con "lo vi / no lo vi" y el aparato de cada rol, en local y en el servidor); (3) las faltas del panel:
+  Bloqueos, los 4 buscadores y subir arrastrando; el Escritorio con su lab, aparte.
+
 ## 2026-12-16 (sesion 83): M4e.5, M4e.8a y M4e.8b cerradas; ninguna ruta de /api/v1 queda en PHP; Mission Control con participacion
 
 - **MSI al arrancar** (despues de un apagon del computador, sin perdidas): el runner de `0b21929` (49829077089) verde entero: M4e.5 `[x]`
