@@ -10,8 +10,8 @@
 
 ## 2026-12-16: ninguna ruta de la API queda en PHP; Mission Control dice cuanta gente participa
 
-Fuera del roadmap (el hueco de 13 rutas visto al cruzar 4e). Verde en el runner 49921323599; las encuestas (`ef4621b`) esperan el runner
-49931688838 (en curso al cierre).
+Fuera del roadmap (el hueco de 13 rutas visto al cruzar 4e). Verde en los runners 49921323599 y 49931688838 (las encuestas,
+`ef4621b`; visto el 2026-12-18). El historial del chat medido en el MSI: p95 sostenida PHP 6025 ms / C# 6 ms.
 
 - [x] El favorito de la agenda y el historial del chat de una sesion en C# y cruzados (C# `f922a15`, backend `73fbec7`). BUG-640.
 - [x] Las 8 encuestas de Mission Control (`admin/polls`) en C# y cruzadas (C# `ef4621b`, backend `ad6a7de`).

@@ -242,7 +242,7 @@
 | GET | `/display/session/{sessionId}` | C# | 2026-12-16 | sin medir |
 | GET | `/data-center/{resto}` | C# | 2026-12-16 | sin medir |
 | POST | `/api/v1/events/{eventId}/agenda/{sessionId}/favorite` | C# | 2026-12-16 | sin medir |
-| GET | `/api/v1/sessions/{sessionId}/chat/messages` | C# | 2026-12-16 | sin medir |
+| GET | `/api/v1/sessions/{sessionId}/chat/messages` | C# | 2026-12-16 | MSI 2026-12-16: p95 sostenida PHP 6025 ms / C# 6 ms; CPU por pedido PHP 39.23 ms / C# 6.56 ms; errores PHP 0.0 % / C# 0.0 % |
 | GET | `/api/v1/admin/polls` | C# | 2026-12-16 | sin medir |
 | POST | `/api/v1/admin/polls` | C# | 2026-12-16 | sin medir |
 | POST | `/api/v1/admin/polls/{poll}/start` | C# | 2026-12-16 | sin medir |
