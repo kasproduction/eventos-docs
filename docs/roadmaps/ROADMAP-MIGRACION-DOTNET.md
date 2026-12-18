@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 214/239
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 215/239
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -734,13 +734,13 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 
 ---
 
-## Fase 5: Apagar PHP (10 a 12 sesiones; plan 3 semanas) — 0/13
+## Fase 5: Apagar PHP (10 a 12 sesiones; plan 3 semanas) — 1/13
 
-### 5.1 Esquema y datos (1 semana) — 0/5
+### 5.1 Esquema y datos (1 semana) — 1/5
 - [ ] M5.1.1 EF Core toma el esquema: migracion inicial "baseline" que no cambia nada; la tabla `migrations` de Laravel queda como historia **[local]**
 - [ ] M5.1.2 Tablas que solo usaba Laravel y se van: `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `sessions`, `telescope_*`, `pulse_*` (si se instalo). Respaldo antes **[servidor]**
 - [ ] M5.1.3 `personal_access_tokens` sigue igual (es el contrato de los clientes). Decidir si algun dia se pasa a JWT: fuera de este roadmap **[local]**
-- [ ] M5.1.4 `encrypted` casts: re-cifrar `two_factor_secret` con DataProtection de .NET y retirar el descifrador de Laravel **[local]**
+- [x] M5.1.4 `encrypted` casts: re-cifrar `two_factor_secret` con DataProtection de .NET y retirar el descifrador de Laravel **[local]** — **Cerrada 2026-12-18 sin codigo (opcion A, la unica recomendada; decisiones.md 2026-12-18):** no se re-cifra. Las tres columnas cifradas (`users.two_factor_secret`, `organization_email_settings.password`, `staff_sessions.session_id`) siguen con el formato del cast `encrypted` (AES-256-CBC con HMAC y la `APP_KEY`, que pasa a ser solo `App:Key` de C#); C# ya lo lee y lo escribe desde M1.3.5 (`CifradoDeLaravel`, `CifradoDeLaravelTest`). Re-cifrar mientras PHP viva romperia el 2FA de Filament, y despues no da nada: es la misma fuerza de cifrado y DataProtection pediria un llavero respaldado nuevo. Al apagar PHP solo cambia el nombre de la clase (va con M5.3.1). Lo que no se puede perder: la `APP_KEY` en el respaldo de secretos.
 - [ ] M5.1.5 Columnas huerfanas que nadie lee y se van: `events.silent_disco_enabled` (Silent Disco funciona por `event_sessions.silent_disco_group_id`; decision de Kamilo 2026-11-05). Revisar que ningun cliente la lea antes de borrarla; respaldo antes **[servidor]**
 
 ### 5.2 Infraestructura (1 semana) — 0/5
