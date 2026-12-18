@@ -8,6 +8,25 @@
 
 ---
 
+## 2026-12-18: lo que la app esperaba para la siguiente publicacion
+
+- [x] `device_now` en el lote sin conexion del staff de puerta (M4d.3): `lib/loteSinConexion.ts`, como el kiosko. Probado desde
+  adentro de la app en el emulador: el cuerpo sale con la hora del telefono al enviar (la cuenta no era del staff: 403 esperado).
+- [x] Excel de leads junto al CSV (decisiones 2026-12-06 y 2026-12-09, sin lab): la app elige CSV o Excel en la hoja de exportar
+  (en el emulador bajo `leads_2026-12-18.xlsx`; la API da el libro de Excel, 200); la webapp con dos botones, CSV y Excel, en
+  Estadisticas (vitest; no se miro en el navegador).
+- [x] Banda de etiquetas en Mi QR (M2.8.2, forma C), el contador "Código dinámico, cambia en N s" y "cargo en empresa" (BUG-538);
+  en el emulador con una y con dos etiquetas (la segunda mas oscura, como la webapp).
+- [x] Paginas personalizadas en la app (BUG-469): entrada en Perfil junto a Ayuda (Kamilo 2026-12-18), lista cuando hay varias, y la
+  pagina con el tema de la app y a tamano de celular (antes blanca fija, letra diminuta y "P\u00e1gina" literal); refresca con el
+  aviso `pages`.
+- [x] Intereses sin emoji (M2.3.4c): la app ya no lo pinta (visto con las opciones viejas que aun lo tienen); la webapp no lo pintaba.
+- [x] Perfil: "CEO en Fintech Latam" en vez del punto medio.
+- Commits: app `7fbb5b9`, web `c280b92`. Pruebas: 5 archivos nuevos en `hooks/__tests__` con control rojo, tsc limpio en las dos,
+  vitest 914/914. En el emulador, Expo Go fallo al bajar algunos recursos de Metro (iconos y una fuente; PENDIENTES, Backlog Expo).
+
+---
+
 ## 2026-12-16: ninguna ruta de la API queda en PHP; Mission Control dice cuanta gente participa
 
 Fuera del roadmap (el hueco de 13 rutas visto al cruzar 4e). Verde en los runners 49921323599 y 49931688838 (las encuestas,

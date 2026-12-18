@@ -344,10 +344,6 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] W.9 Share rank social (backlog)
 - [ ] Autocompletado de Chrome en los campos de la webapp (`/[locale]`, login y formularios): BUG-566 lo arreglo solo en el panel
       (`.adm-input`); falta revisar si la webapp tiene el mismo azul y, si si, el mismo arreglo con su prueba (2026-11-24, regla 34)
-- [ ] **Export de leads tambien en Excel (.xlsx): falta el boton** (Kamilo 2026-12-06, decisiones.md). Hecho en M4d.11 (C# `7bd355a`,
-      web `a0922a4`): `GET me/leads/export?event_id=..&format=xlsx` da las mismas filas que el CSV en un libro de Excel y el proxy de la
-      webapp pasa `format`. Falta: el boton en la webapp (`StandStatsM`, hoy un solo icono de exportar) y en la app (`stand-stats.tsx`,
-      hoy una hoja con correo, WhatsApp, guardar y compartir). **Sin lab (Kamilo 2026-12-09):** el boton del Excel va junto al del CSV.
 - [ ] Opcional: 3 vitest de `TESTS-PENDIENTES.md` que no existen (fetchers SSR de speakers, SpeakersView, highlight de agenda);
       el E2E ya cubre el flujo
 
@@ -444,23 +440,10 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
       semanas; si el cliente pide app en tiendas, dejar margen
 - [ ] SHA-1 del keystore de produccion en Firebase + dominio/DNS (`EventOS_Roadmap.md:568`)
 - [ ] Alinear `documentos.tsx` (legacy huerfano previo al tema) (`NEXT-SESSION.md:2344`)
-- [ ] **Enlace a las paginas personalizadas en Expo, con la siguiente publicacion** (Kamilo 2026-10-30; BUG-469 confirmado). La misma
-      regla que ya tiene la webapp: una entrada en el menu que se adapta a lo que ve ESA persona (el backend ya filtra por rol con
-      `GET /events/{id}/pages`): ninguna pagina = sin entrada; una sola = su titulo y abre `app/(app)/pages/[id].tsx` directo; varias =
-      "Paginas" con la lista. Solo aparece a quien puede verla. Usa `hooks/usePages.ts` (la pantalla y el hook ya existen); refrescar
-      cuando llegue el aviso `pages` del socket. Expo espera la publicacion (D.5: no publicar antes de la fase 3 salvo que un cliente lo pida).
-- [ ] **Etiquetas en la escarapela de Mi QR en Expo, con la siguiente publicacion** (Kamilo 2026-11-06, M2.8.2). `MiQrScreen.tsx`
-      consulta la misma ruta de C# que la webapp para saber que etiquetas de la persona salen en la tarjeta (las que el panel marco
-      en Identidad, seccion Escarapela) y las pinta igual que la webapp (la forma que Kamilo escoja en el lab
-      `design/features/app/lab-escarapela-etiquetas.html`): forma C, banda al pie en el `primary_color` del evento. La ruta es
-      `GET /api/v1/events/{id}/badge` (`data.tags`). De paso, el texto del contador: "Codigo dinamico, cambia en N s", y el subtitulo
-      "cargo en empresa", sin "·" (BUG-538). Expo espera la publicacion (D.5).
-
-- [ ] **`device_now` en el lote sin conexion del staff de puerta, con la siguiente publicacion** (Kamilo 2026-12-05, M4d.3). En
-      `lib/roomCheckinApi.ts`, `scanBatch` manda `device_now: new Date().toISOString()` junto a `scans`, como el kiosko (`8c0fb21`):
-      C# corrige cada escaneo con la diferencia entre esa hora y la del servidor. Sin el cambio, cada escaneo sin conexion del staff cuenta
-      con la hora del servidor y queda marcado `hora_dudosa`. PHP lo ignora. Probar en el emulador de Android (sin conexion, escanear y
-      reconectar). Expo espera la publicacion (D.5).
+- [ ] **Punto medio como separador en la app** (visto 2026-12-18 al arreglar Perfil y Mi QR; regla dura de interfaz y BUG-538): quedan
+      unos 29 usos de " · " en 13 archivos (agenda, sesion, speakers, leads, encuestas, networking, onboarding, entre otros). Cambiar
+      cada uno por lo que diga la frase ("en", coma o linea aparte), con su prueba donde sea un texto armado. Va con la siguiente
+      publicacion.
 
 ### Backlog Expo (sesion Expo futura)
 - [ ] Borrar `banners.tsx` + `BannerCarousel` + `bannersApi` del Expo (feature legacy muerta)
@@ -504,7 +487,6 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
       webapp ~1 sesion) o demoler entero. Costo mapeado, git preserva todo.
 - [ ] **Keyvisual por superficie**: `keyvisual_desktop` + `keyvisual_mobile` en branding. Decidido 2026-10-30 (Kamilo): columnas nuevas por migracion de Laravel + re-scaffold (regla 1). **Hecho en M2.3.4b:** migracion `2026_10_30_120000` y C# las escribe; la pantalla del admin nuevo avisa con un texto corto. **Migracion aplicada en `eventos_db` local (2026-10-30, Kamilo).** **Falta:** que la app y la webapp las muestren cuando branding pase a C# (fase 4a), y en el despliegue la migracion va antes del C# nuevo.
 - [ ] **Hero modo texto**: contrato unico de branding (type image|text) a escala en las 3 superficies. Decidido 2026-10-30 (Kamilo): el admin nuevo ya guarda `hero_type` text, image o video (M2.3.4b); que la app, la webapp y el kiosco lo pinten igual es tarea aparte.
-- [ ] **Sin emoji en las opciones de Intereses**: decidido 2026-10-30 (Kamilo, M2.3.4c), decision de diseno. El admin nuevo ya no tiene el campo emoji y C# lo deja vacio al guardar las opciones (las viejas se limpian al editarlas). Falta que la app (`InterestsStep.tsx`, `chipEmoji`) y la webapp (`InterestOption.emoji` en `profile.ts`) dejen de pintarlo en la proxima publicacion; mientras tanto una opcion vieja sin editar sigue mostrando su emoji.
 
 > `/encuestas` fuera del rail (resuelto: canon 'aviso' + anuncio con targeting) ·
 
