@@ -26,7 +26,7 @@
 | **Migracion a .NET** (roadmap 176/238) | Fase 0 41/41; fase 1 31/33; fase 2 78/80 (el panel de EventOS reemplazo a Filament, que quedo de solo lectura); fase 3 20/21 (tiempo real en el hub de C#, Node descartado); fase 4 6/50 | Fases 1 y 2: lo que pide servidor (M1.2.5, M1.5.6, M2.9.3, M2.10.1). Fase 3: M3.4.2b, la app en iPhone (build por EAS o subir de SDK, §7). Fase 4: M4a.5a hecha (C# y clientes: BUG-583, 586 y 587); sigue M4a.5b (cruzar y medir en el MSI) con su dale; 4a en 5/7 |
 | Modulos del asistente (webapp W.0-W.18 + W.X) | 550/585 = **94%** | W.19 Spatial Player (mejora) y QA presencial |
 | Registro publico, landing y widget | 27/32 = **84%** | Llaves reales de Turnstile, toggle de tema para el demo, menores (§4) |
-| Admin del organizador | Panel de EventOS en C# (fase 2, local hecho 2026-11-22) | 14 faltas contra Filament para despues de la fase 4 (§8); lo de servidor |
+| Admin del organizador | Panel de EventOS en C# (fase 2, local hecho 2026-11-22) | 8 de las 14 faltas contra Filament entran, despues de dejar listo el servidor (§8); lo de servidor |
 | Seguridad del staff (2FA) | 25/26 = **96%** | S.7.2: correr `security:check` en el servidor real |
 | App Expo | Probada en Android (telefono y emulador) con el hub de C# | iPhone sin probar (M3.4.2b, §7), Recap archivado para rediseño, tiendas sin empezar |
 | QA presencial con Kamilo | **0%** | §6 |
@@ -478,10 +478,12 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 ## 8. ADMIN Y MODULOS DEL ORGANIZADOR **[el panel de EventOS ya reemplazo a Filament (fase 2); lo que falta frente a Filament se decide al cerrar la fase 4 (roadmap, 4f)]**
 
-- [ ] **Despues de la fase 4 (Kamilo 2026-11-24): lo que falta del panel frente a Filament** (lab "Panel nuevo contra Filament"):
-      campana de notificaciones; buscador global; subir archivos arrastrando (Speakers, Sponsors, Anuncios, Slides, Destacados,
-      Preguntas, Premios); iconos en las pestañas; buscadores en las listas cortas (Anuncios, Push programadas, Emails, Encuestas);
-      el Escritorio con cifras y "¿Que quieres hacer?". **El Escritorio entra antes si hay demo.**
+- [ ] **Lo que falta del panel frente a Filament (decidido por Kamilo 2026-12-18, decisiones.md; lab "Panel nuevo contra Filament").**
+      **Va DESPUES de los pendientes de la app, el ensayo del despliegue en el MSI y `GUION-SERVIDOR.md`.** Entran:
+      el Escritorio con cifras y "¿Que quieres hacer?" (con lab antes); la lista de Bloqueos en Asistentes; buscadores en
+      Anuncios, Push programadas, plantillas de Emails y Encuestas; subir archivos arrastrando con un solo componente (Speakers,
+      Sponsors, Anuncios, Slides, Destacados, Preguntas, Premios). Despues: el buscador global. No entran: la campana de
+      notificaciones y los iconos en las pestañas.
 
 > Tambien congelados (lista `pendientes-2026-10.md` §7, C1 a C3): renombrar "Highlights" a "Destacados", donde vive "Otorgar puntos manuales" y el toggle de Silent Disco. Las preguntas estan en `decisiones.md` (Abiertas, Producto) y el trabajo en el roadmap de la migracion (M2.8.1 y M2.8.3).
 

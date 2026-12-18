@@ -145,6 +145,12 @@ puede borrar, una validación que falta, un efecto que PHP no dispara), se pregu
     la propuesta se cita la fila que aplica o se dice que no hay ninguna. Paso con BUG-583: el 2026-10-23 (BUG-424) ya estaba
     escrito que el rol del modulo es solo navegacion, y la regla del 2026-11-25 lo contradijo cerrando por rol sin que nadie lo
     revisara; un vendedor habria perdido agenda, speakers y desafio.
+36. **Toda ruta de PHP tiene dueño, y se revisa cada vez que se recorta o se parte una tarea y en cada cruce** (Kamilo
+    2026-12-18, retro de la fase 4). Se compara `php artisan route:list` contra `proxy/rutas-csharp.tsv` y las tareas abiertas: cada
+    ruta que siga en PHP queda en una tarea, en "sin consumidor" con su busqueda en los clientes, o para borrar. Paso en la fase 4:
+    el inventario tenia las 13 rutas de M4f.3, pero las tareas se escribieron a mano por tema; al recortar M4d.7 las 8 de
+    `admin/polls`, que Mission Control usa, no quedaron ni en las portadas ni en las "sin consumidor", y nadie las vio hasta el cruce
+    de 4e (8 dias despues).
 
 ## Seguridad
 
