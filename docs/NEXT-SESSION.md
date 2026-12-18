@@ -38,6 +38,9 @@
   ajustar la lista y el guion; (2) en `GUION-SERVIDOR.md` dos secciones: "Humo" (10 minutos despues de cada despliegue) y "Simulacro
   de evento" (una pagina por rol con "lo vi / no lo vi" y el aparato de cada rol, en local y en el servidor); (3) las faltas del panel:
   Bloqueos, los 4 buscadores y subir arrastrando; el Escritorio con su lab, aparte.
+- **Despues del cierre, misma sesion:** (1) hecho: fase `limpia` del ensayo en el MSI (184 migraciones, `cruce`, `eventos:instalar`: 1
+  usuario, 0 eventos, 38 plantillas; `security:check` sin criticos; el superadmin activa el 2FA en el panel), la lista (pasos 1 a 5 y
+  14) y el guion por el camino limpio; (2) hecho: "Humo" y "Simulacro de evento" en `GUION-SERVIDOR.md`. Sigue (3).
 
 ## 2026-12-16 (sesion 83): M4e.5, M4e.8a y M4e.8b cerradas; ninguna ruta de /api/v1 queda en PHP; Mission Control con participacion
 
@@ -878,50 +881,38 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 
 > Decision de Kamilo 2026-11-06: todo lo que falta para desplegar vive SOLO aqui, en el orden en que se hace. Cada tarea
 > nueva que cambie el despliegue agrega o corrige su paso en esta lista en el mismo commit (la entrada de la sesion solo
-> dice "despliegue: paso N"). Se borra lo que ya quedo en el servidor. El servidor esta en pausa desde 2026-09-30: vuelve
-> desde los snapshots de agosto (PENDIENTES P.0 a P.2), asi que esto cubre todo lo acumulado desde entonces. Nunca valores
-> de secretos en este archivo: solo nombres.
+> dice "despliegue: paso N"). Se borra lo que ya quedo en el servidor. Nunca valores de secretos en este archivo: solo nombres.
+> **Decision de Kamilo 2026-12-18: el servidor se instala LIMPIO** (Ubuntu 24.04 con `deploy.sh`, base vacia, `eventos:instalar`), sin
+> el snapshot de agosto: no hay datos de cliente que conservar. Por eso no hay pasos de "base vieja" (outbox pendiente, sesiones
+> viejas, siembra demo, llaves que ya estan impresas).
 >
 > **Ensayada de punta a punta en el MSI el 2026-12-18** (`eventos-api-dotnet/scripts/ensayo-despliegue-msi.sh`, por fases, aparte de
-> lo que corre ahi; desde la base de agosto `67a609a`). Lo que salio esta corregido abajo con "(ensayo)". El guion de las dos sesiones
-> de servidor: `docs/infra/GUION-SERVIDOR.md`.
+> lo que corre ahi). Lo que salio esta corregido abajo con "(ensayo)"; la base por el camino limpio es la fase `limpia` del script.
+> El guion de las dos sesiones de servidor: `docs/infra/GUION-SERVIDOR.md`.
 
-1. **Parche PHP2Shell, antes de todo** (BUG-457, CVE-2026-109618/9): `apt upgrade` (php8.3 a 8.3.36 o mas), `systemctl reload
-   php8.3-fpm` y reconstruir la imagen del worker de PHP (`php:8.3-cli-alpine` con el parche). Revisar `TRUSTED_PROXIES` (vino
-   quemado en el snapshot).
-2. **Secretos en el `.env` real** (nunca en git; los que faltan en `.env.example` caen a `change_this_secret_in_production`):
-   `APP_KEY` (el mismo en PHP y en C#: `App__Key`, mas `APP_PREVIOUS_KEYS` si se roto), `APP_QR_SECRET` (QR y enlaces ya
-   impresos dependen de ella), `SOCKET_INTERNAL_SECRET` y `WEBAPP_INTERNAL_SECRET` (el mismo valor en los dos lados de cada
-   canal, nunca el de ejemplo), `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT` (las de siempre: las suscripciones
-   guardadas dependen de ellas), la API key de Resend (`MAIL_PASSWORD`/`RESEND_KEY`), `CLOUDFLARE_R2_*`, contraseñas de MySQL
-   y Redis, `MAGIC_LINK_SECRET` de la webapp, los DSN de Sentry y **las llaves reales de Turnstile** (`TURNSTILE_SECRET_KEY`
-   en el backend y `NEXT_PUBLIC_TURNSTILE_SITE_KEY` en la webapp; hoy van las de prueba, que aprueban a cualquiera).
-   `HASH_DRIVER` sin poner (argon2id). `CONTRATOS_FILAMENT_ESCRIBE` NUNCA en el servidor. **`SESSION_SECURE_COOKIE=true`**
-   (ensayo: si falta, `security:check` del paso 5 bloquea el despliegue; esta en `.env.production.example`, revisar que el `.env` del
-   snapshot la tenga). El `.env.production.example` no tiene variables nuevas desde agosto (ensayo): lo nuevo es de C# (pasos 7 y 8).
-3. **Antes de migrar:** `SELECT COUNT(*) FROM outbox_emails WHERE sent_at IS NULL` tiene que dar 0 (lo que quede se pierde al
-   salir el job de PHP; M2.3.6a). **Solo si la tabla existe** (ensayo): nace en `2026_10_25`, asi que desde el snapshot de agosto no
-   esta y el paso no aplica. Y respaldo de la base (`mysqldump --single-transaction`) antes de migrar.
-4. **Migraciones de Laravel** (`php artisan migrate --force`, con `APP_URL` ya bien puesto) y `php artisan db:seed
-   --class=EmailTemplateSeeder` y `--class=RecapEmailTemplateSeeder` (M4e.5c: la plantilla del correo `recap_ready`; sin ella el recap se genera pero no avisa) (plantillas nuevas: 2FA del staff, bienvenida, aprobacion del registro). **Son 28 desde agosto** (ensayo 2026-12-18: las 28 corren
-   sobre la base de agosto en unos 2 s, sin avisos; las dos siembras tambien):
-   `2026_09_26_100000` a `2026_09_29_300001` (2FA del staff, 8), `2026_10_12_100000`, `2026_10_23_100000/110000/120000`,
-   `2026_10_25_120000/130000` (outbox), `2026_10_26_100000` (rol organizador), `2026_10_30_120000` (keyvisuals),
-   `2026_10_31_100000` (`skipped` en email_logs), `2026_11_01_120000` (cuerpo y cabeceras de webhook_logs),
-   `2026_11_03_120000` (premio unico por foto: se detiene con aviso si ya hay fotos premiadas dos veces),
-   `2026_11_05_120000` (roles vacios a null e imagenes de premios a `APP_URL/storage/...`: por eso `APP_URL` antes) y
-   `2026_11_06_120000` (`events.badge_tags`) y `2026_11_30_120000` (`live_poll_options.active`, M4b.4: C# no muestra la opcion
-   apagada; la columna nace en 1 para todas) y `2026_12_02_120000` (`session_favorites.in_person`, M4b.7a: Asistire presencialmente;
-   nace en 0) y `2026_12_03_120000` (`push_notification_logs.notification_type` suma `session_changed` y `agenda_delayed`, M4c.6: sin
-   ella el aviso de cambio de horario de C# falla al registrar) y `2026_12_03_130000` (suma `agenda_reminder`, M4c.7) y
-   `2026_12_05_120000` (tabla `checkin_rejections`, M4d.2: sin ella el escaner de la puerta y el totem de sala de C# fallan al rechazar) y `2026_12_08_120000` (`event_sessions.interactive_mode` suma `trivia`, BUG-624: sin ella la pestana Trivia de Mission Control da 500) y `2026_12_08_130000` (`webhook_api_keys.key_last4`, BUG-503: inofensiva, llena los ultimos 4 de las llaves de hoy). Todas van
-   ANTES del C# nuevo. **Recordatorios (M4c.7):** los tres salieron de `routes/console.php`; los corre el Worker de C#: PHP y C# nuevos juntos. **Recibos de Expo (M4c.6):**
-   `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos. **Limpiezas (M4d.10):** `stories:cleanup`, `webhook:prune-logs` y la poda de ingresos del staff ya no estan en `routes/console.php`; las corre el Worker de C# (`LimpiezasPorAntiguedad`): PHP y C# nuevos van juntos. **Exportes del Data Center (M4e.4):** `exports:cleanup` y `dc:scheduled-exports` ya no estan en `routes/console.php`; los corre el Worker de C# (`limpiar-exportes-viejos` a las 3:00 y `exportes-programados` cada 5 minutos): PHP y C# nuevos van juntos, y el Worker necesita `Almacen__RutaPrivada` y `Almacen__RutaPublica` para limpiar el disco.
-5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
-   viejo del staff que da 401 y correr `php artisan security:check` contra el `.env` real (S.7.2); confirmar que el super_admin
-   puede entrar. **Ensayo:** `security:check` bloquea si la base trae la siembra demo (usuarios `@eventos.test`, staff con clave
-   "password", el evento `summit-empresarial-2026`). Si el snapshot de agosto la trae, decidir antes de prender (Kamilo): borrarla o
-   instalar limpio con `eventos:instalar`. Con el 2FA el super_admin entra por el panel nuevo (`/api/admin/v1/auth/*`): probado.
+1. **Maquinas nuevas con `deploy.sh`** (Ubuntu 24.04 limpio, el rol que toque) y el parche de PHP2Shell (BUG-457,
+   CVE-2026-109618/9): el `php8.3` instalado tiene que ser 8.3.36 o mas (`php -v`; si apt da uno anterior, el PPA de ondrej), y la
+   imagen del worker de PHP (`php:8.3-cli-alpine`) con el parche. `TRUSTED_PROXIES` como lo dice `deploy.sh` (la IP publica de la
+   maquina y los rangos de Cloudflare), nunca copiado de otra maquina.
+2. **Secretos en el `.env` real**, todos NUEVOS (nunca en git; los que faltan caen a `change_this_secret_in_production`): `APP_KEY`
+   (`php artisan key:generate`; el mismo valor en C#: `App__Key`), `APP_QR_SECRET` (`openssl rand -hex 32`), `SOCKET_INTERNAL_SECRET`
+   y `WEBAPP_INTERNAL_SECRET` (el mismo valor en los dos lados de cada canal), `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT`
+   (par nuevo: no hay suscripciones guardadas), la API key de Resend (`MAIL_PASSWORD`/`RESEND_KEY`), `CLOUDFLARE_R2_*`, contraseñas
+   de MySQL y Redis, `MAGIC_LINK_SECRET` de la webapp, los DSN de Sentry y **las llaves reales de Turnstile** (`TURNSTILE_SECRET_KEY` en
+   el backend y `NEXT_PUBLIC_TURNSTILE_SITE_KEY` en la webapp; hoy van las de prueba, que aprueban a cualquiera). Partir de
+   `.env.production.example`: trae **`SESSION_SECURE_COOKIE=true`** (sin ella `security:check` bloquea, ensayo). `HASH_DRIVER` sin poner
+   (argon2id). `CONTRATOS_FILAMENT_ESCRIBE` NUNCA en el servidor. Desde el primer arranque, `APP_URL` con el dominio real.
+3. **La base vacia** (MySQL de la maquina o el administrado) con su usuario; respaldo programado desde el primer dia (B4.2).
+4. **Migraciones y la instalacion limpia** (ensayo 2026-12-18, fase `limpia`): `php artisan migrate --force` (184 migraciones desde
+   cero), `php artisan migrate --path=database/migrations/cruce --force` (BUG-503: sin llaves todavia, no cambia nada, pero queda
+   corrida) y `php artisan eventos:instalar --organizacion="..." --nombre="..." --email=...`: crea la organizacion, lo del sistema
+   (roles, modulos, las 38 plantillas de correo con la de `recap_ready`) y el superadmin, con una clave que se muestra UNA vez (al
+   gestor de claves, nunca a un chat). Cero eventos: el evento lo crea el organizador en el panel (`/admin/eventos/nuevo`). Sin
+   `db:seed` (sembraria la demo). **Recordatorios, recibos de Expo, limpiezas y exportes programados** ya no estan en
+   `routes/console.php`: los corre el Worker de C# (paso 11); el Worker necesita `Almacen__RutaPrivada` y `Almacen__RutaPublica`.
+5. **`php artisan security:check` en verde** contra el `.env` real (S.7.2; en el ensayo limpio: cero criticos, solo los avisos de
+   Sentry y del dominio de prueba) y el superadmin entra al panel nuevo y activa su 2FA en el primer ingreso (probado en el ensayo:
+   `/api/admin/v1/auth/login`, `two-factor/setup` y `confirm`).
 6. **`npm ci && npm run build` en eventos-backend** (tema de Filament: estilos de los avisos de solo lectura). El backend usa npm
    (`package-lock.json`), no pnpm: `deploy.sh` decia pnpm (corregido, ensayo). Antes: `config:cache`, `route:cache`, `view:cache` y
    `filament:optimize` (los de `deploy.sh`). Revisar que exista `public/build/manifest.json`.
@@ -1002,8 +993,7 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     salidas automaticas de las salas: salieron de `routes/console.php` y las corre el Worker (`salida-de-salas-al-final-del-dia` y
     `salida-de-salas-sin-sesion`). **Ensayo:** los recurrentes son 17 (`redis-cli zrange dotnet:hangfire:recurring-jobs 0 -1`) y
     `routes/console.php` ya no programa nada. **Horizon sigue prendido mientras viva Filament** (sus correos del 2FA y otros
-    `dispatch` de PHP van por su cola; se apaga en M5.2.2). Antes de cortar, ver que las colas de PHP esten vacias (`queues:*` en la
-    base 0 de Redis): el snapshot puede traer trabajos pendientes.
+    `dispatch` de PHP van por su cola; se apaga en M5.2.2, con las colas de PHP vacias: `queues:*` en la base 0 de Redis).
 12. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
     (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 245 desde el 2026-12-16 (toda `/api/v1`), con el arreglo de BUG-628: las 19 del Data Center, `my-recap` y 9 paginas fuera de `/api/`) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
@@ -1023,8 +1013,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 13. **Despues de prender:** medir las rutas cruzadas detras del Nginx real y anotarlas (`rutas-duenos.md`, regla 20; hoy
     "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
     `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
-14. **Solo en el despliegue que cruce los webhooks entrantes a C# (M4d.11), y en ese mismo despliegue:** `php artisan migrate
-    --path=database/migrations/cruce --force` (BUG-503: pasa las llaves de los partners a SHA-256). **Obligatoria desde M4d.12:** C# ya
+14. **(Con la instalacion limpia ya va en el paso 4.)** `php artisan migrate --path=database/migrations/cruce --force` (BUG-503: pasa
+    las llaves de los partners a SHA-256). **Obligatoria desde M4d.12:** C# ya
     solo busca la llave por su SHA-256 (salio el interruptor `Webhooks__LlavesConHash`), asi que sin esta migracion ningun partner entra.
     **Despues de esa migracion nadie puede ver una llave completa; la unica salida es regenerar.** Antes del cruce no se corre: el
     check-in de PHP compara la llave en texto. Ensayada: corre sin avisos.
