@@ -1,6 +1,6 @@
 # Arquitectura de EventOS: PHP y C# conviviendo
 
-> **v6, 2026-11-23** (retro de la fase 3; v1 del 2026-10-25, M1.5.9 del roadmap de la migracion). Estado actual de la convivencia mientras C# reemplaza a
+> **v7, 2026-12-18** (retro de la fase 4; v1 del 2026-10-25, M1.5.9 del roadmap de la migracion). Estado actual de la convivencia mientras C# reemplaza a
 > PHP ruta por ruta. Se actualiza en la retro de cada fase (regla 25); la version final (M5.3.2) es este mismo archivo,
 > ya sin PHP ni Node. Lo que se genera desde el codigo no se copia aca (regla 28): quien atiende cada ruta esta en
 > [`contratos/rutas-duenos.md`](contratos/rutas-duenos.md), las claves de Redis en
@@ -22,6 +22,9 @@
         │  /api/*  ── mapa $dueno_api por metodo y ruta exacta ──┐ │
         │     php    ─► PHP-FPM (Laravel)                        │ │
         │     dotnet ─► C# en 127.0.0.1:8080 (@dotnet)           │ │
+        │  /api/admin/v1/* ─► C# siempre                          │
+        │  paginas de una lista cerrada (/r/, /join/, /monitor/…)  │
+        │     GET cruzado ─► C#; lo demas ─► PHP                  │
         │  webapp  ─► Next (pm2)                                  │
         │  socket. ─► C# 127.0.0.1:8080: /tiempo-real e /internal │
         └───────────────────┬─────────────────────────────────────┘
@@ -36,7 +39,13 @@
   guarda eso por pedido y `scripts/panel-rutas.sh` arma el panel por ruta y por backend (p95, errores, req/s).
 - **C# no se ve desde afuera:** escucha solo en `127.0.0.1:8080`, igual que PHP-FPM detras de su socket.
 - **Hoy en produccion todo sigue en PHP:** el `include /etc/nginx/eventos/*.conf` de `infra/deploy.sh` esta dormido
-  hasta desplegar C#. Las rutas de la tabla (health, version, `/auth/me`) son las primeras en cruzar.
+  hasta desplegar C#. **En local, desde la fase 4, ninguna ruta de `/api/v1` la atiende PHP:** la tabla tiene 245 (todas las
+  de la API publica mas 9 paginas fuera de `/api/`), probadas de ida y vuelta con el Nginx local y medidas en el MSI.
+- **Paginas fuera de `/api/` (M4e.8b):** `cruzar.sh` acepta el GET de una lista cerrada (`PAGINAS` de `scripts/rutas-lib.sh`:
+  `/r/`, `/dc-embed/`, `/password/reset/`, `/join/`, `/join-team/`, `/auth/verify-email/`, `/monitor/`, `/display/session/` y
+  `/data-center`), con su propia location en `proxy/nginx-api.conf`. El POST de una pagina cruzada y los estaticos
+  (`/mission-control/*`, `/js/realtime/*`) siguen saliendo de PHP (`public/`). La pantalla vieja `/data-center` redirige al
+  Data Center del panel.
 
 ## Lo que comparten
 
@@ -47,14 +56,18 @@
 | **Redis base 0 y 1** (prefijo de Laravel) | Solo PHP. C# puede borrar claves por nombre, nunca leerlas (van serializadas en PHP) | Ver `claves-redis.md` |
 | **Redis `dotnet:`** | Solo C#: limites de pedidos, cache por evento y su version | PHP no las lee |
 | **Canal `eventos:invalidate`** | PHP publica `{eventId, entity, op}` en cada cambio; C# sube la version de su cache | Un aviso perdido lo cubre la vida del valor |
-| **Tokens de Sanctum** | `personal_access_tokens`: PHP los emite; C# los valida igual (sha256, 7 dias, staff rechazado, operador acotado) | El login sigue en PHP hasta portar `/auth/*` |
-| **`APP_KEY`** | Las tres columnas cifradas (2FA, SMTP por organizacion, sesiones del staff) las leen y escriben los dos | `Contracts/Cifrado/CifradoDeLaravel` |
+| **Tokens de Sanctum** | `personal_access_tokens`: desde la fase 4 los emite C# (entrada, enlace de acceso, registro, `refresh`) con el mismo formato `id\|secreto`, 7 dias y la ficha `socketauth:t:*`; PHP los sigue aceptando | Se quedan en la fase 5 (M5.1.3): son el contrato de los clientes |
+| **`APP_KEY`** | Las tres columnas cifradas (2FA, SMTP por organizacion, sesiones del staff) las leen y escriben los dos; tambien firma los enlaces de correo y el codigo del recap | `Contracts/Cifrado/CifradoDeLaravel`; se queda al apagar PHP (M5.1.4, opcion A): no se re-cifra |
 
 ## Lo que sigue en un solo lado
 
-- **Colas y tareas programadas:** Horizon (PHP) para lo que sigue en PHP. El Worker de C# (Hangfire) ya hace lo que salio de
-  PHP en la fase 2: aviso de cambio de horario, vencer baneos, push programadas y correo directo sin outbox. PHP, Api y
-  Worker del mismo corte van juntos al servidor (paso 10 de la lista de despliegue).
+- **Colas y tareas programadas:** el Worker de C# (Hangfire) hace todo lo que salio de PHP: desde la fase 2 el aviso de cambio
+  de horario, vencer baneos, push programadas y correo directo; desde la fase 4 el correo con sus dos colas (`mail-priority` y
+  `mail`, MailKit, SMTP por organizacion), push de Expo con recibos y Web Push, recordatorios, salidas automaticas de las salas,
+  canjes vencidos, limpiezas y webhooks. Un **Worker pesado** aparte (M4e.3, reemplaza `docker/Dockerfile.worker`) atiende las
+  colas `exports`, `documents` y `pdf`: los 44 exportes y el ZIP maestro del Data Center, las programadas y la imagen del recap
+  con Playwright. Medido con carga (M4e.8c): exportando no le quita a la API (+2 ms de p95). Horizon queda solo para lo que
+  todavia dispara PHP. PHP, Api y los dos Workers del mismo corte van juntos al servidor (lista de despliegue).
 - **Tiempo real (fase 3):** el hub de SignalR vive dentro de la Api de C# (`/tiempo-real`, solo WebSockets y sin negociacion,
   backplane de Redis con el prefijo `eventos-hub`). Node esta descartado: no corre en ningun lado (decisiones.md 2026-11-23).
   PHP y los avisos de C# le hablan por las mismas rutas `/internal/*` que tenia Node (`FachadaInterna`, con el secreto), por
@@ -64,10 +77,11 @@
   de la Api antes del primer evento real con la fase 3 encendida (cada despliegue de la Api corta las conexiones).
 - **Panel del staff:** el panel de EventOS (Next + la API del admin en C#) hace todo lo del hito 1. Filament queda de solo
   lectura en las 35 pantallas cubiertas, con el aviso que lleva al panel (M2.7.1 y M2.7.4); se borra entero en la fase 5.
-  El Data Center (SPA con cookie de sesion en `/api/v1/data-center/*`, D.8) sigue con su propio login hasta M4e.10 (M2.7.2
-  se movio ahi: hacerlo antes pedia tocar PHP); el panel solo lo enlaza.
-- **Paginas servidas por PHP** (Mission Control, display, chat-monitor, control de asistencia, Event Pulse): siguen en
-  Laravel hasta M4e.7.
+  El Data Center vive en el panel desde M4e.10 (`/admin/data-center/{evento}`): la pantalla de PHP tal cual, con un puente
+  de la webapp que pone el token del staff de la cookie y llama a las rutas de C# (el token nunca llega al navegador).
+- **Paginas que eran de PHP (M4e.7):** los enlaces de correo (`/password/reset`, `/join`, `/auth/verify-email`), `/join-team`,
+  `/dc-embed`, `/r/{code}`, Mission Control (`/monitor`) y el display los sirve C# (`src/Api/Paginas`), con el HTML de PHP tal
+  cual y el token del operador emitido en C#.
 
 ## Como se protege cada evento en C#
 
@@ -80,8 +94,8 @@ del evento no devuelven nada; guardar algo de otro evento responde 404. Cruzar e
 El admin nuevo (Next en `eventos-web` bajo `/admin`) habla con una API propia de C#. No espeja a PHP: es contrato nuevo.
 
 - **Donde vive:** todo bajo `/api/admin/v1`. Nginx manda el prefijo entero a C# (`proxy/nginx-api.conf`), sin la tabla
-  de rutas cruzadas. Las 37 rutas de PHP en `/api/v1/admin` (Mission Control, encuestas y juegos en vivo) siguen en PHP
-  hasta la fase 4.
+  de rutas cruzadas. Las 37 rutas viejas de `/api/v1/admin` (Mission Control, encuestas y juegos en vivo) son de C# desde la
+  fase 4 con su forma de PHP, salvo 8 sin consumidor que no se portaron y salen de PHP en M4d.12.
 - **El evento va en la ruta:** `/api/admin/v1/events/{eventId}/...` con `.DelEvento()`, como toda ruta del evento. Lo que
   cruza eventos a proposito tiene su motivo con nombre en `CruceDeEventos`: `GET /api/admin/v1/events` (super_admin,
   `SuperAdmin`) y `GET /api/admin/v1/organizations/{organizationId}/events` (`AdminDeOrganizacion`).
@@ -149,6 +163,13 @@ localhost:6379 como el de Laragon, asi PHP, C# y las pruebas no cambian de confi
 4. `scripts/cruzar.sh "METODO /ruta" --docs ... --nginx`: si escribe, antes respalda la base; si algo sale mal,
    `scripts/descruzar.sh` la devuelve a PHP en el acto.
 
+## Como se mide una ruta (M1.5.5, metodo de la fase 4)
+
+`scripts/medir-cruce.sh "METODO /ruta"` en el MSI: rafaga y carga sostenida contra PHP y contra C# con la misma base, p95, CPU por
+pedido y errores; `anotar-medicion.sh` lo lleva a `rutas-csharp.tsv` y a `rutas-duenos.md`. Desde BUG-604 la linea trae los errores
+y con mas de 1 % dice "MEDICION NO VALIDA" (antes media rechazos 429 sin avisar). Lo que depende de la maquina (el `.env`, la hora)
+solo se da por verde en el MSI (BUG-607).
+
 ## El runner de verificacion del MSI
 
 `eventos-api-dotnet/.github/workflows/verificar.yml` corre `scripts/verificar.sh` en el MSI (runner propio) en cada push.
@@ -169,6 +190,7 @@ BUG-555): compilar no sale a Google.
 
 | Version | Fecha | Que cambio |
 |---|---|---|
+| v7 | 2026-12-18 | Retro de la fase 4: ninguna ruta de `/api/v1` en PHP (en local); paginas fuera de `/api/` por lista cerrada; C# emite los tokens; Worker pesado para exportes y recaps; Data Center y paginas del operador en C#; como se mide |
 | v6 | 2026-11-23 | Retro de la fase 3: el hub de SignalR dentro de la Api reemplaza a Node (descartado); `socket.<dominio>` va a la Api; los cinco clientes sobre SignalR; la torre recibe los sockets del vigilante de la Api |
 | v5 | 2026-11-22 | Retro de la fase 2: el panel reemplaza a Filament (solo lectura), Worker de C#, torre de control, Ayuda, dos runners en el MSI y e2e contra `next build` |
 | v4 | 2026-10-26 | El admin nuevo en Next: rutas, cookies, llamadas a C# y lo que pide el despliegue |

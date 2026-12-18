@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 215/239
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 217/240
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -495,9 +495,9 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 
 
 <details>
-<summary><b>Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 44/51 (local HECHO 2026-12-16; faltan M4a.6, M4b.9, M4c.10, M4d.12 y M4e.9, una semana tras el cruce en produccion, y M4f.1 y M4f.2, servidor)</b></summary>
+<summary><b>Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 46/52 (local HECHO 2026-12-16; faltan M4a.6, M4b.9, M4c.10, M4d.12 y M4e.9, una semana tras el cruce en produccion, y M4f.1, servidor; retro hecha 2026-12-18)</b></summary>
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 44/51 (local HECHO 2026-12-16; faltan M4a.6, M4b.9, M4c.10, M4d.12 y M4e.9, una semana tras el cruce en produccion, y M4f.1 y M4f.2, servidor)
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 46/52 (local HECHO 2026-12-16; faltan M4a.6, M4b.9, M4c.10, M4d.12 y M4e.9, una semana tras el cruce en produccion, y M4f.1, servidor; retro hecha 2026-12-18)
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -709,7 +709,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
   - [x] M4e.8c Medir un exporte aislado con carga (D.4.4 del plan viejo): el Worker pesado generando mientras la API atiende **[medir]** — **Hecha 2026-12-16, anotada 2026-12-18:** en el MSI despues del runner 49931688838 (`scripts/medir-exporte-con-carga.sh 5000`, C# `e520fb4`): `GET /api/v1/events/1/agenda` con 5.000 asistentes, p95 sostenida sola 9 ms / con exportes 11 ms (+2 ms), p99 14 / 19 ms, 246 pedidos/s en los dos casos, 0 % de errores; 45 exportes del maestro en Excel terminados durante la carga; CPU de la API y de MySQL por pedido igual (7,7 / 3,8 ms); CPU del Worker 15,9 s. El Worker pesado no le quita a la API. Crudos en `/srv/eventos-medicion/resultados/2026-12-16-192552-exporte-con-carga`.
 - [ ] M4e.9 Quitar PHP del modulo **[local]**
 
-### 4f. Cierre de la fase (hito 3) — 0/2
+### 4f. Cierre de la fase (hito 3) — 2/3
 > **Hueco visto el 2026-12-16 al cruzar 4e (sin tarea todavia; Kamilo decide donde entra):** despues de M4e.8 quedan en PHP 13 rutas de
 > `/api/v1` que C# no tiene y que ninguna tarea de la fase 4 nombra: las 8 de `admin/polls` (listar, crear, `start`, `close`, `results`,
 > aprobar un voto, aprobar en lote y borrar un voto; las usa Mission Control con el token de operador), `GET events/sessions/{id}/stats`,
@@ -723,9 +723,31 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 > **Mismo dia, cerrado:** las 8 de `admin/polls` en C# (`EnVivo/EncuestasDeMisionControl`) y cruzadas: 24 contratos nuevos (escenario
 > `encuestas-con-respuestas`), 32/32 contra C#, 3 controles rojos, OpenAPI en 0. **Desde aqui ninguna ruta de `/api/v1` la atiende PHP**
 > (`route:list` contra `proxy/rutas-csharp.tsv`: 0). Lo que queda de PHP es quitarlo (M4a.6 a M4e.9) y la fase 5.
+- [x] M4f.3 Las 13 rutas de `/api/v1` que ninguna tarea nombraba (las 8 de `admin/polls`, `stats`, `viewers` y `export` de sesiones, el historial del chat y el favorito de la agenda) **[local]** — **Hecha 2026-12-16 (anotada 2026-12-18):** 10 en C# y cruzadas, 3 borradas de PHP con su contenido sumado al Resumen de Sesiones (detalle en la nota de arriba; runners 49921323599 y 49931688838 verdes).
 - [ ] M4f.1 Medicion del hito 3 en el servidor real (C# casi todo) con los k6 de agosto; numero anotado aqui **[servidor]** — **Incluye (Kamilo):** las 29 escrituras de 4b y el `e5-e6-fotos-y-control.js` (subidas masivas a R2) que dejo M4b.8, y las escrituras de 4c con la ola de login que dejo M4c.9 (2026-12-03): `tests/load/entrar-por-la-puerta.js` (por la webapp: ingreso, sesion y renderizado) y `tests/load/e1-puertas-abiertas.js` (la app abriendo con el socket; 1.000 detras de una IP), que piden la webapp y el hub levantados.
 Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filament entran (PENDIENTES §8, lab Panel nuevo contra Filament)
-- [ ] M4f.2 Retro de la fase 4 **[local]** — **Contar (Kamilo 2026-12-02, BUG-604):** el medidor del MSI no avisaba cuando su medicion era invalida (con 10 personas, la mitad o mas de los pedidos eran 429 y el resumen no mostraba los errores); se cruzaron 28 rutas de 4a con esas cifras. Desde `f6795a4` la linea trae los errores y dice "MEDICION NO VALIDA" con mas de 1 % **Contar (Kamilo 2026-12-03, BUG-607):** las cruzadas del registro pasaron en Windows y fallaron en el MSI porque el prefijo de la
+- [x] M4f.2 Retro de la fase 4 **[local]** — **Hecho 2026-12-18. Retro:**
+  1. **Estimado contra real:** 88 a 105 sesiones y 27 semanas estimadas; costo **40 sesiones (44 a 83) en 22 dias** (2026-11-25 a
+     2026-12-16), menos de la mitad. Rindio: el hueco en rojo contra C# antes de portar (regla de la fase 4), las decisiones
+     delegadas de Kamilo (2026-11-28: lo verificable contra PHP sin preguntar), partir las tareas grandes en a, b y c, y el runner del
+     MSI corriendo mientras se seguia en local. 44/51 en local; lo que falta es servidor (M4f.1) y quitar PHP una semana despues del
+     cruce en produccion (M4a.6 a M4e.9). 61 bugs (BUG-580 a BUG-640). Commits: C# 95, backend 71, web 22, app 6, kiosko 1, docs 132.
+  2. **Lo que salio en el MSI y no en local:** BUG-604 (el medidor media rechazos 429 y no lo decia: 28 rutas de 4a cruzadas con esas
+     cifras, medidas otra vez con el metodo nuevo), BUG-607 (las cruzadas de la cache de PHP pasaban en Windows y fallaban en el MSI
+     por el prefijo del `.env` de cada maquina), BUG-621 y BUG-625 (pruebas con la hora real contra el mundo sembrado del 6 de
+     diciembre) y una prueba mia que dependia del orden (runner 49909455537). Los cuatro son de pruebas, no del producto; lo que
+     depende de la maquina o del reloj solo es verde en el MSI.
+  3. **Como se escaparon las 13 rutas (M4f.3):** el inventario las tenia todas (`migracion-dotnet.md`, apendice A, y las filas
+     "Admin por API (Mission Control)" y "Streaming y sesion" de la tabla de la seccion 1); el roadmap las reparte a mano por tema, y
+     nadie cruzo la lista de rutas contra las tareas hasta el cruce de 4e. Al recortar M4d.7 (2026-12-08) quedaron 5 rutas portadas y 8
+     "sin consumidor" que se borran; las 8 de `admin/polls`, que Mission Control si usa, no entraron en ninguna de las dos listas. De
+     "Streaming y sesion", `live-config` fue a M4d.7 y las otras cuatro a ninguna; el favorito de la agenda no estaba entre las 8 de
+     M4a.2a. **Regla que falto (propuesta, la decide Kamilo):** al recortar o partir una tarea y en cada cruce, `route:list` contra
+     `proxy/rutas-csharp.tsv` y las tareas abiertas: toda ruta de PHP con dueño (una tarea, "sin consumidor" con su busqueda, o
+     borrar). Con eso el hueco salia el 2026-12-08 y no el 16.
+  4. **Que se corrige del roadmap:** M4f.3 agregada (las 13 rutas); M4f.2 es local, no de servidor (estaba mal en el encabezado);
+     la fase 4 queda "local hecho"; `ARQUITECTURA.md` pasa a v7. La fase 5 no se recalcula: casi todo es de servidor y va en las dos
+     sesiones de servidor. Lo que Kamilo pidio contar: **Contar (Kamilo 2026-12-02, BUG-604):** el medidor del MSI no avisaba cuando su medicion era invalida (con 10 personas, la mitad o mas de los pedidos eran 429 y el resumen no mostraba los errores); se cruzaron 28 rutas de 4a con esas cifras. Desde `f6795a4` la linea trae los errores y dice "MEDICION NO VALIDA" con mas de 1 % **Contar (Kamilo 2026-12-03, BUG-607):** las cruzadas del registro pasaron en Windows y fallaron en el MSI porque el prefijo de la
   cache de PHP sale del `.env` de cada maquina; lo que depende de la configuracion de la maquina solo se da por verde en el MSI (en local
   es una senal, no la prueba).
 
