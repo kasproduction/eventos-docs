@@ -105,9 +105,10 @@ apt-get install -y -qq $PAQ >/dev/null
 
 # Node en TODOS los roles: web y sockets lo corren; api lo necesita para
 # compilar los recursos de Filament con Vite (sin `public/build` el admin no abre).
-curl -fsSL https://deb.nodesource.com/setup_20.x | bash - >/dev/null 2>&1
+# Node 22 y pnpm 10, como la CI de la webapp (ensayo 2026-12-18: pnpm sin version trae la 12, que se niega a instalar).
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null 2>&1
 apt-get install -y -qq nodejs >/dev/null
-npm install -g pnpm pm2 --silent >/dev/null 2>&1
+npm install -g pnpm@10 pm2 --silent >/dev/null 2>&1
 if es todo,api,sockets; then
   curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer >/dev/null 2>&1
 fi
@@ -405,14 +406,16 @@ Despues, en el servidor:
   # Sin esto TODO el admin da "Error del servidor" (Vite manifest not found)
   # y el Data Center, que vive detras del login del admin, tampoco entra.
   # Se descubrio recien al abrirlo en el navegador (2026-08-02).
-  pnpm install && pnpm run build
+  # El backend usa npm (package-lock.json), no pnpm (ensayo 2026-12-18).
+  npm ci && npm run build
   chown -R www-data:www-data public/build
 
   # Verificar que la cache quedo escrita — si esta vacia, no se aplico:
   #   find bootstrap/cache/filament -type f   # debe listar panels/admin.php
   #   ls bootstrap/cache/blade-icons.php
 
-  cd /var/www/web && pnpm install
+  # CI=true: por ssh, sin terminal, pnpm no borra un node_modules viejo y se detiene (ensayo 2026-12-18).
+  cd /var/www/web && CI=true pnpm install --frozen-lockfile
   NODE_OPTIONS="--max-old-space-size=3072" pnpm build
   pm2 start "pnpm start" --name eventos-web --time && pm2 save && pm2 startup systemd -u root --hp /root
 

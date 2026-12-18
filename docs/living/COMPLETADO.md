@@ -8,6 +8,22 @@
 
 ---
 
+## 2026-12-18: ensayo del despliegue en el MSI y guion de las sesiones de servidor
+
+- [x] La lista "DESPLIEGUE PENDIENTE" ensayada de punta a punta en el MSI, aparte de lo que corre ahi (`eventos-api-dotnet`
+  `scripts/ensayo-despliegue-msi.sh` y `scripts/ensayo-trabajos.py`, C# `c1ed7a5` y siguientes, [skip ci]): base como la de agosto
+  (`67a609a`), las 28 migraciones, la Api y los dos Workers como servicios, la webapp compilada, Nginx con los tres sitios de
+  `deploy.sh` y el mapa de 245 rutas. Probado detras del Nginx: rutas en C#, `/data-center` al panel, avisos internos con su
+  secreto, WebSocket del hub (101 y 403 con otro origen), Filament en PHP, el ZIP maestro (44 archivos) y un recap con Chromium.
+- [x] Corregidos en la lista y en `deploy.sh`: .NET y los servicios de C# (no estaban), pnpm 10 y Node 22, el backend con npm,
+  `CI=true` al instalar, `SESSION_SECURE_COOKIE`, la siembra demo que bloquea `security:check`, el paso 3 desde agosto, 28
+  migraciones, Horizon mientras viva Filament. Lo que solo se prueba en el servidor quedo como paso 15.
+- [x] `docs/infra/GUION-SERVIDOR.md`: decisiones antes de prender, sesion 1 (desplegar, probar, medir, alertas), lo local de la
+  semana de espera y sesion 2 (apagar PHP).
+- El ensayo quedo apagado en el MSI (archivos en `/srv/eventos-ensayo`; `ensayo-despliegue-msi.sh borrar` lo quita todo).
+
+---
+
 ## 2026-12-18: lo que la app esperaba para la siguiente publicacion
 
 - [x] `device_now` en el lote sin conexion del staff de puerta (M4d.3): `lib/loteSinConexion.ts`, como el kiosko. Probado desde

@@ -852,6 +852,10 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 > dice "despliegue: paso N"). Se borra lo que ya quedo en el servidor. El servidor esta en pausa desde 2026-09-30: vuelve
 > desde los snapshots de agosto (PENDIENTES P.0 a P.2), asi que esto cubre todo lo acumulado desde entonces. Nunca valores
 > de secretos en este archivo: solo nombres.
+>
+> **Ensayada de punta a punta en el MSI el 2026-12-18** (`eventos-api-dotnet/scripts/ensayo-despliegue-msi.sh`, por fases, aparte de
+> lo que corre ahi; desde la base de agosto `67a609a`). Lo que salio esta corregido abajo con "(ensayo)". El guion de las dos sesiones
+> de servidor: `docs/infra/GUION-SERVIDOR.md`.
 
 1. **Parche PHP2Shell, antes de todo** (BUG-457, CVE-2026-109618/9): `apt upgrade` (php8.3 a 8.3.36 o mas), `systemctl reload
    php8.3-fpm` y reconstruir la imagen del worker de PHP (`php:8.3-cli-alpine` con el parche). Revisar `TRUSTED_PROXIES` (vino
@@ -863,11 +867,15 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    guardadas dependen de ellas), la API key de Resend (`MAIL_PASSWORD`/`RESEND_KEY`), `CLOUDFLARE_R2_*`, contraseñas de MySQL
    y Redis, `MAGIC_LINK_SECRET` de la webapp, los DSN de Sentry y **las llaves reales de Turnstile** (`TURNSTILE_SECRET_KEY`
    en el backend y `NEXT_PUBLIC_TURNSTILE_SITE_KEY` en la webapp; hoy van las de prueba, que aprueban a cualquiera).
-   `HASH_DRIVER` sin poner (argon2id). `CONTRATOS_FILAMENT_ESCRIBE` NUNCA en el servidor.
+   `HASH_DRIVER` sin poner (argon2id). `CONTRATOS_FILAMENT_ESCRIBE` NUNCA en el servidor. **`SESSION_SECURE_COOKIE=true`**
+   (ensayo: si falta, `security:check` del paso 5 bloquea el despliegue; esta en `.env.production.example`, revisar que el `.env` del
+   snapshot la tenga). El `.env.production.example` no tiene variables nuevas desde agosto (ensayo): lo nuevo es de C# (pasos 7 y 8).
 3. **Antes de migrar:** `SELECT COUNT(*) FROM outbox_emails WHERE sent_at IS NULL` tiene que dar 0 (lo que quede se pierde al
-   salir el job de PHP; M2.3.6a).
+   salir el job de PHP; M2.3.6a). **Solo si la tabla existe** (ensayo): nace en `2026_10_25`, asi que desde el snapshot de agosto no
+   esta y el paso no aplica. Y respaldo de la base (`mysqldump --single-transaction`) antes de migrar.
 4. **Migraciones de Laravel** (`php artisan migrate --force`, con `APP_URL` ya bien puesto) y `php artisan db:seed
-   --class=EmailTemplateSeeder` y `--class=RecapEmailTemplateSeeder` (M4e.5c: la plantilla del correo `recap_ready`; sin ella el recap se genera pero no avisa) (plantillas nuevas: 2FA del staff, bienvenida, aprobacion del registro). Son 22 desde agosto:
+   --class=EmailTemplateSeeder` y `--class=RecapEmailTemplateSeeder` (M4e.5c: la plantilla del correo `recap_ready`; sin ella el recap se genera pero no avisa) (plantillas nuevas: 2FA del staff, bienvenida, aprobacion del registro). **Son 28 desde agosto** (ensayo 2026-12-18: las 28 corren
+   sobre la base de agosto en unos 2 s, sin avisos; las dos siembras tambien):
    `2026_09_26_100000` a `2026_09_29_300001` (2FA del staff, 8), `2026_10_12_100000`, `2026_10_23_100000/110000/120000`,
    `2026_10_25_120000/130000` (outbox), `2026_10_26_100000` (rol organizador), `2026_10_30_120000` (keyvisuals),
    `2026_10_31_100000` (`skipped` en email_logs), `2026_11_01_120000` (cuerpo y cabeceras de webhook_logs),
@@ -882,9 +890,17 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `CheckExpoReceiptsJob` ya no esta en `routes/console.php`; los revisa el Worker de C# (`recibos-de-expo`): PHP y C# nuevos van juntos. **Limpiezas (M4d.10):** `stories:cleanup`, `webhook:prune-logs` y la poda de ingresos del staff ya no estan en `routes/console.php`; las corre el Worker de C# (`LimpiezasPorAntiguedad`): PHP y C# nuevos van juntos. **Exportes del Data Center (M4e.4):** `exports:cleanup` y `dc:scheduled-exports` ya no estan en `routes/console.php`; los corre el Worker de C# (`limpiar-exportes-viejos` a las 3:00 y `exportes-programados` cada 5 minutos): PHP y C# nuevos van juntos, y el Worker necesita `Almacen__RutaPrivada` y `Almacen__RutaPublica` para limpiar el disco.
 5. **2FA del staff** (runbook D.3, ROADMAP-INFRAESTRUCTURA B2): vaciar TODAS las sesiones web de Redis, verificar con un token
    viejo del staff que da 401 y correr `php artisan security:check` contra el `.env` real (S.7.2); confirmar que el super_admin
-   puede entrar.
-6. **`npm run build` en eventos-backend** (tema de Filament: estilos de los avisos de solo lectura).
-7. **Runtime de ASP.NET Core 10.0.15 o mas** en la maquina de la Api y del Worker (GHSA-wr8v-9x5q-ggcm, M3.1.1; `dotnet --list-runtimes`). **M4e.7a y b:** las paginas de enlaces y de la invitacion al stand las sirve la Api: `App__DeepLinkScheme` (por defecto `eventos`), `App__StoreUrlIos` y `App__StoreUrlAndroid` con los valores de `APP_DEEP_LINK_SCHEME`, `APP_STORE_URL_IOS` y `APP_STORE_URL_ANDROID` de PHP (sin ellas los botones de las tiendas apuntan a `#`).
+   puede entrar. **Ensayo:** `security:check` bloquea si la base trae la siembra demo (usuarios `@eventos.test`, staff con clave
+   "password", el evento `summit-empresarial-2026`). Si el snapshot de agosto la trae, decidir antes de prender (Kamilo): borrarla o
+   instalar limpio con `eventos:instalar`. Con el 2FA el super_admin entra por el panel nuevo (`/api/admin/v1/auth/*`): probado.
+6. **`npm ci && npm run build` en eventos-backend** (tema de Filament: estilos de los avisos de solo lectura). El backend usa npm
+   (`package-lock.json`), no pnpm: `deploy.sh` decia pnpm (corregido, ensayo). Antes: `config:cache`, `route:cache`, `view:cache` y
+   `filament:optimize` (los de `deploy.sh`). Revisar que exista `public/build/manifest.json`.
+7. **Runtime de ASP.NET Core 10.0.15 o mas** en la maquina de la Api y del Worker (GHSA-wr8v-9x5q-ggcm, M3.1.1; `dotnet --list-runtimes`).
+   **Ensayo: `deploy.sh` no instala .NET ni crea los servicios de C#.** Instalar `aspnetcore-runtime-10.0` (apt de Ubuntu 24.04), publicar
+   `src/Api` y `src/Worker` en Release (`dotnet publish -c Release -o ...`) y crear tres servicios de systemd con `EnvironmentFile` (Api,
+   Worker liviano y Worker pesado; la plantilla esta en `servicio()` de `scripts/ensayo-despliegue-msi.sh`), `Restart=always`. La Api
+   en `ASPNETCORE_URLS=http://127.0.0.1:8080`. Probar: `curl 127.0.0.1:8080/api/v1/health` da database, redis y queue en ok. **M4e.7a y b:** las paginas de enlaces y de la invitacion al stand las sirve la Api: `App__DeepLinkScheme` (por defecto `eventos`), `App__StoreUrlIos` y `App__StoreUrlAndroid` con los valores de `APP_DEEP_LINK_SCHEME`, `APP_STORE_URL_IOS` y `APP_STORE_URL_ANDROID` de PHP (sin ellas los botones de las tiendas apuntan a `#`).
    **Tiempo real (M3.1.6):** `TiempoReal__OrigenesPermitidos` con los origenes de la webapp y las paginas estaticas (como
    `ALLOWED_ORIGINS` de Node); vacia, ningun navegador entra al hub.
    **Tiempo real (M3.3.2 y M3.5.3):** `socket.<dominio>` va a la Api de C# (127.0.0.1:8080) solo con `/tiempo-real` y `/internal/`
@@ -916,7 +932,9 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `Worker__Modo=liviano` (correos, `default` y los recurrentes) y `Worker__Modo=pesado` (`exports`, `documents` y `pdf`, 2 trabajos a
    la vez; `Worker__Trabajos` lo cambia). Dos servicios (dos unidades de systemd o dos contenedores del mismo binario). Con uno solo
    sin `Worker__Modo` atiende todo, pero un ZIP largo frena los correos. Al arrancar, cada uno escribe "Worker en modo ...: colas ...":
-   revisar que esten los dos. **Cuando el cruce del Data Center (M4e.10) este en produccion:** retirar el worker de PHP de exportes
+   revisar que esten los dos (`journalctl -u <servicio> | grep "Worker en modo"`; solo sale con el nivel de registro por defecto,
+   Information: con `Logging__LogLevel__Default=Warning` no aparece, ensayo). Ensayado: el pesado hizo el ZIP maestro (44 archivos, 0
+   con error) y un recap con Chromium (866 KB en 2,5 s, con las letras). **Cuando el cruce del Data Center (M4e.10) este en produccion:** retirar el worker de PHP de exportes
    (`docker/Dockerfile.worker` y `docker/docker-compose.worker.yml` de eventos-backend, y su contenedor `eventos-worker-exports`); es
    un toque a PHP, se pregunta antes.
    **M4e.5c (recap): el Worker pesado necesita Chromium y salida a internet.** En la maquina (o en la imagen) del proceso con
@@ -926,7 +944,10 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    foto de cada persona. Las imagenes van a `recaps/{evento}/` del disco publico o de R2 (`Almacen__*`). `App__Url` da el dominio del
    enlace corto `/r/{codigo}` que va impreso en la imagen y en el correo: tiene que ser el publico. Prueba al prender: finalizar un
    evento de prueba y ver un `recaps/...png` y el correo. `/r/{code}` se cruza a C# en M4e.8.
-9. **Variables de la webapp:** `ADMIN_API_URL` (la API del panel de EventOS, `<C#>/api/admin/v1`; falta en `.env.example`),
+9. **Webapp (ensayo):** pnpm **10** (`npm install -g pnpm@10`; `deploy.sh` instalaba la ultima, la 12, que se niega a instalar por
+   los scripts ignorados: corregido) e instalar con `CI=true pnpm install --frozen-lockfile` (sin terminal, pnpm no borra un
+   `node_modules` viejo y se detiene). Node 22, como la CI (`deploy.sh` decia 20: corregido). Compila en unos 3 minutos.
+   **Variables de la webapp:** `ADMIN_API_URL` (la API del panel de EventOS, `<C#>/api/admin/v1`; falta en `.env.example`),
    `API_INTERNAL_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_APP_URL`, `WEBAPP_INTERNAL_SECRET`,
    `MAGIC_LINK_SECRET`, `CDN_HOSTNAME` (sin el, las imagenes de R2 no se ven), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y Sentry.
    **Torre de control (M2.9.1):** `TORRE_REDIS_URL` (la base del socket: `rediss://usuario:clave@host:puerto/2` en el Redis
@@ -950,10 +971,16 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     `ExpireRedemptionsJob` salio de `routes/console.php` y lo hace `VencerCanjes`). Uno sin el otro
     deja avisos sin mandar o mandados dos veces. Confirmar en el panel de Hangfire que estan los recurrentes. Desde M4d.4 tambien las
     salidas automaticas de las salas: salieron de `routes/console.php` y las corre el Worker (`salida-de-salas-al-final-del-dia` y
-    `salida-de-salas-sin-sesion`).
+    `salida-de-salas-sin-sesion`). **Ensayo:** los recurrentes son 17 (`redis-cli zrange dotnet:hangfire:recurring-jobs 0 -1`) y
+    `routes/console.php` ya no programa nada. **Horizon sigue prendido mientras viva Filament** (sus correos del 2FA y otros
+    `dispatch` de PHP van por su cola; se apaga en M5.2.2). Antes de cortar, ver que las colas de PHP esten vacias (`queues:*` en la
+    base 0 de Redis): el snapshot puede traer trabajos pendientes.
 12. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
     (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 245 desde el 2026-12-16 (toda `/api/v1`), con el arreglo de BUG-628: las 19 del Data Center, `my-recap` y 9 paginas fuera de `/api/`) instalado como
     lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
+    **Ensayado con los tres sitios de `deploy.sh`:** las rutas contestan `X-Backend: dotnet`, `/data-center` da 302 al panel,
+    `/mission-control/index.html` sale de PHP, `socket./internal/` da 401 sin el secreto y 200 con el, el hub acepta el WebSocket
+    (101) con el origen de la webapp y lo rechaza (403) con otro, y el panel de Filament (`/admin/login`) sigue en PHP.
     Mientras la ruta de `badge` no vaya a C#, Mi QR sale sin la banda de etiquetas.
     **M4e.8b: `proxy/nginx-api.conf` trae una location nueva** para las paginas fuera de `/api/` (`/r/`, `/dc-embed/`, `/password/reset/`,
     `/join/`, `/join-team/`, `/auth/verify-email/`, `/monitor/`, `/display/session/` y `/data-center`): hay que copiar el archivo nuevo a
@@ -971,7 +998,10 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
     --path=database/migrations/cruce --force` (BUG-503: pasa las llaves de los partners a SHA-256). **Obligatoria desde M4d.12:** C# ya
     solo busca la llave por su SHA-256 (salio el interruptor `Webhooks__LlavesConHash`), asi que sin esta migracion ningun partner entra.
     **Despues de esa migracion nadie puede ver una llave completa; la unica salida es regenerar.** Antes del cruce no se corre: el
-    check-in de PHP compara la llave en texto.
+    check-in de PHP compara la llave en texto. Ensayada: corre sin avisos.
+15. **Lo que el ensayo no pudo probar (solo en el servidor):** Cloudflare y el certificado de origen, R2 (el ensayo uso disco local),
+    el correo por Resend (en el ensayo el correo del 2FA quedo fallido en Hangfire, sin servidor de correo), Turnstile real, Sentry, el
+    Redis y el MySQL administrados con TLS y PHP 8.3 (el MSI tiene 8.4).
 ## SESION 2026-11-28 (Opus 5.5, 51) — M4a.5a CERRADA: BUG-587 Y BUG-586 EN WEBAPP Y APP; DECISIONES DELEGADAS PARA LA FASE 4
 
 - Decisiones Kamilo: el modulo que ya no esta vuelve al inicio con "Este módulo ya no está disponible." (sin lab); BUG-587 primero.
