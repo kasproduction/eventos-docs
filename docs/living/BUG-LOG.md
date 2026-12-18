@@ -532,7 +532,7 @@
 
 ## 2026-11-28 — M4a.5b: la tormenta de la agenda y el tope del hub (sesion 53)
 
-### BUG-593: En el peor caso de la agenda, el canario espera 2,7 s mientras 2000 clientes piden la agenda a la vez (ARREGLADO en webapp y app 2026-11-29; MEDIDO en el MSI 2026-12-01)
+### BUG-593: En el peor caso de la agenda, el canario espera 2,7 s mientras 2000 clientes piden la agenda a la vez (ARREGLADO en webapp y app 2026-11-29; MEDIDO en el MSI 2026-12-01; CERRADO 2026-12-18, probado en los clientes)
 - **Severidad propuesta:** MEDIA (solo al crear o borrar una sesion con el evento en vivo; mover una sesion va por `data:sync` y sale en verde)
 - **Que pasa:** con `data:invalidate` de la agenda, los 2000 clientes la piden a los 800 ms exactos (el debounce del cliente, sin
   reparto: `useDataInvalidation.ts`). C# los atiende todos sin errores y el ultimo tiene la agenda a los 4,0 s (PHP en agosto: 52 s
@@ -551,6 +551,14 @@
 - **Medido (2026-12-01, `tormenta-agenda-msi.sh` en el MSI, 2000 conexiones):** mover (data:sync) canario p95 14 ms VERDE; invalidar
   con el reparto de 5 s: refresco p95 129 ms, canario p95 53 ms VERDE; invalidar sin reparto (el control): refresco p95 3139 ms,
   canario p95 2779 ms ROJO. El reparto quita la cola sin tocar el servidor.
+- **Probado en los clientes (2026-12-18, Kamilo):** el hueco que quedaba (que el hook de la app usara la funcion) cerrado con la app
+  real. Contra el hub de C# local se mando el mismo aviso que sale al crear una sesion (`/internal/data/invalidate {agenda}` del
+  evento 1, como `AvisosDeCambios`), y se midio desde adentro de cada cliente cuando pide la agenda despues del aviso.
+  **App en el emulador de Android** (Expo Go, Sofia, reloj de la app): con el reparto 4,9 / 5,0 / 5,5 / 2,9 / 1,3 / 5,4 s; **control**
+  con `REPARTO_AGENDA_MS = 0`: 0,81 / 0,81 / 0,80 / 0,82 / 0,81 / 0,81 s. **Webapp en Chrome** (entrada por el enlace de Mailpit, el
+  `router.refresh()` de `/es/agenda`): con el reparto, 16 avisos entre 1,5 y 6,0 s (promedio 3,5 s); **control** con
+  `AGENDA_SPREAD_MS = 0`, 16 avisos en 0,8 o 1,7 s (los de 1,7 s caen todos en el mismo milisegundo de cada segundo: Chrome alinea
+  sus temporizadores; no es del codigo). Los dos cambios del control se deshicieron con `git checkout` (sin cambios en los repos).
 
 ### BUG-592: Las pantallas del operador gastan el tope de 5 conexiones del primer admin del evento (RESUELTO EN C# 2026-12-05, M4d.2b)
 - **Severidad propuesta:** ALTA (con dos salas a la vez, la sexta pantalla queda sin tiempo real)
