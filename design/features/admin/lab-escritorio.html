@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es" data-tema="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab del Escritorio</title>
+<meta name="claude:search" content="Lab con tres direcciones para el Escritorio de un panel de administracion de eventos: cifras del evento, pendientes por atender y accesos de que quieres hacer. Se cambia entre las direcciones con pestañas y entre tema oscuro y claro. Parecido a un dashboard de inicio de un panel administrativo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+[data-tema=noir]{--bg:#0A0A0A;--bg1:#0E0E0E;--bg2:#141414;--card:rgba(255,255,255,.03);--card-hi:rgba(255,255,255,.05);--b:rgba(255,255,255,.06);--b-hi:rgba(255,255,255,.10);--t:#fff;--t2:rgba(255,255,255,.6);--t3:rgba(255,255,255,.4);--t4:rgba(255,255,255,.25);--ink:#fff;--ink-c:#101010;--aviso:#E8A93E;--sombra:none;--borde:1px solid var(--b);--barra:rgba(255,255,255,.08)}
+[data-tema=lux]{color-scheme:light;--bg:#F6F8FA;--bg1:#FAFBFC;--bg2:#F0F2F5;--card:#fff;--card-hi:#F6F8FA;--b:rgba(0,0,0,.08);--b-hi:rgba(0,0,0,.13);--t:#131417;--t2:#3A3B40;--t3:#5C5D63;--t4:#85868C;--ink:#1A1B1E;--ink-c:#fff;--aviso:#C2740A;--sombra:0 1px 2px rgba(0,0,0,.04),0 1px 3px rgba(0,0,0,.06);--borde:1px solid transparent;--barra:rgba(0,0,0,.07)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 Urbanist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Urbanist,sans-serif;margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+svg{display:block}
+
+/* barra del lab */
+.lab{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:12px max(16px,env(safe-area-inset-left,0px));background:var(--bg1);border-bottom:1px solid var(--b)}
+.lab h1{font-size:17px;font-weight:800}
+.lab p{margin:2px 0 0;color:var(--t3);font-size:13px}
+.grupo{display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--bg2)}
+.grupo button{min-height:40px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--t2);font-weight:600;cursor:pointer}
+.grupo button[aria-pressed=true]{background:var(--ink);color:var(--ink-c)}
+.grupo button:focus-visible,.tarea:focus-visible,.fila:focus-visible,.pend a:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.mandos{display:flex;flex-wrap:wrap;gap:10px}
+.nota{padding:14px max(16px,env(safe-area-inset-left,0px)) 0;color:var(--t2);font-size:14px;max-width:900px}
+.nota b{color:var(--t)}
+
+/* marco del panel */
+.marco{display:grid;grid-template-columns:240px minmax(0,1fr);margin:14px max(16px,env(safe-area-inset-left,0px)) 40px;border-radius:14px;overflow:hidden;border:var(--borde);box-shadow:var(--sombra);background:var(--bg);min-height:760px}
+.menu{background:var(--bg1);border-right:1px solid var(--b);padding:18px 14px}
+.marca{font-family:"Plus Jakarta Sans";font-weight:800;font-size:14px;color:var(--t2);padding:4px 10px 18px}
+.menu small{display:block;color:var(--t4);font-size:13px;font-weight:600;padding:14px 10px 6px}
+.menu span{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--t2);font-size:14px}
+.menu span svg{width:16px;height:16px;color:var(--t4)}
+.menu span.activo{background:var(--ink);color:var(--ink-c);font-weight:600}
+.menu span.activo svg{color:var(--ink-c)}
+.cuerpo{padding:clamp(20px,3vw,40px)}
+.ruta{color:var(--t3);font-size:13px;margin-bottom:6px}
+.cuerpo h2.titulo{font-size:clamp(26px,3vw,32px);font-weight:800;letter-spacing:-.5px;line-height:1.1}
+.sub{color:var(--t2);margin:6px 0 0}
+.sec{font-size:17px;font-weight:800;margin:32px 0 14px}
+@media(max-width:900px){.marco{grid-template-columns:minmax(0,1fr)}.menu{display:none}}
+
+/* piezas comunes */
+.caja{background:var(--card);border:var(--borde);box-shadow:var(--sombra);border-radius:12px}
+.icono{width:20px;height:20px;color:var(--t3)}
+.aviso{color:var(--aviso)}
+.cifra{font-family:"Plus Jakarta Sans";font-weight:800;font-size:34px;letter-spacing:-1px;line-height:1}
+.etq{color:var(--t3);font-size:14px;font-weight:600;margin-top:6px}
+
+/* A: como Filament */
+/* La fila no cambia de alto con pendientes: hay a lo sumo 3 lineas (una por tipo) y el alto ya las reserva. */
+.a-cifras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:186px;gap:12px;margin-top:28px}
+.a-cifras .caja{padding:20px}
+.pend{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.pend a{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--t);min-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pend a svg{width:15px;height:15px;flex:none}
+.pend a:hover{color:var(--t2)}
+.nada{color:var(--t3);font-size:14px;margin-top:8px}
+.a-tareas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tarea{display:block;padding:20px;transition:background .15s}
+.tarea:hover{background:var(--card-hi)}
+.tarea h3{font-size:16px;font-weight:700;margin-top:14px}
+.tarea p{margin:4px 0 0;color:var(--t3);font-size:14px}
+@media(max-width:1100px){.a-cifras{grid-template-columns:repeat(2,minmax(0,1fr))}.a-tareas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* B: cifras con contexto */
+.b-franja{display:grid;grid-template-columns:1.5fr 1fr 1fr;margin-top:28px}
+.b-franja>div{padding:22px 24px;border-left:1px solid var(--b)}
+.b-franja>div:first-child{border-left:0}
+.b-franja .cifra{font-size:40px}
+.de{font-family:"Plus Jakarta Sans";font-weight:700;font-size:20px;color:var(--t3);letter-spacing:-.3px}
+.barra{height:6px;border-radius:3px;background:var(--barra);margin-top:14px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--ink);border-radius:3px}
+.b-pend{margin-top:12px;padding:6px 0}
+.b-pend .cab{display:flex;align-items:center;gap:8px;padding:12px 20px 6px;font-weight:700}
+.b-pend .cab svg{width:18px;height:18px}
+.fila{display:flex;align-items:center;gap:14px;padding:12px 20px;border-top:1px solid var(--b);min-height:52px}
+.fila:first-of-type{border-top:0}
+.fila:hover{background:var(--card-hi)}
+.fila .n{font-family:"Plus Jakarta Sans";font-weight:800;font-size:18px;width:34px}
+.fila .txt{flex:1}
+.fila .txt small{display:block;color:var(--t3);font-size:13px}
+.fila .flecha{width:16px;height:16px;color:var(--t4)}
+.b-calma{display:flex;align-items:center;gap:10px;margin-top:12px;padding:16px 20px;color:var(--t3)}
+.b-tareas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.b-tareas .fila{border-top:1px solid var(--b);padding:14px 4px}
+.b-tareas .fila .icono{flex:none}
+@media(max-width:1000px){.b-franja{grid-template-columns:minmax(0,1fr)}.b-franja>div{border-left:0;border-top:1px solid var(--b)}.b-franja>div:first-child{border-top:0}.b-tareas{grid-template-columns:minmax(0,1fr)}}
+
+/* C: lo de hoy primero */
+.c-rejilla{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin-top:28px;align-items:start}
+.c-hoy{padding:6px 0}
+.c-hoy .cab,.c-lado .cab{display:flex;justify-content:space-between;align-items:baseline;padding:14px 20px 8px}
+.c-hoy .cab h3,.c-lado .cab h3{font-size:16px;font-weight:800}
+.c-hoy .cab span{color:var(--t3);font-size:13px}
+.ses{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 20px;border-top:1px solid var(--b)}
+.ses .hora{font-family:"Plus Jakarta Sans";font-weight:700;font-size:15px}
+.ses .hora small{display:block;font-family:Urbanist;font-weight:500;color:var(--t3);font-size:13px}
+.ses b{font-weight:700}
+.ses p{margin:2px 0 0;color:var(--t3);font-size:13px}
+.ses .lugar{color:var(--t3);font-size:13px;text-align:right}
+.ses.ahora .hora{color:var(--t)}
+.ses.ahora{background:var(--card-hi)}
+.ses.paso{opacity:.55}
+.c-cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--b);border-radius:12px;overflow:hidden;border:var(--borde);box-shadow:var(--sombra)}
+.c-cifras>div{background:var(--bg);padding:16px 18px}
+[data-tema=lux] .c-cifras>div{background:#fff}
+.c-cifras .cifra{font-size:28px}
+.c-lado{display:grid;gap:16px}
+.c-tareas{padding:6px 0}
+.c-tareas .fila{padding:11px 20px}
+@media(max-width:1000px){.c-rejilla{grid-template-columns:minmax(0,1fr)}}
+
+.oculto{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="lab">
+  <div>
+    <h1>Lab del Escritorio</h1>
+    <p>El panel de EventOS. Tres direcciones: escoges una o mezclas.</p>
+  </div>
+  <div class="mandos">
+    <div class="grupo" role="group" aria-label="Dirección">
+      <button id="op-a" data-op="a" aria-pressed="true">A. Como Filament</button>
+      <button id="op-b" data-op="b" aria-pressed="false">B. Cifras con contexto</button>
+      <button id="op-c" data-op="c" aria-pressed="false">C. Lo de hoy primero</button>
+    </div>
+    <div class="grupo" role="group" aria-label="Tema">
+      <button id="t-noir" data-tema="noir" aria-pressed="true">Noir</button>
+      <button id="t-lux" data-tema="lux" aria-pressed="false">Lux</button>
+    </div>
+    <div class="grupo" role="group" aria-label="Pendientes">
+      <button id="p-si" data-pend="si" aria-pressed="true">Con pendientes</button>
+      <button id="p-no" data-pend="no" aria-pressed="false">Sin pendientes</button>
+    </div>
+  </div>
+</header>
+
+<p class="nota" id="nota"></p>
+
+<div class="marco">
+  <nav class="menu" id="menu"></nav>
+  <main class="cuerpo">
+    <div class="ruta">Escritorio</div>
+    <h2 class="titulo">Summit Empresarial 2026</h2>
+    <p class="sub" id="sub"></p>
+    <div id="vista"></div>
+  </main>
+</div>
+
+<script>
+{
+const I = {
+  casa:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  mega:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>',
+  gente:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/>',
+  cuad:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  pincel:'<path d="M14 4l6 6-8.5 8.5a3 3 0 0 1-2.1.9H5v-4.4a3 3 0 0 1 .9-2.1z"/><path d="M11 7l6 6"/>',
+  adm:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.5v.01"/>',
+  flecha:'<path d="M9 6l6 6-6 6"/>',
+  ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>',
+  llave:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  sobre:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'
+};
+const svg = (n, c = 'icono') => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+const menu = [
+  ['', [['Escritorio','casa',1]]],
+  ['Contenido', [['Agenda','cal'],['Speakers','gente'],['Sponsors','cuad'],['Documentos','doc']]],
+  ['Personas', [['Asistentes','gente'],['Entrada','llave']]],
+  ['Comunicación', [['Anuncios','mega'],['Emails','sobre']]],
+  ['Experiencia', [['Identidad','pincel'],['Módulos','cuad']]]
+];
+document.getElementById('menu').innerHTML = '<div class="marca">EventOS</div>' + menu.map(([g, it]) =>
+  (g ? `<small>${g}</small>` : '') + it.map(([n, i, a]) => `<span class="${a ? 'activo' : ''}">${svg(i)}${n}</span>`).join('')).join('');
+
+const datos = { registrados: 72, llegaron: 44, sesionesHoy: 9 };
+const pendientes = [
+  { n: 3, txt: 'publicaciones por moderar', donde: 'Social, muro' },
+  { n: 5, txt: 'fotos por moderar', donde: 'Social, galería' },
+  { n: 1, txt: 'solicitud de soporte', donde: 'Soporte' }
+];
+const tareas = [
+  ['Cambiar logo o colores','Identidad del evento: marca, tema y pantallas.','pincel'],
+  ['Editar la agenda','Sesiones, horarios, speakers y salones.','cal'],
+  ['Enviar un anuncio','Les llega a todos por push y campana.','mega'],
+  ['Ver a los asistentes','Quién está registrado, quién llegó, sus perfiles.','gente'],
+  ['Módulos de la app','Qué ven los asistentes en su aplicación.','cuad']
+];
+const sesiones = [
+  ['8:00','8:45','Registro y cafe','Lobby',0,'paso'],
+  ['9:00','9:45','Apertura: el año de la IA aplicada','Auditorio principal','Carolina Restrepo','paso'],
+  ['10:00','10:50','Panel: banca abierta en Colombia','Auditorio principal','4 panelistas','ahora'],
+  ['10:00','10:50','Taller de datos para equipos comerciales','Sala 2','Andres Mejia',''],
+  ['11:15','12:00','Ciberseguridad para pymes','Sala 3','Laura Gomez',''],
+  ['12:00','13:30','Almuerzo y networking','Terraza',0,'']
+];
+
+const textos = {
+  a: '<b>A. Como Filament.</b> Lo que hoy tiene Filament, pasado al panel: 4 cifras en cajas y 5 accesos. Cambio frente a Filament: "Requieren acción" lista cada pendiente como enlace (en Filament ya lo hacía) y la fecha va sin el punto medio.',
+  b: '<b>B. Cifras con contexto.</b> Las cifras dicen una relación ("44 de 72 ya llegaron", con su barra) en vez de cuatro números sueltos. Los pendientes son filas que llevan a cada pantalla; si no hay, una línea tranquila. Los accesos pasan a una lista de dos columnas.',
+  c: '<b>C. Lo de hoy primero.</b> El día del evento manda la agenda de hoy: lo que está pasando, lo que sigue y en qué salón. Al lado, las cifras compactas, los pendientes y los accesos. Antes del evento, el bloque de hoy diría cuánto falta y la primera sesion.'
+};
+
+let op = 'a', conPend = true;
+
+const subtitulo = () => '4 al 8 de noviembre. El evento está en curso.';
+
+const pendLista = () => `<ul class="pend">${pendientes.map(p => `<li><a href="#" onclick="return false">${svg('adm','aviso')}${p.n} ${p.txt}</a></li>`).join('')}</ul>`;
+
+function vistaA() {
+  const total = conPend ? pendientes.reduce((s, p) => s + p.n, 0) : 0;
+  return `<div class="a-cifras">
+    <div class="caja"><div class="cifra">${datos.registrados}</div><div class="etq">Registrados</div></div>
+    <div class="caja"><div class="cifra">${datos.llegaron}</div><div class="etq">Ya llegaron</div></div>
+    <div class="caja"><div class="cifra">${datos.sesionesHoy}</div><div class="etq">Sesiones hoy</div></div>
+    <div class="caja"><div class="cifra">${total}</div><div class="etq">Requieren acción</div>${conPend ? pendLista() : '<div class="nada">Nada pendiente.</div>'}</div>
+  </div>
+  <h3 class="sec">¿Qué quieres hacer?</h3>
+  <div class="a-tareas">${tareas.map(([t, d, i]) => `<a class="caja tarea" href="#" onclick="return false">${svg(i)}<h3>${t}</h3><p>${d}</p></a>`).join('')}</div>`;
+}
+
+function vistaB() {
+  const pct = Math.round(datos.llegaron / datos.registrados * 100);
+  const pend = conPend
+    ? `<div class="caja b-pend"><div class="cab">${svg('adm','aviso')}Por atender</div>${pendientes.map(p => `<a class="fila" href="#" onclick="return false"><span class="n">${p.n}</span><span class="txt">${p.txt}<small>${p.donde}</small></span>${svg('flecha','flecha')}</a>`).join('')}</div>`
+    : `<div class="caja b-calma">${svg('ok')}Nada por atender. Las publicaciones, las fotos y el soporte están al día.</div>`;
+  return `<div class="caja b-franja">
+    <div><div><span class="cifra">${datos.llegaron}</span> <span class="de">de ${datos.registrados}</span></div><div class="etq">ya llegaron (${pct} %)</div><div class="barra"><i style="width:${pct}%"></i></div></div>
+    <div><div class="cifra">${datos.registrados - datos.llegaron}</div><div class="etq">registrados que no han llegado</div></div>
+    <div><div class="cifra">${datos.sesionesHoy}</div><div class="etq">sesiones hoy, 3 ya pasaron</div></div>
+  </div>
+  ${pend}
+  <h3 class="sec">¿Qué quieres hacer?</h3>
+  <div class="b-tareas">${tareas.map(([t, d, i]) => `<a class="fila" href="#" onclick="return false">${svg(i)}<span class="txt">${t}<small>${d}</small></span>${svg('flecha','flecha')}</a>`).join('')}</div>`;
+}
+
+function vistaC() {
+  const pend = conPend
+    ? `<div class="caja c-tareas"><div class="cab"><h3>Por atender</h3></div>${pendientes.map(p => `<a class="fila" href="#" onclick="return false">${svg('adm','aviso')}<span class="txt">${p.n} ${p.txt}</span>${svg('flecha','flecha')}</a>`).join('')}</div>`
+    : '';
+  return `<div class="c-rejilla">
+    <div class="caja c-hoy">
+      <div class="cab"><h3>Hoy en la agenda</h3><span>${datos.sesionesHoy} sesiones</span></div>
+      ${sesiones.map(([h, f, t, l, q, e]) => `<div class="ses ${e}"><div class="hora">${h}<small>${e === 'ahora' ? 'Ahora' : 'a ' + f}</small></div><div><b>${t}</b>${q ? `<p>${q}</p>` : ''}</div><div class="lugar">${l}</div></div>`).join('')}
+    </div>
+    <div class="c-lado">
+      <div class="c-cifras">
+        <div><div class="cifra">${datos.registrados}</div><div class="etq">Registrados</div></div>
+        <div><div class="cifra">${datos.llegaron}</div><div class="etq">Ya llegaron</div></div>
+      </div>
+      ${pend}
+      <div class="caja c-tareas"><div class="cab"><h3>¿Qué quieres hacer?</h3></div>${tareas.map(([t, d, i]) => `<a class="fila" href="#" onclick="return false">${svg(i)}<span class="txt">${t}</span>${svg('flecha','flecha')}</a>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+const vistas = { a: vistaA, b: vistaB, c: vistaC };
+function pintar() {
+  document.getElementById('sub').textContent = subtitulo();
+  document.getElementById('vista').innerHTML = vistas[op]();
+  document.getElementById('nota').innerHTML = textos[op] + ' Datos de ejemplo.';
+  for (const b of document.querySelectorAll('[data-op]')) b.setAttribute('aria-pressed', b.dataset.op === op);
+  for (const b of document.querySelectorAll('[data-pend]')) b.setAttribute('aria-pressed', (b.dataset.pend === 'si') === conPend);
+}
+
+for (const b of document.querySelectorAll('[data-op]')) b.addEventListener('click', () => { op = b.dataset.op; location.hash = op; pintar(); });
+for (const b of document.querySelectorAll('[data-pend]')) b.addEventListener('click', () => { conPend = b.dataset.pend === 'si'; pintar(); });
+for (const b of document.querySelectorAll('[data-tema]')) b.addEventListener('click', () => {
+  document.documentElement.dataset.tema = b.dataset.tema;
+  for (const x of document.querySelectorAll('[data-tema]')) if (x.tagName === 'BUTTON') x.setAttribute('aria-pressed', x === b);
+});
+const h = location.hash.slice(1);
+if (vistas[h]) op = h;
+pintar();
+}
+</script>
+</body>
+</html>

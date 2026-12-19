@@ -5,6 +5,18 @@
 
 ## 2026-12-19 — faltas del panel (sesion 85)
 
+### BUG-642: Cuatro e2e del panel fallan en local sin relacion con el Escritorio (ABIERTO 2026-12-19, visto en la e2e)
+- **Severidad propuesta:** MEDIA hasta saber si alguna es del producto (la de Modulos podria serlo)
+- **Que pasa:** la e2e completa del panel con `E2E_NEXT=start` dio 94 de 99; cuatro fallan IGUAL con el trabajo del Escritorio guardado
+  aparte (mismo commit `8150357`, control hecho), asi que vienen de antes:
+  1. `premios-ganados.spec` "sin manage-events": CANJE1 sale "Vencido" y la prueba espera "Sin reclamar". Parece la trampa de BUG-625
+     (el mundo sembrado vive el 2026-12-06 y la prueba corre con el reloj real).
+  2. `que-le-paso.spec` "desde la fila": no aparece el grupo "Ganó puntos 3 veces" en la historia. Sospecha: la misma trampa de fechas.
+  3. `modulos.spec`: tras apagar Agenda y recargar, el interruptor sale encendido. **Puede ser del producto** (el guardado al instante).
+  4. `listas-como-filament.spec` "Sesiones cabe a 1440 px": la tabla sobra 3 px (BUG-575 de vuelta).
+- Ademas, `identidad.spec` "destacados" fallo una vez en la corrida completa y paso sola al repetirla: conteo 1 (regla de las intermitentes).
+- **Sigue:** investigar cada una con su control; la 3 primero.
+
 ### BUG-641: La e2e de Anuncios esperaba "Programado" en un anuncio fechado el 2026-12-06 (RESUELTO 2026-12-19, visto en la e2e)
 - **Severidad propuesta:** BAJA (solo pruebas; el producto hace lo correcto)
 - **Que pasa:** `e2e-admin/anuncios.spec.ts` "crear un borrador..." pedia que "Bienvenidos" saliera "Programado"; el seeder lo fecha el
