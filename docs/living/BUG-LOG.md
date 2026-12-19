@@ -3,6 +3,16 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-19 — faltas del panel (sesion 85)
+
+### BUG-641: La e2e de Anuncios esperaba "Programado" en un anuncio fechado el 2026-12-06 (RESUELTO 2026-12-19, visto en la e2e)
+- **Severidad propuesta:** BAJA (solo pruebas; el producto hace lo correcto)
+- **Que pasa:** `e2e-admin/anuncios.spec.ts` "crear un borrador..." pedia que "Bienvenidos" saliera "Programado"; el seeder lo fecha el
+  dia del evento (2026-12-06) y la e2e corre con el reloj real: desde el 7 de diciembre sale "Publicado" y la prueba falla siempre.
+  Es la misma trampa de BUG-625 (el mundo sembrado vive el 2026-12-06).
+- **Arreglado en:** la prueba espera "Publicado" (una fecha pasada no vuelve a ser futura). Control: la misma corrida antes del
+  cambio, en rojo con "Received: Bienvenidos Publicado 06/12/2026 08:00".
+
 ## 2026-12-16 — las rutas que seguian en PHP (sesion 82, noche)
 
 ### BUG-640: "Asistire presencialmente" guardaba la fecha del favorito en UTC y no en hora de Bogota (RESUELTO 2026-12-16, visto en el codigo)
@@ -808,7 +818,7 @@
   la marca vuelve arriba antes del paso 5 y las capturas de los 22 capitulos se sacaron otra vez (tambien llevan BUG-573 y 575).
 - **Prueba:** la misma revision: `pnpm ayuda:revisar` 22/22 en local; antes 8 rojas, las mismas que en el MSI (control).
 
-### BUG-577: La primera prueba de una corrida de e2e-admin falla en frio y pasa sola (ABIERTO 2026-11-25)
+### BUG-577: La primera prueba de una corrida de e2e-admin falla en frio y pasa sola (CAUSA HALLADA 2026-12-19: `next dev` en frio; en local, `E2E_NEXT=start`)
 - **Severidad propuesta:** BAJA (solo pruebas; el producto no cambia)
 - **Que pasa:** en una corrida de 8 archivos (`listas-como-filament marco sesiones agenda asistentes staff emails anuncios`),
   la primera prueba, `agenda.spec` "tracks: crear, editar, ordenar y borrar", fallo a los 26,5 s en un `toBeVisible` (espera de
@@ -816,6 +826,12 @@
   primera visita). No es BUG-524 (cerrado: Hangfire en el reinicio).
 - **Conteo (regla de Kamilo 2026-11-04: a la tercera se investiga la causa, no se repite la corrida):**
   1. 2026-11-25 (sesion 43): `agenda.spec` "tracks", primera de la corrida.
+  2. 2026-12-19 (sesion 85): `asistentes.spec` "lista", primera de la corrida: 30 s cumplidos esperando la descarga del exporte.
+  3. 2026-12-19 (sesion 85): `asistentes.spec` "importar", primera de la corrida: 30 s cumplidos esperando la descarga de la plantilla
+     (la ruta de descarga compila en su primera visita); el resto 6/6.
+- **Investigado (tercer caso, 2026-12-19):** la misma corrida con `E2E_NEXT=start` (`next build` y `next start`, como el runner) paso
+  7/7, "importar" en 23,1 s. Causa: la compilacion en frio de `next dev` en la primera visita de cada pagina y cada ruta de descarga;
+  no es del producto. Arreglo: en local, la e2e del panel se corre con `E2E_NEXT=start` cuando cuenta como evidencia.
 - **Al tercer caso:** ver si es la compilacion en frio de `next dev` (el runner usa `next build`, BUG-545) y, si lo es, calentar las
   rutas antes de la primera prueba o correr local con `E2E_NEXT=start`, con su control.
 
