@@ -53,9 +53,8 @@ Lo que se deja listo:
 - [ ] Repos en `main` y en verde: runner del MSI de C#, CI y revision de la Ayuda de la webapp. Los commits que se suben, anotados.
 - [ ] Los secretos, todos nuevos (paso 2 de la lista), en el gestor de claves. **Los internos ya generados (2026-12-20)** en
       `C:\Users\Kasproduction\.eventos-montaje-secretos.env` (solo el usuario de Kamilo; pasarlos al gestor y borrar el archivo):
-      `App__Key`, `App__QrSecret`, los dos secretos internos, el par VAPID nuevo y `MAGIC_LINK_SECRET`. Faltan los de afuera: `APP_KEY`, `APP_QR_SECRET`, `SOCKET_INTERNAL_SECRET`,
-      `WEBAPP_INTERNAL_SECRET`, un par VAPID nuevo, Resend, R2, MySQL, Redis, `MAGIC_LINK_SECRET`, Sentry y las llaves reales de
-      Turnstile.
+      `App__Key`, `App__QrSecret`, los dos secretos internos, el par VAPID nuevo y `MAGIC_LINK_SECRET`. Faltan los de afuera (los pone Kamilo):
+      Resend, R2, MySQL, Valkey, Sentry y las llaves reales de Turnstile; y el correo del `mailto:` de VAPID.
 - [ ] **Las llaves de despliegue** (Kamilo 2026-12-20): una llave de **solo lectura por repositorio**, creada para el montaje y
       **borrada al destruirlo**; nunca el token personal de Kamilo en un servidor. Van dos repos: `eventos-api-dotnet` (nodos api y
       sockets: se clona y se publica en el nodo, por eso `deploy.sh` instala ahi `dotnet-sdk-10.0`) y `eventos-web` (nodos web).
