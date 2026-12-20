@@ -24,7 +24,7 @@ Verificar en el panel de DigitalOcean (la pagina de precios no lo dice; anotar a
 - [ ] Si un droplet **apagado** se sigue cobrando. Estimado: si; solo deja de cobrar al destruirlo.
 - [ ] El tope de droplets de la cuenta: el montaje A pide 8 droplets y 2 bases a la vez.
 - [ ] El costo con lo verificado. Precios de la pagina (2026-12-19): se cobra por segundo con minimo de 60 s y tope mensual.
-      Montaje A ~0,56 USD por hora (~13,5 por dia, ~41 los tres dias); droplet del mes `s-2vcpu-4gb` 24 USD al mes; subido a
+      Montaje A ~0,56 USD por hora, un solo dia de unas 10 a 12 horas (~6 a 7 USD; decisiones.md 2026-12-20); droplet del mes `s-2vcpu-4gb` 24 USD al mes; subido a
       `s-4vcpu-8gb` 0,07143 USD por hora.
 
 Ensayo de los roles con C# en el MSI (lo que el montaje A estrena; el ensayo del 2026-12-18 fue todo en una maquina):
@@ -60,7 +60,7 @@ Lo que se deja listo:
       preparar datos nodos deploy codigo lb probar caida` (unos 30 minutos). Al terminar, `apagar` (o `borrar`). El de una maquina
       (`ensayo-despliegue-msi.sh`) era con PHP y ya no aplica.
 
-## Montaje A: medicion en el combo (dos o tres dias, despues se destruye)
+## Montaje A: medicion en el combo (un solo dia, despues se destruye)
 
 Para que: las cifras para cotizar salen del montaje que se vende (STACK-PRODUCCION §0: un droplet solo es demo y no se cotiza). Es el
 Nivel 1 medido el 2026-08-17 y 18, pasado a C#: ni Node ni PHP. Es tambien la medicion unica del sistema final (M2.10.1, M3.5.2,
@@ -79,7 +79,10 @@ M4f.1 y M5.2.5, decisiones.md 2026-12-20).
 **El hub vive dentro de la Api:** cada despliegue de la Api corta las conexiones de tiempo real. Para medir no estorba; **se separa de
 la Api antes del primer evento real** (ARQUITECTURA, tiempo real).
 
-**Dia 1, instalar y probar:**
+**Un solo dia** (Kamilo 2026-12-20): se prende en la manana y se destruye en la noche; no queda prendido de noche. El combo completo, con
+standby y dos nodos por rol. Si algo se alarga, se destruye igual y se vuelve a montar otro dia (`deploy.sh`: menos de una hora).
+
+**Primero, instalar y probar** (unas 2 a 3 horas con el Humo y el Simulacro):
 
 | Paso | Que | Como se sabe que quedo |
 |---|---|---|
@@ -92,7 +95,7 @@ la Api antes del primer evento real** (ARQUITECTURA, tiempo real).
 | 7 | **Humo** (abajo), los 10 minutos completos. Si un punto falla, no se sigue | |
 | 8 | **Simulacro de evento** (abajo), con los cinco roles y sus aparatos. Tambien es la prueba de Cloudflare, R2, Resend, Turnstile real y Sentry | |
 
-**Dia 2 (y 3 si hace falta), medir.** Las mediciones necesitan un evento: el del Simulacro sirve.
+**Despues, el mismo dia, medir** (unas 4 a 6 horas). Las mediciones necesitan un evento: el del Simulacro sirve.
 
 - [ ] P.3: punto de partida con `tests/load/entrar-por-la-puerta.js`.
 - [ ] M2.10.1 y M4f.1: la medicion de los hitos 1 y 3 con los k6 de agosto (M4f.1 incluye las 29 escrituras de 4b,
