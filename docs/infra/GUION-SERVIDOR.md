@@ -28,11 +28,12 @@ Verificar en el panel de DigitalOcean (la pagina de precios no lo dice; anotar a
 
 Ensayo de los roles con C# en el MSI (lo que el montaje A estrena; el ensayo del 2026-12-18 fue todo en una maquina):
 
-- [ ] `deploy.sh` por rol con C#: **api** (nginx, la Api de C# y PHP-FPM mientras viva Filament), **web** (Next) y **sockets** (la Api de
+- [x] `deploy.sh` por rol con C#: **api** (nginx, la Api de C# y PHP-FPM mientras viva Filament), **web** (Next) y **sockets** (la Api de
       C# como hub de tiempo real, el Worker liviano, el Worker pesado con Chromium, Horizon y el scheduler de PHP).
-- [ ] Cada rol en su maquina, con MySQL y Redis aparte (como los administrados) y un nginx de balanceador delante (`lb-nginx.conf`).
-- [ ] El Humo contra ese montaje y una caida a proposito de un nodo de cada rol.
-- [ ] Lo que falle se corrige en `deploy.sh` y en la lista de despliegue, y se anota abajo en "Lo que dejo el ensayo".
+- [x] Cada rol en su maquina, con MySQL y Redis aparte (como los administrados) y un nginx de balanceador delante (`lb-nginx.conf`).
+- [x] Lo que se ve por el balanceador y una caida a proposito de un nodo de cada rol (2026-12-19, abajo). El Humo completo con
+      aparatos queda para el montaje A: en el ensayo no hay dominio real ni correo.
+- [x] Lo que fallo se corrigio en `deploy.sh` y se anota abajo en "Lo que dejo el ensayo de roles".
 
 Lo que se deja listo:
 
@@ -249,3 +250,24 @@ Objetivo: el sistema final sin PHP ni Node en el droplet del montaje B.
 - Camino limpio (fase `limpia`): 184 migraciones, la de `cruce` y `eventos:instalar` dejan 1 usuario, 0 eventos y 38 plantillas; el
   superadmin activa el 2FA en el panel nuevo en el primer ingreso.
 - La linea "Worker en modo" solo sale con el nivel de registro por defecto. Horizon sigue prendido mientras viva Filament.
+
+## Lo que dejo el ensayo de roles (2026-12-19)
+
+`eventos-api-dotnet/scripts/ensayo-roles-msi.sh`: contenedores de Ubuntu 24.04 con systemd, uno por maquina, con `deploy.sh` tal cual; MySQL
+8.4 con TLS obligatorio, Valkey 8 con TLS y clave, SeaweedFS (S3) en lugar de R2 y nginx de balanceador. Seis nodos (2 api, 2 web, 2
+sockets). Para repetirlo: `scripts/ensayo-roles-msi.sh preparar datos nodos deploy codigo lb probar` (unos 25 minutos; con dos por rol,
+`NODOS="api-1 api-2 web-1 web-2 sockets-1 sockets-2"` y `caida`). Quedo apagado; `borrar` lo quita todo.
+
+- `deploy.sh` no instalaba C# en ningun rol (BUG-645): ahora la Api en api y sockets, los dos Workers en sockets, `/etc/eventos/csharp.env`.
+- El backend pide PHP 8.4.1 o mas y Ubuntu 24.04 trae 8.3.6 (BUG-646): `deploy.sh` instala 8.4 del PPA de ondrej.
+- `fs.file-max` se bajaba (fuera); `libatomic1` hace falta para el Chromium del Worker pesado; nginx 1.24 de Ubuntu no conoce `http2 on;`
+  (en el balanceador va `listen 443 ssl http2`).
+- C# contra MySQL con TLS: `SslMode=VerifyCA;SslCa=/etc/ssl/eventos/do-ca.crt` (no estaba escrito en ningun lado). `VerifyFull` fallo con
+  un certificado que si nombra al host: revisarlo con la CA real de DigitalOcean.
+- Con varias maquinas R2 es obligatorio: sin R2 un exporte queda en el disco de un nodo y el enlace lo sirve otro.
+- `pm2 startup` es necesario para que la webapp vuelva sola al reiniciar el nodo (esta en las instrucciones de `deploy.sh`).
+- Resultado: por el balanceador la API es C#, `/admin/login` es PHP, el hub acepta el WebSocket (101), `/internal` pide el secreto (401 sin
+  el, 200 con el); Api sana en los cuatro nodos que la llevan, los dos Workers y Horizon activos en sockets, cero errores de C#. Apagando de
+  golpe api-1, web-1 y sockets-1 (uno a la vez) todo siguio respondiendo; los tres volvieron solos al prenderlos.
+- Sin probar aqui (va al montaje A): el Humo con aparatos, el correo, Cloudflare, R2 real, un exporte de punta a punta con el Worker pesado
+  y el recap con Chromium.

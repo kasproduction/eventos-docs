@@ -5,6 +5,16 @@
 
 ## 2026-12-19 — faltas del panel (sesion 85)
 
+### BUG-646: El backend no se instala con el PHP de Ubuntu 24.04: el composer.lock pide PHP 8.4.1 (RESUELTO 2026-12-19, visto en el ensayo de roles)
+- **Severidad propuesta:** CRITICA (en el servidor nuevo `composer install` falla y PHP no arranca: ni Filament ni lo poco que queda de PHP)
+- **Que pasa:** desde Laravel 12.70 (backend `dac3429`, 2026-10-21) el lock trae Symfony 8, que pide PHP 8.4.1 o mas; `deploy.sh` instalaba
+  `php8.3` de Ubuntu 24.04, que es el 8.3.6 (ademas anterior al 8.3.36 que pide la lista por BUG-457). Laragon y el MSI corren 8.4, y el
+  ensayo del 2026-12-18 instalo con `--ignore-platform-reqs`: nadie lo vio.
+- **Arreglo:** `deploy.sh` instala PHP 8.4 del PPA de ondrej (lo que ya usa el MSI y lo que la lista proponia si apt traia uno viejo) en
+  api, sockets y todo; rutas y servicios de FPM en 8.4. En el ensayo: PHP 8.4.28, composer, migraciones y Filament en verde.
+- **Patron:** un ensayo con `--ignore-platform-reqs` o con la maquina de siempre no prueba la instalacion: el ensayo de roles parte de
+  Ubuntu limpio y corre `deploy.sh` tal cual.
+
 ### BUG-645: deploy.sh no instalaba C# en ningun rol y bajaba fs.file-max (RESUELTO 2026-12-19, visto en el ensayo de roles)
 - **Severidad propuesta:** ALTA (el montaje A del servidor no habria tenido la Api ni los Workers de C# en ningun nodo)
 - **Que pasa:** (1) el encabezado de `docs/infra/deploy.sh` decia que el rol `sockets` lleva la Api de C#, pero el script no instalaba

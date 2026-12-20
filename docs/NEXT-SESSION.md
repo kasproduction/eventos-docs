@@ -23,6 +23,10 @@
 - **Hecho:** Bloqueos en Asistentes (C# `87cd025`, web `8150357`), buscador en 4 listas y subir arrastrando (web `8150357`), el
   Escritorio (C# `0443024`, web `0d38ded`); a COMPLETADO. BUG-643 (cruzada del ciclo de la sesion, backend `d76c763`) y BUG-644
   (capturas de la Ayuda) resueltos, cada uno con su control. `GUION-SERVIDOR.md` rehecho con los dos montajes y "Antes de prender" con casillas.
+- **Ensayo de roles en el MSI** (`eventos-api-dotnet/scripts/ensayo-roles-msi.sh`, 6 nodos en contenedores de Ubuntu 24.04 con
+  `deploy.sh` tal cual): verde, con la caida de un nodo por rol. Destapo BUG-645 (`deploy.sh` sin C#) y BUG-646 (PHP 8.4, critico);
+  el resto en `GUION-SERVIDOR.md`, "Lo que dejo el ensayo de roles". Mientras corria, dos procesos de compilacion de .NET heredaron el
+  candado del MSI y no lo soltaban: la CI de la webapp se cancelo por tope de tiempo (relanzada).
 - **Abierto:** BUG-642 (4 e2e del panel que ya fallaban; la de Modulos puede ser del producto).
 - **Errores mios:** la sesion de la mañana subio sin mirar la revision "ayuda" del MSI (BUG-644) y no cerro en los documentos.
 - **Sigue:** la sesion de servidor 1 con `GUION-SERVIDOR.md`; antes, "Antes de prender" (costo por hora, dominio, superadmin,
@@ -909,8 +913,9 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 > El guion de las dos sesiones de servidor: `docs/infra/GUION-SERVIDOR.md`.
 
 1. **Maquinas nuevas con `deploy.sh`** (Ubuntu 24.04 limpio, el rol que toque) y el parche de PHP2Shell (BUG-457,
-   CVE-2026-109618/9): el `php8.3` instalado tiene que ser 8.3.36 o mas (`php -v`; si apt da uno anterior, el PPA de ondrej), y la
-   imagen del worker de PHP (`php:8.3-cli-alpine`) con el parche. `TRUSTED_PROXIES` como lo dice `deploy.sh` (la IP publica de la
+   CVE-2026-109618/9): **PHP 8.4 del PPA de ondrej**, que `deploy.sh` instala desde el ensayo de roles (BUG-646: el backend pide 8.4.1
+   o mas y Ubuntu 24.04 trae 8.3.6; `php -v` tiene que decir 8.4). La imagen del worker de PHP (`php:8.3-cli-alpine`) ya no va: los
+   Workers son de C#. `TRUSTED_PROXIES` como lo dice `deploy.sh` (la IP publica de la
    maquina y los rangos de Cloudflare), nunca copiado de otra maquina.
 2. **Secretos en el `.env` real**, todos NUEVOS (nunca en git; los que faltan caen a `change_this_secret_in_production`): `APP_KEY`
    (`php artisan key:generate`; el mismo valor en C#: `App__Key`), `APP_QR_SECRET` (`openssl rand -hex 32`), `SOCKET_INTERNAL_SECRET`

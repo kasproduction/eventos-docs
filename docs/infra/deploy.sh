@@ -98,14 +98,23 @@ ufw --force enable >/dev/null
 # 2. Paquetes
 # ─────────────────────────────────────────────────────────────────────────
 echo "[2/8] Paquetes del rol $ROL..."
+# PHP 8.4 del PPA de ondrej (ensayo de roles 2026-12-19): el composer.lock del backend pide PHP 8.4.1 o mas desde Laravel 12.70
+# (Symfony 8), y el php8.3 de Ubuntu 24.04 es el 8.3.6, que ademas es anterior al 8.3.36 que pide la lista (BUG-457). El MSI y
+# Laragon ya corren 8.4.
+if es todo,api,sockets; then
+  apt-get update -qq && apt-get install -y -qq software-properties-common >/dev/null
+  add-apt-repository -y ppa:ondrej/php >/dev/null 2>&1
+fi
 apt-get update -qq
 PAQ="nginx git unzip curl jq"
-PHP_EXT="php8.3-cli php8.3-mysql php8.3-redis php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip php8.3-gd php8.3-intl php8.3-bcmath"
-es todo    && PAQ="$PAQ mysql-server redis-server certbot python3-certbot-nginx php8.3-fpm $PHP_EXT"
-es api     && PAQ="$PAQ php8.3-fpm $PHP_EXT"
+PHP_EXT="php8.4-cli php8.4-mysql php8.4-redis php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip php8.4-gd php8.4-intl php8.4-bcmath"
+es todo    && PAQ="$PAQ mysql-server redis-server certbot python3-certbot-nginx php8.4-fpm $PHP_EXT"
+es api     && PAQ="$PAQ php8.4-fpm $PHP_EXT"
 es sockets && PAQ="$PAQ $PHP_EXT"          # Horizon y el scheduler son PHP-CLI, sin FPM
 # C#: el runtime de ASP.NET Core 10 viene en noble-updates de Ubuntu (paso 7 de la lista: 10.0.15 o mas).
 es todo,api,sockets && PAQ="$PAQ aspnetcore-runtime-10.0"
+# libatomic1: la pide el Node que trae Playwright para instalar Chromium del Worker pesado (ensayo de roles 2026-12-19).
+es todo,sockets && PAQ="$PAQ libatomic1"
 apt-get install -y -qq $PAQ >/dev/null
 
 # Node en TODOS los roles: web y sockets lo corren; api lo necesita para
@@ -163,7 +172,7 @@ EOF
 # -e: sin parar por una clave que el sistema no tenga (en un contenedor no esta netdev_max_backlog; en un droplet si).
 sysctl -e -p /etc/sysctl.d/99-eventos.conf >/dev/null
 printf '* soft nofile 65535\n* hard nofile 65535\nroot soft nofile 65535\nroot hard nofile 65535\n' > /etc/security/limits.d/99-eventos.conf
-for svc in nginx php8.3-fpm; do
+for svc in nginx php8.4-fpm; do
   mkdir -p /etc/systemd/system/$svc.service.d
   printf '[Service]\nLimitNOFILE=65535\n' > /etc/systemd/system/$svc.service.d/limits.conf
 done
@@ -174,7 +183,7 @@ if es todo,api; then
 RAM_GB=$(awk '/MemTotal/ {printf "%d", $2/1024/1024 + 0.5}' /proc/meminfo)
 FPM_MAX=$(( RAM_GB * 7 )); [ "$FPM_MAX" -gt 60 ] && FPM_MAX=60; [ "$FPM_MAX" -lt 12 ] && FPM_MAX=12
 FPM_START=$(( FPM_MAX / 5 )); FPM_MIN=$(( FPM_MAX / 8 )); FPM_SPARE=$(( FPM_MAX * 2 / 5 ))
-P=/etc/php/8.3/fpm/pool.d/www.conf
+P=/etc/php/8.4/fpm/pool.d/www.conf
 sed -i "s/^pm = .*/pm = dynamic/;s/^pm.max_children = .*/pm.max_children = $FPM_MAX/;s/^pm.start_servers = .*/pm.start_servers = $FPM_START/;s/^pm.min_spare_servers = .*/pm.min_spare_servers = $FPM_MIN/;s/^pm.max_spare_servers = .*/pm.max_spare_servers = $FPM_SPARE/" $P
 grep -q '^pm.max_requests' $P && sed -i 's/^pm.max_requests = .*/pm.max_requests = 500/' $P || echo 'pm.max_requests = 500' >> $P
 fi
@@ -185,13 +194,13 @@ fi
 # que PHP-FPM NUNCA vuelva a mirar los archivos. Subir codigo nuevo, o correr
 # config:cache / route:cache, NO TIENE NINGUN EFECTO hasta recargar FPM:
 #
-#     systemctl reload php8.3-fpm
+#     systemctl reload php8.4-fpm
 #
 # Pasa en silencio: el servidor sigue respondiendo 200 con la version vieja.
 # Se descubrio regenerando la cache de rutas y viendo 404 en rutas que
 # `route:list` sí mostraba.
 if es todo,api; then
-cat > /etc/php/8.3/fpm/conf.d/99-eventos-opcache.ini <<'EOF'
+cat > /etc/php/8.4/fpm/conf.d/99-eventos-opcache.ini <<'EOF'
 opcache.enable=1
 opcache.memory_consumption=256
 opcache.interned_strings_buffer=32
@@ -257,7 +266,7 @@ server {
     location = /robots.txt  { access_log off; log_not_found off; }
 
     location ~ \.php\$ {
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME \$realpath_root\$fastcgi_script_name;
         include fastcgi_params;
         fastcgi_read_timeout 120;
@@ -338,7 +347,7 @@ else
 echo "[6/8] Certificado de origen de Cloudflare instalado en /etc/ssl/eventos/."
 fi
 
-es todo,api && systemctl restart php8.3-fpm
+es todo,api && systemctl restart php8.4-fpm
 systemctl restart nginx
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -475,7 +484,11 @@ C# (roles api, sockets y todo). Publicado en tu maquina y subido como el resto:
   dotnet publish src/Worker -c Release -o /tmp/worker && tar -C /tmp/worker -cf - . | ssh root@IP "tar -xf - -C /var/www/worker"
 
   En el servidor: /etc/eventos/csharp.env (600) con las variables de la lista de despliegue (pasos 7 y 8; tabla en
-  docs/contratos/variables.md). Con varias maquinas, Almacen__R2__* es OBLIGATORIO: sin R2 el Worker pesado deja los
+  docs/contratos/variables.md). Contra el MySQL administrado, la cadena de C# verifica la CA como PHP:
+    ConnectionStrings__MySql=Server=<host privado>;Port=25060;Database=...;User=...;Password=...;SslMode=VerifyCA;SslCa=/etc/ssl/eventos/do-ca.crt
+  (VerifyFull fallo en el ensayo de roles con un certificado que si nombra al host: revisarlo con la CA real antes de usarlo.)
+  Redis: <host privado>:25061,ssl=true,user=default,password=...,abortConnect=false
+  Con varias maquinas, Almacen__R2__* es OBLIGATORIO: sin R2 el Worker pesado deja los
   exportes en su disco y el enlace lo sirve otro nodo (404).
   Solo en sockets y todo, Chromium para el Worker pesado (recap):
     cd /var/www/worker && .playwright/node/linux-x64/node .playwright/package/cli.js install-deps chromium
