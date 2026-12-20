@@ -58,10 +58,15 @@ Lo que se deja listo:
 - [ ] Una cuenta de correo de prueba que reciba (para el Humo) y los aparatos del Simulacro cargados.
 - [x] Los scripts de carga al dia con SignalR (`hub.cjs`, M3.5.3) y ensayados en seco contra el C# del MSI (2026-12-19,
       `scripts/ensayo-carga-seco-msi.sh`): socket-load, e1, e4, el canario, evento-en-vivo, auth-security y e5 de punta a punta.
-- [ ] **La siembra de carga sin PHP en el servidor:** las personas sinteticas y sus tokens (`LoadTestAttendeeSeeder` y los tokens
-      `medicion-{id}` de `scripts/medir-cruce.sh`) son de PHP, que queda solo como herramienta de pruebas. Se corren desde la **maquina
-      de carga** (PHP y el backend de main ahi, nunca en un nodo medido) contra el MySQL administrado por la VPC, despues de crear el
-      evento del Simulacro. Ensayarlo antes contra el MySQL con TLS del ensayo de roles.
+- [x] **La siembra de carga sin PHP** (2026-12-20): `eventos-api-dotnet/scripts/sembrar-carga.sh <slug> <personas> <tokens.json>`, solo
+      bash y el cliente de MySQL con TLS (`--ssl-mode=VERIFY_CA`, la CA de DigitalOcean en `MYSQL_SSL_CA`); hace lo de
+      `LoadTestAttendeeSeeder` y deja el `tokens.json` de k6 con tokens al azar (los de `medir-cruce.sh` son fijos, adivinables con
+      dominio real). Ya no hace falta PHP ni el backend en la maquina de carga. Se corre desde la **maquina de carga** (nunca un nodo
+      medido) despues de crear y publicar el evento del Simulacro **en el panel** (asi nace con sus modulos). Ensayado en el MSI desde
+      afuera de los contenedores contra el MySQL con TLS obligatorio del ensayo de roles: 5.000 personas y tokens en menos de 1 s;
+      `auth/me` por el balanceador 200 con el primero y el ultimo, 401 con uno inventado; otra corrida no duplica a nadie y deja sin
+      valor los tokens viejos; controles: con otra CA, sin TLS y con un slug que no existe, no siembra. Al terminar el dia, borrar:
+      `DELETE FROM personal_access_tokens WHERE name LIKE 'carga-%'` y `DELETE FROM users WHERE email LIKE '%@loadtest.local'`.
 - [ ] **`ban-security-check.js`:** no usa un token de admin: prueba que un asistente **ya baneado** no pueda escribir en el chat. Lo
       prepara alguien del staff: banear a una de las personas sinteticas desde el panel (Asistentes, Bloqueos), y correr el script con
       su `TOKEN` (de `tokens.json`) y su `ATTENDEE_ID`. Sale verde con `CHAT_BANNED`.
