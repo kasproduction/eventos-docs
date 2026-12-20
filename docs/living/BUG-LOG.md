@@ -5,6 +5,19 @@
 
 ## 2026-12-20 — C# solo antes del servidor (sesion 86)
 
+### BUG-651: Los contratos contra C# salian rojos en el runner porque la suite de C# con base ensuciaba la base de referencia (RESUELTO 2026-12-20, visto en el runner 50603764982)
+- **Severidad propuesta:** MEDIA (solo pruebas, pero tapaba si los contratos de verdad estaban verdes)
+- **Que pasa:** la primera corrida con los 1.397 contratos (despues de BUG-650) dio ~45 rojos en las 5 tandas: enlace magico, ranking y
+  puntos, estadisticas del Data Center, premios, muro, salas. En `verificar.sh` la suite de C# con base (`Categoria=MySql`) corre contra
+  `eventos_contratos_base` justo antes de los contratos, y varias de sus pruebas escriben ahi (`SesionYClaveTest` borra los enlaces de
+  Iris; otras dejan puntos, canjes o fotos). C# copia esa base en cada reinicio, asi que los contratos veian otro mundo. Con la base
+  recien sembrada, en local, las mismas tandas salen verdes. Ademas el chequeo de BUG-650 "corrieron menos que nombres" daba rojo siempre:
+  las pruebas solo-php estan en la lista y contra C# salen omitidas a proposito.
+- **Arreglo:** `verificar.sh` vuelve a sembrar la base de referencia despues de la suite de C# con base (`sembrar_referencia`, ~1 min);
+  `contratos-en-tandas.sh` revisa nombre por nombre contra `pest --list-tests` (`scripts/contratos-que-faltan.php`, con control: un
+  nombre inventado sale como falta) en vez de contar las verdes.
+- **Patron:** dos suites que comparten una base: la que necesita el mundo intacto se siembra justo antes de correr.
+
 ### BUG-650: Los contratos contra C# corrian CERO pruebas en el runner desde principios de diciembre (RESUELTO 2026-12-20, visto al revisar el runner)
 - **Severidad propuesta:** ALTA (la red principal de C#: tres semanas sin probar nada contra los contratos, en verde)
 - **Que pasa:** `verificar.sh` armaba un solo `--filter` con toda `scripts/contratos-csharp.txt` (~74.000 caracteres). Pasado el tope de
