@@ -32,7 +32,9 @@
   los scripts); un `pkill -f` se mato a si mismo; `deploy.sh` quedo con un `EOF` de mas; `ExecuteSqlRawAsync` dejaba `{{evento}}` en una
   llave (atrapado por la revision del esquema).
 - **Despliegue:** la lista entera reescrita para C# solo (13 pasos).
-- **Sigue:** cerrar M5.0.1 a M5.0.6 con el runner; despues "Antes de prender" (dominio, superadmin, precios y tope de droplets en el panel,
+- **Cerrado al final:** M5.0.1 a M5.0.6 con el runner 50599186762 verde (antes dos rojos de pruebas: `ArchivosTest` esperaba la
+  miniatura en disco, y BUG-649 en `DosWorkersTest`). Roadmap 228/246.
+- **Sigue:** "Antes de prender" (dominio, superadmin, precios y tope de droplets en el panel,
   `doctl`, secretos, ensayar la siembra de carga desde una maquina aparte contra MySQL con TLS) y el montaje A.
 
 ## 2026-12-19 (sesion 85): las faltas del panel, BUG-643 y BUG-644, y el servidor decidido
