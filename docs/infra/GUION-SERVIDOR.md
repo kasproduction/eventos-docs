@@ -16,21 +16,54 @@
 Decisiones:
 
 - [x] Los dos montajes (decisiones.md 2026-12-19). Region de los dos: **nyc1** (STACK-PRODUCCION §1; DigitalOcean no tiene Sao Paulo).
-**Lo de Kamilo** (el sistema es solo C#; cada casilla dice el dato exacto que hace falta):
+**Lo de Kamilo** (revisado 2026-12-20 contra lo que quedo de agosto; los dos montajes y la prueba cerrada de Google Play van con
+`killjoy.pro`: es para pruebas, el dominio del producto se decide con el primer cliente, PENDIENTES §1, sueltos de infraestructura). Cada casilla dice el dato que
+hace falta. Ningun valor secreto pasa por el chat: las comprobaciones leen el secreto de un archivo y solo imprimen si esta vivo.
 
-- [ ] **El dominio:** el nombre (por ejemplo `cliente.com`) y que su DNS este en Cloudflare con acceso para crear los registros
-      `api.`, `app.` y `socket.` y el certificado de origen (`*.dominio`). Dato: el nombre del dominio.
-- [ ] **El superadmin:** `eventos instalar` pide tres cosas: el nombre de la organizacion, el nombre de la persona y su correo (uno
-      que reciba: le llegan los avisos de seguridad del staff). Dato: los tres.
-- [ ] **El tope de droplets de la cuenta:** en el panel de DigitalOcean, Settings, Team (o el aviso al crear un droplet). El montaje A
-      pide 8 droplets y 2 bases a la vez. Dato: el numero del tope.
-- [ ] **Precio 1, el nodo standby:** en Databases, Create, MySQL 1 vCPU / 2 GB con un nodo standby, y lo mismo en Valkey 2 GB. Dato: los
-      dos precios mensuales que muestra el formulario (estimado: el doble del nodo solo, ~61 y ~60 USD).
-- [ ] **Precio 2, el droplet apagado:** si DigitalOcean lo sigue cobrando (Billing o la documentacion de facturacion). Dato: si o no
-      (estimado: si; solo deja de cobrar al destruirlo). Con un solo dia de medicion importa poco: se destruye en la noche.
-- [ ] **El token temporal de DigitalOcean:** en API, Tokens, uno nuevo de lectura y escritura **con vencimiento corto** (el dia del
-      montaje); Kamilo lo pega en `! doctl auth init`, nunca en el chat. Dato: ninguno para Claude; solo que `doctl account get`
-      responda.
+Se reusa (listo; comprobar el dia del montaje que sigue vivo):
+
+- [x] **El dominio `killjoy.pro` en Cloudflare.** Visto el 2026-12-20: sus servidores de nombres son de Cloudflare (`cora` y `odin`).
+      `api.`, `app.` y `socket.` **ya existen** y apuntan a los droplets de agosto, que ya no son nuestros: el token de Cloudflare los
+      **cambia** (no los crea) a la IP del balanceador nuevo. Comprobar: `nslookup -type=NS killjoy.pro 1.1.1.1`.
+- [x] **Resend con el dominio verificado.** Visto el 2026-12-20: el registro DKIM (`resend._domainkey`) y el MX de `send.killjoy.pro`
+      siguen publicados. Falta la llave de API (no esta en el PC ni en el MSI): **la del gestor de claves si esta**; si no, una nueva en
+      Resend, API Keys (1 minuto, "Sending access" solo para `killjoy.pro`). Comprobar sin mostrarla, con la llave en un archivo de una linea:
+      `curl -s -H "Authorization: Bearer $(cat ~/resend.key)" https://api.resend.com/domains | grep -o '"name":"killjoy.pro","status":"[a-z]*"'`
+      (debe decir `verified`).
+- [x] **R2 con su bucket y `cdn.killjoy.pro`.** Visto el 2026-12-20: `cdn.killjoy.pro` contesta por Cloudflare. Faltan las llaves de
+      acceso (no estan en el PC ni en el MSI): **las del gestor si estan**; si no, R2, Manage API Tokens, una nueva "Object Read & Write"
+      solo para ese bucket. Comprobar sin mostrarlas (con `R2_ID`, `R2_SECRETO` y `R2_CUENTA` leidos de un archivo):
+      `AWS_ACCESS_KEY_ID=$R2_ID AWS_SECRET_ACCESS_KEY=$R2_SECRETO aws s3 ls s3://<bucket> --endpoint-url https://$R2_CUENTA.r2.cloudflarestorage.com --region auto | head -1`
+      (lista algo o nada; un error `InvalidAccessKeyId` o `AccessDenied` = llave muerta).
+- [x] **Sentry con sus proyectos** (el de C# aparte, decisiones.md 2026-10-25). Los DSN no son secretos: se copian del proyecto
+      (Settings, Client Keys). Comprobar: en Client Keys la llave dice **Enabled**; despues de prender, `eventos security-check` ya no
+      avisa de Sentry y un error a proposito aparece en el proyecto.
+- [?] **El certificado de origen de Cloudflare de agosto** (`*.killjoy.pro`, 15 años): no esta en el PC ni en el MSI. **Si esta en el
+      gestor** (`origin.pem` y `origin.key`), se reusa. Comprobar: `openssl x509 -in origin.pem -noout -subject -enddate` (dice
+      `*.killjoy.pro` y una fecha de 2041) y que la llave sea la del certificado:
+      `[ "$(openssl x509 -in origin.pem -noout -pubkey | sha256sum)" = "$(openssl pkey -in origin.key -pubout | sha256sum)" ] && echo pareja`.
+      Si no esta: SSL/TLS, Origin Server, Create Certificate (`*.killjoy.pro` y `killjoy.pro`, 15 años), y se guardan los dos archivos.
+- [x] **Los secretos internos**: nuevos, generados el 2026-12-20 (abajo, "Lo que se deja listo").
+
+Falta crear o renovar (solo Kamilo):
+
+- [ ] **El token temporal de DigitalOcean:** API, Tokens, uno nuevo de lectura y escritura que **venza el dia despues del montaje**;
+      Kamilo lo pega en `! doctl auth init`, nunca en el chat. Comprobar: `doctl account get` responde. **Viejos para borrar:** los dos
+      contextos de `doctl` de este PC (`default` y `web-evento`) tienen tokens que DigitalOcean ya rechaza (401, visto el 2026-12-20):
+      `doctl auth remove --context web-evento`; y en el panel (API, Tokens) borrar los tokens de agosto que sigan listados.
+- [ ] **El token temporal de Cloudflare:** My Profile, API Tokens, Custom token, con **Zone, DNS, Edit** y **Zone, Zone, Read**,
+      Zone Resources solo `killjoy.pro`, que venza el dia despues del montaje (y si se puede, filtrado a la IP del PC). Va en
+      `$HOME\.eventos-cloudflare.env` como `CLOUDFLARE_API_TOKEN=...`. Comprobar sin mostrarlo:
+      `curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | grep -o '"status":"[a-z]*"'`
+      (debe decir `active`). **Viejos para borrar:** en la misma pantalla, cualquier token de agosto que siga listado y nadie use.
+      Con el token solo de DNS, el modo **Full (strict)** y el certificado de origen (si hay que hacer uno) son a mano en el panel.
+- [ ] **Las llaves reales de Turnstile:** Turnstile, Add widget, para `app.killjoy.pro` (hoy van las de prueba, que aprueban a
+      cualquiera). Dos valores: la del sitio (no es secreta) y la secreta.
+- [ ] **El superadmin:** el nombre de la organizacion, el nombre de la persona y un correo que reciba (los avisos de seguridad del
+      staff). Ese mismo correo va en el `mailto:` de VAPID; Kamilo lo da al prender.
+- [ ] **El tope de droplets y los dos precios del standby:** con el token nuevo los saco yo (`doctl account get` da el tope; los precios,
+      del formulario o de la pagina). El montaje A pide 8 droplets (la maquina de carga incluida) y 2 bases a la vez.
+- [ ] **Una cuenta de correo de prueba que reciba** (para el Humo) y los aparatos del Simulacro cargados.
 
 - [ ] El costo con lo verificado. Precios de la pagina (2026-12-19): se cobra por segundo con minimo de 60 s y tope mensual.
       Montaje A ~0,56 USD por hora, un solo dia de unas 10 a 12 horas (~6 a 7 USD; decisiones.md 2026-12-20); droplet del mes `s-2vcpu-4gb` 24 USD al mes; subido a
@@ -49,17 +82,15 @@ Ensayo de los roles con C# en el MSI (lo que el montaje A estrena; el ensayo del
 
 Lo que se deja listo:
 
-- [ ] `! doctl auth init` con el token nuevo (P.0; lo corre Kamilo).
 - [ ] Repos en `main` y en verde: runner del MSI de C#, CI y revision de la Ayuda de la webapp. Los commits que se suben, anotados.
-- [ ] Los secretos, todos nuevos (paso 2 de la lista), en el gestor de claves. **Los internos ya generados (2026-12-20)** en
+- [x] **Los secretos internos, nuevos** (paso 2 de la lista), generados el 2026-12-20 en
       `C:\Users\Kasproduction\.eventos-montaje-secretos.env` (solo el usuario de Kamilo; pasarlos al gestor y borrar el archivo):
-      `App__Key`, `App__QrSecret`, los dos secretos internos, el par VAPID nuevo y `MAGIC_LINK_SECRET`. Faltan los de afuera (los pone Kamilo):
-      Resend, R2, MySQL, Valkey, Sentry y las llaves reales de Turnstile; y el correo del `mailto:` de VAPID.
+      `App__Key`, `App__QrSecret`, los dos secretos internos, el par VAPID nuevo y `MAGIC_LINK_SECRET`. Los de servicios de afuera
+      estan arriba, en "Lo de Kamilo"; las claves de MySQL y Valkey las da DigitalOcean al crear las bases.
 - [ ] **Las llaves de despliegue** (Kamilo 2026-12-20): una llave de **solo lectura por repositorio**, creada para el montaje y
       **borrada al destruirlo**; nunca el token personal de Kamilo en un servidor. Van dos repos: `eventos-api-dotnet` (nodos api y
       sockets: se clona y se publica en el nodo, por eso `deploy.sh` instala ahi `dotnet-sdk-10.0`) y `eventos-web` (nodos web).
       `eventos-backend` no va (sin PHP). Los comandos, abajo en "Llaves de despliegue".
-- [ ] Una cuenta de correo de prueba que reciba (para el Humo) y los aparatos del Simulacro cargados.
 - [x] Los scripts de carga al dia con SignalR (`hub.cjs`, M3.5.3) y ensayados en seco contra el C# del MSI (2026-12-19,
       `scripts/ensayo-carga-seco-msi.sh`): socket-load, e1, e4, el canario, evento-en-vivo, auth-security y e5 de punta a punta.
 - [x] **La siembra de carga sin PHP** (2026-12-20): `eventos-api-dotnet/scripts/sembrar-carga.sh <slug> <personas> <tokens.json>`, solo
@@ -167,6 +198,16 @@ standby y dos nodos por rol. Si algo se alarga, se destruye igual y se vuelve a 
 | 6 | La webapp en los dos nodos web, `nginx-api.conf` (solo C#) en los api y el balanceador | el Humo |
 | 7 | **Humo** (abajo), los 10 minutos completos. Si un punto falla, no se sigue | |
 | 8 | **Simulacro de evento** (abajo), con los cinco roles y sus aparatos. Tambien es la prueba de Cloudflare, R2, Resend, Turnstile real y Sentry | |
+
+**La carga va directo al balanceador, sin Cloudflare** (Kamilo 2026-12-20). El Humo y el Simulacro van por Cloudflare, el camino real.
+La maquina de carga no: son miles de pedidos desde una sola IP, Cloudflare los puede tomar como ataque y ademas cambiaria las cifras.
+
+| Que | Como queda |
+|---|---|
+| A que direccion pegan los scripts | A los nombres de siempre (`https://api.killjoy.pro/api/v1`, `https://socket.killjoy.pro`, `https://app.killjoy.pro`), pero en la maquina de carga `/etc/hosts` los manda a la **IP privada del balanceador** en la VPC: `<ip-privada-lb> api.killjoy.pro app.killjoy.pro socket.killjoy.pro`. Asi el nombre, el SNI y el certificado son los mismos que por Cloudflare y el balanceador no cambia. `tokens.json` sale de `sembrar-carga.sh` con `LOAD_BASE_URL=https://api.killjoy.pro/api/v1` y `LOAD_SOCKET_URL=https://socket.killjoy.pro`; `hub.cjs` y `ban-security-check.js` usan esos mismos nombres. |
+| Con que certificado | El balanceador sirve el **certificado de origen** (`origin.pem`, `*.killjoy.pro`), firmado por la CA de origen de Cloudflare, que no esta en el almacen publico. En la maquina de carga se instala esa CA (la RSA y la ECC de developers.cloudflare.com/ssl/origin-configuration/origin-ca, comparadas con la pagina) en `/usr/local/share/ca-certificates/` y `update-ca-certificates`: k6 la toma del sistema; Node necesita `NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/cloudflare-origin.crt` (las dos en un archivo). **Nunca** `insecureSkipTLSVerify` ni `-k`. |
+| Quien la deja entrar | El cortafuegos del balanceador abre 443 solo a los rangos de Cloudflare y a la VPC (la maquina de carga entra por la VPC); los nodos, solo a la VPC. |
+| Como se comprueba antes de medir | En la maquina de carga, `eventos-api-dotnet/scripts/carga-sin-cloudflare.sh killjoy.pro`: para `api.`, `app.` y `socket.` revisa que resuelvan a una IP privada, que el certificado se verifique y que la respuesta **no traiga `cf-ray`** ni `server: cloudflare`. Si falla, no se mide. Control: desde el PC (por Cloudflare) `curl -sI https://api.killjoy.pro/api/v1/version` si trae `cf-ray`. |
 
 **Despues, el mismo dia, medir** (unas 4 a 6 horas). Las mediciones necesitan un evento: el del Simulacro sirve.
 

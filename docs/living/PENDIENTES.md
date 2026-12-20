@@ -102,6 +102,7 @@ primer paso el dia que se prenda el servidor.
       prueba); precalentar (`SocketAuthCache.php:45`, `infra/DIAGNOSTICO-2026-08-02.md:267`)
 - [ ] Sentry: DSN de produccion y validacion (W.12 Fase C)
 - [ ] HTTP connection pool (viejo "Fixes pre-stress", `DISPONIBILIDAD-HA.md` seccion 11)
+- [ ] El dominio del producto: se decide con el primer cliente o la publicacion real; hasta entonces todo (los dos montajes y la prueba cerrada de Google Play) va con `killjoy.pro`, que es de pruebas. No frena nada (Kamilo 2026-12-20)
 
 ---
 
