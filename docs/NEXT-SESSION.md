@@ -36,6 +36,11 @@
   ese dia y se destruye en la noche (~6 a 7 USD); Valkey es el Redis administrado de DigitalOcean (mismo protocolo).
 - **Cerrado al final:** M5.0.1 a M5.0.6 con el runner 50599186762 verde (antes dos rojos de pruebas: `ArchivosTest` esperaba la
   miniatura en disco, y BUG-649 en `DosWorkersTest`). Roadmap 228/246.
+- **Despues del cierre (misma noche):** roadmap a 235/246 (M5.1.1, M5.1.2, M5.1.5 y M5.2.1 a M5.2.4 marcadas, hechas en M5.0);
+  BUG-650: los contratos contra C# corrian CERO pruebas desde principios de diciembre (filtro de Pest mas largo que el tope de PCRE);
+  arreglado con `scripts/contratos-en-tandas.sh` (C# `a13912c`); en local la primera tanda dio 298 en verde. **El runner 50603764982
+  (primera vez con los 1.397 contratos de verdad) quedo corriendo al cerrar: LO PRIMERO es ver su resultado** y, si hay contratos rojos,
+  arreglarlos antes de cualquier otra cosa. La lista de Kamilo para prender quedo en `GUION-SERVIDOR.md` ("Lo de Kamilo").
 - **Sigue:** "Antes de prender" (dominio, superadmin, precios y tope de droplets en el panel,
   `doctl`, secretos, ensayar la siembra de carga desde una maquina aparte contra MySQL con TLS) y el montaje A.
 
