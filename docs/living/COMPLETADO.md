@@ -8,6 +8,20 @@
 
 ---
 
+## 2026-12-20: C# solo antes del servidor (M5.0, decisiones 2026-12-20)
+
+- [x] **El esquema lo crea C#** (M5.0.1): migracion base de EF Core con diferencia cero contra Laravel (`scripts/esquema-base.sh`),
+  `eventos migrar` e `instalar`; no nacen las tablas que solo usaba Laravel ni `events.silent_disco_enabled` (M5.1.2, M5.1.5).
+- [x] **Comandos de mantenimiento en C#** (M5.0.2): `security-check` y `restablecer-dos-pasos`; en el servidor, el comando `eventos`.
+- [x] **Estaticos y rutas web** (M5.0.3): Mission Control, Event Pulse, `js/realtime` y el estilo de `/dc-embed` en `wwwroot`.
+- [x] **Despliegue sin PHP** (M5.0.4, M5.2.1 a M5.2.3 en local): `deploy.sh` y `proxy/nginx-api.conf` solo C#; BUG-647 (miniaturas a R2).
+- [x] **Pruebas y torre sin PHP** (M5.0.5): BUG-648; `verificar.sh` sin las fases de PHP ni las cruzadas.
+- [x] **Control** (M5.0.6): ensayo de roles en el MSI con 6 nodos sin PHP, verde con caidas y cero pedidos de PHP; runner 50599186762 y
+  CI y Ayuda de la webapp verdes. Antes, el mismo fin de semana: `deploy.sh` instala C# por rol (BUG-645) y el ensayo de roles con PHP.
+- Sobran por la decision: M4a.6, M4b.9, M4c.10, M4d.12 y M4e.9, la semana de espera y la segunda sesion de servidor.
+
+---
+
 ## 2026-12-19: las faltas del panel frente a Filament (decisiones 2026-12-18 y 2026-12-19)
 
 - [x] **Bloqueos en Asistentes**: `GET /api/admin/v1/events/{e}/attendees/bans` en C# (`87cd025`: el mas nuevo primero, estado

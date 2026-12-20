@@ -32,6 +32,8 @@
   los scripts); un `pkill -f` se mato a si mismo; `deploy.sh` quedo con un `EOF` de mas; `ExecuteSqlRawAsync` dejaba `{{evento}}` en una
   llave (atrapado por la revision del esquema).
 - **Despliegue:** la lista entera reescrita para C# solo (13 pasos).
+- **Decision al final (Kamilo):** el montaje A en **un solo dia** con el combo completo (standby y dos nodos por rol), todas las pruebas
+  ese dia y se destruye en la noche (~6 a 7 USD); Valkey es el Redis administrado de DigitalOcean (mismo protocolo).
 - **Cerrado al final:** M5.0.1 a M5.0.6 con el runner 50599186762 verde (antes dos rojos de pruebas: `ArchivosTest` esperaba la
   miniatura en disco, y BUG-649 en `DosWorkersTest`). Roadmap 228/246.
 - **Sigue:** "Antes de prender" (dominio, superadmin, precios y tope de droplets en el panel,
