@@ -16,13 +16,22 @@
 Decisiones:
 
 - [x] Los dos montajes (decisiones.md 2026-12-19). Region de los dos: **nyc1** (STACK-PRODUCCION §1; DigitalOcean no tiene Sao Paulo).
-- [ ] El dominio y quien es el superadmin (`eventos instalar` pide organizacion, nombre y correo).
+**Lo de Kamilo** (el sistema es solo C#; cada casilla dice el dato exacto que hace falta):
 
-Verificar en el panel de DigitalOcean (la pagina de precios no lo dice; anotar aqui lo que diga el panel):
+- [ ] **El dominio:** el nombre (por ejemplo `cliente.com`) y que su DNS este en Cloudflare con acceso para crear los registros
+      `api.`, `app.` y `socket.` y el certificado de origen (`*.dominio`). Dato: el nombre del dominio.
+- [ ] **El superadmin:** `eventos instalar` pide tres cosas: el nombre de la organizacion, el nombre de la persona y su correo (uno
+      que reciba: le llegan los avisos de seguridad del staff). Dato: los tres.
+- [ ] **El tope de droplets de la cuenta:** en el panel de DigitalOcean, Settings, Team (o el aviso al crear un droplet). El montaje A
+      pide 8 droplets y 2 bases a la vez. Dato: el numero del tope.
+- [ ] **Precio 1, el nodo standby:** en Databases, Create, MySQL 1 vCPU / 2 GB con un nodo standby, y lo mismo en Valkey 2 GB. Dato: los
+      dos precios mensuales que muestra el formulario (estimado: el doble del nodo solo, ~61 y ~60 USD).
+- [ ] **Precio 2, el droplet apagado:** si DigitalOcean lo sigue cobrando (Billing o la documentacion de facturacion). Dato: si o no
+      (estimado: si; solo deja de cobrar al destruirlo). Con un solo dia de medicion importa poco: se destruye en la noche.
+- [ ] **El token temporal de DigitalOcean:** en API, Tokens, uno nuevo de lectura y escritura **con vencimiento corto** (el dia del
+      montaje); Kamilo lo pega en `! doctl auth init`, nunca en el chat. Dato: ninguno para Claude; solo que `doctl account get`
+      responda.
 
-- [ ] El precio del **nodo standby** de MySQL y de Valkey. Estimado: un segundo nodo al mismo precio.
-- [ ] Si un droplet **apagado** se sigue cobrando. Estimado: si; solo deja de cobrar al destruirlo.
-- [ ] El tope de droplets de la cuenta: el montaje A pide 8 droplets y 2 bases a la vez.
 - [ ] El costo con lo verificado. Precios de la pagina (2026-12-19): se cobra por segundo con minimo de 60 s y tope mensual.
       Montaje A ~0,56 USD por hora, un solo dia de unas 10 a 12 horas (~6 a 7 USD; decisiones.md 2026-12-20); droplet del mes `s-2vcpu-4gb` 24 USD al mes; subido a
       `s-4vcpu-8gb` 0,07143 USD por hora.

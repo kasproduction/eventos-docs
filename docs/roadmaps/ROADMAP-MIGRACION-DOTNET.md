@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 228/246
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 235/246
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -756,7 +756,7 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 
 ---
 
-## Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 7/19
+## Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 14/19
 
 > **Decision 2026-12-20 (Kamilo):** sin clientes ni trafico real no hay de que devolverse: PHP no llega al servidor. El servidor ve
 > solo C# desde el primer dia (montaje A para medir, montaje B el mes; `infra/GUION-SERVIDOR.md`). PHP queda en local y en el MSI
@@ -773,18 +773,18 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [x] M5.0.5 Pruebas, runner, torre y alertas: las cruzadas se retiran (protegian la convivencia); contratos, siembras y tokens de carga siguen en PHP como herramienta; `verificar.sh` sin las fases de PHP de produccion; la torre y el respaldo sin PHP (M5.2.4) **[local]** — **Hecha en local 2026-12-20** (C# `f91ccfd`): la torre sin PHP (BUG-648), `verificar.sh` sin los contratos y la suite de PHP ni las cruzadas. Queda sin uso el codigo de convivencia de C# (`CacheDePhp`, el suscriptor de `eventos:invalidate`): se quita despues, no bloquea. **Cerrada 2026-12-20:** runner 50599186762 verde.
 - [x] M5.0.6 Control de la fase: la e2e completa y el ensayo de roles con cero pedidos contestados por PHP en el log de Nginx **[local]** — **Ensayo de roles: hecho 2026-12-20** (cero `php` en `eventos-api.log`). **Cerrada 2026-12-20:** runner de C# 50599186762 verde y la CI y la Ayuda de la webapp verdes (50594355878, 50594355876).
 
-### 5.1 Esquema y datos — 1/5
-- [ ] M5.1.1 EF Core toma el esquema: migracion inicial "baseline" que no cambia nada; la tabla `migrations` de Laravel queda como historia **[local]** — **Se hace en M5.0.1** (decisiones.md 2026-12-20).
-- [ ] M5.1.2 Tablas que solo usaba Laravel y se van: `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `sessions`, `telescope_*`, `pulse_*` (si se instalo) **[local]** — **Se resuelve en la migracion base (M5.0.1):** con el servidor limpio esas tablas no nacen; no hay respaldo que hacer.
+### 5.1 Esquema y datos — 4/5
+- [x] M5.1.1 EF Core toma el esquema: migracion inicial "baseline" que no cambia nada; la tabla `migrations` de Laravel queda como historia **[local]** — **Se hace en M5.0.1** (decisiones.md 2026-12-20). **Hecha 2026-12-20 en M5.0** (runner 50599186762).
+- [x] M5.1.2 Tablas que solo usaba Laravel y se van: `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `sessions`, `telescope_*`, `pulse_*` (si se instalo) **[local]** — **Se resuelve en la migracion base (M5.0.1):** con el servidor limpio esas tablas no nacen; no hay respaldo que hacer. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
 - [ ] M5.1.3 `personal_access_tokens` sigue igual (es el contrato de los clientes). Decidir si algun dia se pasa a JWT: fuera de este roadmap **[local]**
 - [x] M5.1.4 `encrypted` casts: re-cifrar `two_factor_secret` con DataProtection de .NET y retirar el descifrador de Laravel **[local]** — **Cerrada 2026-12-18 sin codigo (opcion A, la unica recomendada; decisiones.md 2026-12-18):** no se re-cifra. Las tres columnas cifradas (`users.two_factor_secret`, `organization_email_settings.password`, `staff_sessions.session_id`) siguen con el formato del cast `encrypted` (AES-256-CBC con HMAC y la `APP_KEY`, que pasa a ser solo `App:Key` de C#); C# ya lo lee y lo escribe desde M1.3.5 (`CifradoDeLaravel`, `CifradoDeLaravelTest`). Re-cifrar mientras PHP viva romperia el 2FA de Filament, y despues no da nada: es la misma fuerza de cifrado y DataProtection pediria un llavero respaldado nuevo. Al apagar PHP solo cambia el nombre de la clase (va con M5.3.1). Lo que no se puede perder: la `APP_KEY` en el respaldo de secretos.
-- [ ] M5.1.5 Columnas huerfanas que nadie lee y se van: `events.silent_disco_enabled` (Silent Disco funciona por `event_sessions.silent_disco_group_id`; decision de Kamilo 2026-11-05). Revisar que ningun cliente la lea **[local]** — **Se resuelve en la migracion base (M5.0.1):** la columna no nace.
+- [x] M5.1.5 Columnas huerfanas que nadie lee y se van: `events.silent_disco_enabled` (Silent Disco funciona por `event_sessions.silent_disco_group_id`; decision de Kamilo 2026-11-05). Revisar que ningun cliente la lea **[local]** — **Se resuelve en la migracion base (M5.0.1):** la columna no nace. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
 
-### 5.2 Infraestructura — 0/5
-- [ ] M5.2.1 Quitar el proxy por ruta: todo a C# salvo Next; `X-Backend` se queda **[local]** — en M5.0.4.
-- [ ] M5.2.2 Sin PHP-FPM, Horizon, el cron del scheduler ni Telescope; borrar el worker Docker de PHP **[local]** — en M5.0.4.
-- [ ] M5.2.3 Terraform y pipeline (B2) sin el rol PHP; `deploy.sh` despliega solo C# **[local]** — en M5.0.4.
-- [ ] M5.2.4 Respaldo (B4.2), alertas (B4.1, B4.4) y torre apuntando solo a C# **[local]** — en M5.0.5; las alertas se prenden en el montaje A.
+### 5.2 Infraestructura — 4/5
+- [x] M5.2.1 Quitar el proxy por ruta: todo a C# salvo Next; `X-Backend` se queda **[local]** — en M5.0.4. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
+- [x] M5.2.2 Sin PHP-FPM, Horizon, el cron del scheduler ni Telescope; borrar el worker Docker de PHP **[local]** — en M5.0.4. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
+- [x] M5.2.3 Terraform y pipeline (B2) sin el rol PHP; `deploy.sh` despliega solo C# **[local]** — en M5.0.4. **Hecha 2026-12-20 en M5.0** (runner 50599186762). Terraform y el pipeline (B2.2, B2.3) todavia no existen: nacen solo con C#.
+- [x] M5.2.4 Respaldo (B4.2), alertas (B4.1, B4.4) y torre apuntando solo a C# **[local]** — en M5.0.5; las alertas se prenden en el montaje A. **Hecha 2026-12-20 en M5.0** (runner 50599186762). La torre ya es solo C#; el respaldo y las alertas (B4.1, B4.2, B4.4) todavia no existen: nacen solo con C#, en el servidor.
 - [ ] M5.2.5 Bateria completa de `tests/load` contra el sistema final y actualizar el catalogo de niveles (`STACK-PRODUCCION.md`) con las cifras medidas **[servidor]** — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2 y M4f.1, en el montaje A.
 
 ### 5.3 Cierre — 0/3

@@ -537,6 +537,11 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 ## 11. DEUDA TECNICA
 
+- [ ] **Quitar el codigo de convivencia con PHP que quedo sin uso en C#** (Kamilo 2026-12-20, despues de M5.0): `CacheDePhp` (borra
+      llaves de la cache de PHP en Redis que ya nadie lee: un pedido de Redis de mas en cada escritura), el suscriptor de
+      `eventos:invalidate` (`SuscriptorDeInvalidaciones`: escucha avisos que mandaba PHP), las variables `Php__Cache__*` y lo que
+      dependa de eso. Con su prueba de que la cache de C# se sigue invalidando sola. No bloquea el servidor.
+
 - Hecho 2026-11-28: borrada la rama `feature/magic-link-auth` del backend en GitHub y en local (ya estaba unida a main, 0 commits sin unir).
 
 - [ ] **Corrida del MSI mas corta en cada push** (para un hueco, Kamilo 2026-11-25): el orden inverso de los contratos de PHP (SQLite, ~50 s) y la revision de la Ayuda del panel (~3 min) salen de la corrida de cada push de `verificar.sh` y pasan a una corrida diaria, o a correr solo cuando cambia lo suyo (los contratos o el sembrado de PHP para el orden inverso; el panel o la Ayuda para la Ayuda). Tiempos medidos en `NEXT-SESSION.md` (sesion 44). Cuidar que la diaria avise si sale roja (hoy el rojo se ve porque frena el push).

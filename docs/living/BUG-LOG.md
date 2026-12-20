@@ -5,6 +5,17 @@
 
 ## 2026-12-20 — C# solo antes del servidor (sesion 86)
 
+### BUG-650: Los contratos contra C# corrian CERO pruebas en el runner desde principios de diciembre (RESUELTO 2026-12-20, visto al revisar el runner)
+- **Severidad propuesta:** ALTA (la red principal de C#: tres semanas sin probar nada contra los contratos, en verde)
+- **Que pasa:** `verificar.sh` armaba un solo `--filter` con toda `scripts/contratos-csharp.txt` (~74.000 caracteres). Pasado el tope de
+  PCRE (entre 20.000 y 44.000 caracteres: con 400 lineas encontraba 402 pruebas, con 800 ninguna) `preg_match` falla, Pest dice "No
+  tests found" y sale con 0. Desde que la lista paso de ~700 lineas el paso salia verde sin correr nada; los 1.383 contratos que se veian
+  eran los de PHP contra PHP, que no prueban a C#. El 24 de noviembre ya corria solo 12.
+- **Arreglo:** `scripts/contratos-en-tandas.sh` (C# `a13912c`): tandas de 300; falla si una tanda no encuentra pruebas, si alguna falla
+  o si corren menos que los nombres de la lista. Lo usan `verificar.sh` y `contratos-contra-csharp.sh`. En local, la primera tanda: 298
+  en verde, 0 rojos; la lista completa corre en el runner.
+- **Patron:** una prueba que puede salir verde sin correr nada no es una red: contar lo que corrio contra lo que se esperaba.
+
 ### BUG-649: DosWorkersTest reventaba segun el orden de las clases: el registro global de Hangfire en un servidor de prueba cerrado (RESUELTO 2026-12-20, visto en el runner)
 - **Severidad propuesta:** BAJA (solo pruebas)
 - **Que pasa:** Hangfire guarda su registro de logs en un lugar global; el ultimo servidor de prueba de la Api lo deja apuntando a su
