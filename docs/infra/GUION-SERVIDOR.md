@@ -105,7 +105,8 @@ Lo que se deja listo:
 - [ ] **`ban-security-check.js`:** no usa un token de admin: prueba que un asistente **ya baneado** no pueda escribir en el chat. Lo
       prepara alguien del staff: banear a una de las personas sinteticas desde el panel (Asistentes, Bloqueos), y correr el script con
       su `TOKEN` (de `tokens.json`) y su `ATTENDEE_ID`. Sale verde con `CHAT_BANNED`.
-- [ ] El ensayo de roles otra vez si algo cambio: `NODOS="api-1 api-2 web-1 web-2 sockets-1 sockets-2" scripts/ensayo-roles-msi.sh
+- [x] **El ensayo de roles otra vez con el `deploy.sh` del SDK** (2026-12-20): verde (salida 0), SDK 10.0.116 y ASP.NET 10.0.16 en los seis
+      nodos, sin PHP, caidas verdes. Si algo vuelve a cambiar: `NODOS="api-1 api-2 web-1 web-2 sockets-1 sockets-2" scripts/ensayo-roles-msi.sh
       preparar datos nodos deploy codigo lb probar caida` (unos 30 minutos). Al terminar, `apagar` (o `borrar`). El de una maquina
       (`ensayo-despliegue-msi.sh`) era con PHP y ya no aplica.
 
@@ -207,7 +208,7 @@ La maquina de carga no: son miles de pedidos desde una sola IP, Cloudflare los p
 | A que direccion pegan los scripts | A los nombres de siempre (`https://api.killjoy.pro/api/v1`, `https://socket.killjoy.pro`, `https://app.killjoy.pro`), pero en la maquina de carga `/etc/hosts` los manda a la **IP privada del balanceador** en la VPC: `<ip-privada-lb> api.killjoy.pro app.killjoy.pro socket.killjoy.pro`. Asi el nombre, el SNI y el certificado son los mismos que por Cloudflare y el balanceador no cambia. `tokens.json` sale de `sembrar-carga.sh` con `LOAD_BASE_URL=https://api.killjoy.pro/api/v1` y `LOAD_SOCKET_URL=https://socket.killjoy.pro`; `hub.cjs` y `ban-security-check.js` usan esos mismos nombres. |
 | Con que certificado | El balanceador sirve el **certificado de origen** (`origin.pem`, `*.killjoy.pro`), firmado por la CA de origen de Cloudflare, que no esta en el almacen publico. En la maquina de carga se instala esa CA (la RSA y la ECC de developers.cloudflare.com/ssl/origin-configuration/origin-ca, comparadas con la pagina) en `/usr/local/share/ca-certificates/` y `update-ca-certificates`: k6 la toma del sistema; Node necesita `NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/cloudflare-origin.crt` (las dos en un archivo). **Nunca** `insecureSkipTLSVerify` ni `-k`. |
 | Quien la deja entrar | El cortafuegos del balanceador abre 443 solo a los rangos de Cloudflare y a la VPC (la maquina de carga entra por la VPC); los nodos, solo a la VPC. |
-| Como se comprueba antes de medir | En la maquina de carga, `eventos-api-dotnet/scripts/carga-sin-cloudflare.sh killjoy.pro`: para `api.`, `app.` y `socket.` revisa que resuelvan a una IP privada, que el certificado se verifique y que la respuesta **no traiga `cf-ray`** ni `server: cloudflare`. Si falla, no se mide. Control: desde el PC (por Cloudflare) `curl -sI https://api.killjoy.pro/api/v1/version` si trae `cf-ray`. |
+| Como se comprueba antes de medir | En la maquina de carga, `eventos-api-dotnet/scripts/carga-sin-cloudflare.sh killjoy.pro`: para `api.`, `app.` y `socket.` revisa que resuelvan a una IP privada, que el certificado se verifique y que la respuesta **no traiga `cf-ray`** ni `server: cloudflare`. Si falla, no se mide. Control: desde el PC (por Cloudflare) `curl -sI https://api.killjoy.pro/api/v1/version` si trae `cf-ray`. Probado el 2026-12-20: verde desde un contenedor en la red del ensayo de roles con la CA instalada; rojo sin la CA, con una IP publica y con una respuesta de Cloudflare (`cf-ray`). |
 
 **Despues, el mismo dia, medir** (unas 4 a 6 horas). Las mediciones necesitan un evento: el del Simulacro sirve.
 
