@@ -20,6 +20,9 @@
   URL siempre era `App:Url/storage/...`. Con una maquina andaba; con varias, el disco de un nodo no lo ve el otro.
 - **Arreglo:** con R2 configurado la miniatura va a R2 con la misma ruta y su URL sale del dominio publico de R2; sin R2, como antes
   (C# `1183f97`). **Control:** `MiniaturaDeSesionTest` sale roja con la URL de siempre.
+- **Es lo que ya decia decisiones.md 2026-10-29** ("cuando la ruta publica de sesiones pase a C#, las miniaturas pasan a R2"); la
+  forma cambia: `thumbnail_path` sigue guardando la ruta y la URL se arma con el dominio de R2 (no la URL completa), sin tocar la
+  validacion ni el contrato. `ArchivosTest` afirmaba el comportamiento viejo y salio rojo en el runner 50594352735: actualizada.
 - **Pendiente:** si la subida a R2 falla, el almacen cae al disco local y la URL apuntaria a R2 (el borde de siempre del almacen).
 
 ## 2026-12-19 — faltas del panel (sesion 85)
