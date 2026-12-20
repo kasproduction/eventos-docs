@@ -28,11 +28,14 @@
 # El puerto 443 se abre SOLO a los rangos de Cloudflare y a la red privada:
 # nadie le pega a un nodo directo, y nadie puede falsificar la IP del cliente.
 #
-#   todo     nginx + PHP-FPM + Next + socket + Horizon + MySQL + Redis locales (lo de siempre)
-#   api      nginx + PHP-FPM (Laravel) — lo que se multiplica al crecer
+#   todo     nginx + PHP-FPM + Next + la Api de C# + los dos Workers de C# + Horizon + MySQL + Redis locales
+#   api      nginx + la Api de C# (toda /api/v1 y el panel) + PHP-FPM (Filament y lo poco de PHP, mientras viva)
+#            — lo que se multiplica al crecer
 #   web      nginx + Next (pm2), escucha 3000 en la red privada para la invalidacion del marco
-#   sockets  nginx + la Api de C# con el hub de tiempo real + Horizon + cron del scheduler (PHP-CLI, sin FPM)
-#            (M3.5.3: Node y su pm2 ya no se instalan; el hub vive en la Api, ver eventos-api-dotnet)
+#   sockets  nginx + la Api de C# como hub de tiempo real + el Worker liviano y el pesado de C# (decisiones
+#            2026-12-19) + Horizon + cron del scheduler (PHP-CLI, sin FPM). Node ya no va en ningun rol (M3.5.3).
+#            El hub vive dentro de la Api: cada despliegue de la Api corta las conexiones; se separa antes del
+#            primer evento real (ARQUITECTURA, tiempo real).
 #
 # NO instala el codigo: los repos son privados. Al final imprime que falta.
 
@@ -61,7 +64,7 @@ echo
 # ─────────────────────────────────────────────────────────────────────────
 # 1. Sistema
 # ─────────────────────────────────────────────────────────────────────────
-echo "[1/7] Usuario, swap y cortafuegos..."
+echo "[1/8] Usuario, swap y cortafuegos..."
 export DEBIAN_FRONTEND=noninteractive
 
 id eventos >/dev/null 2>&1 || adduser --disabled-password --gecos "" eventos
@@ -94,13 +97,15 @@ ufw --force enable >/dev/null
 # ─────────────────────────────────────────────────────────────────────────
 # 2. Paquetes
 # ─────────────────────────────────────────────────────────────────────────
-echo "[2/7] Paquetes del rol $ROL..."
+echo "[2/8] Paquetes del rol $ROL..."
 apt-get update -qq
 PAQ="nginx git unzip curl jq"
 PHP_EXT="php8.3-cli php8.3-mysql php8.3-redis php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip php8.3-gd php8.3-intl php8.3-bcmath"
 es todo    && PAQ="$PAQ mysql-server redis-server certbot python3-certbot-nginx php8.3-fpm $PHP_EXT"
 es api     && PAQ="$PAQ php8.3-fpm $PHP_EXT"
 es sockets && PAQ="$PAQ $PHP_EXT"          # Horizon y el scheduler son PHP-CLI, sin FPM
+# C#: el runtime de ASP.NET Core 10 viene en noble-updates de Ubuntu (paso 7 de la lista: 10.0.15 o mas).
+es todo,api,sockets && PAQ="$PAQ aspnetcore-runtime-10.0"
 apt-get install -y -qq $PAQ >/dev/null
 
 # Node en TODOS los roles: web y sockets lo corren; api lo necesita para
@@ -117,7 +122,7 @@ fi
 # 3. Base de datos y Redis
 # ─────────────────────────────────────────────────────────────────────────
 if [ "$ROL" = todo ]; then
-echo "[3/7] MySQL y Redis con credenciales propias..."
+echo "[3/8] MySQL y Redis con credenciales propias..."
 DBPASS=$(openssl rand -base64 24 | tr -d '/+=' | head -c 30)
 REDISPASS=$(openssl rand -base64 24 | tr -d '/+=' | head -c 30)
 
@@ -136,7 +141,7 @@ systemctl restart redis-server
 printf 'MySQL  db=eventos_db  user=eventos_user  pass=%s\nRedis  pass=%s\n' "$DBPASS" "$REDISPASS" > /root/CREDENCIALES.txt
 chmod 600 /root/CREDENCIALES.txt
 else
-echo "[3/7] Sin MySQL ni Redis locales (rol $ROL): datos en los servicios administrados de la VPC."
+echo "[3/8] Sin MySQL ni Redis locales (rol $ROL): datos en los servicios administrados de la VPC."
 mkdir -p /etc/ssl/eventos
 cp /root/do-ca.crt /etc/ssl/eventos/do-ca.crt && chmod 644 /etc/ssl/eventos/do-ca.crt
 fi
@@ -144,7 +149,7 @@ fi
 # ─────────────────────────────────────────────────────────────────────────
 # 4. Limites del sistema — sin esto se mide un techo falso
 # ─────────────────────────────────────────────────────────────────────────
-echo "[4/7] Limites del sistema..."
+echo "[4/8] Limites del sistema..."
 cat > /etc/sysctl.d/99-eventos.conf <<'EOF'
 net.core.somaxconn = 65535
 net.core.netdev_max_backlog = 65535
@@ -152,9 +157,11 @@ net.ipv4.tcp_max_syn_backlog = 65535
 net.ipv4.ip_local_port_range = 10000 65535
 net.ipv4.tcp_tw_reuse = 1
 net.ipv4.tcp_fin_timeout = 15
-fs.file-max = 2097152
 EOF
-sysctl -p /etc/sysctl.d/99-eventos.conf >/dev/null
+# fs.file-max ya no se fija: en Ubuntu 24.04 viene en 9223372036854775807 y el 2097152 de antes lo BAJABA (ensayo de
+# roles 2026-12-19). El tope que importa es el de cada proceso (nofile, abajo y en cada servicio).
+# -e: sin parar por una clave que el sistema no tenga (en un contenedor no esta netdev_max_backlog; en un droplet si).
+sysctl -e -p /etc/sysctl.d/99-eventos.conf >/dev/null
 printf '* soft nofile 65535\n* hard nofile 65535\nroot soft nofile 65535\nroot hard nofile 65535\n' > /etc/security/limits.d/99-eventos.conf
 for svc in nginx php8.3-fpm; do
   mkdir -p /etc/systemd/system/$svc.service.d
@@ -207,7 +214,7 @@ systemctl daemon-reload
 # ─────────────────────────────────────────────────────────────────────────
 # 5. nginx
 # ─────────────────────────────────────────────────────────────────────────
-echo "[5/7] nginx (rol $ROL)..."
+echo "[5/8] nginx (rol $ROL)..."
 mkdir -p /var/www/backend /var/www/web
 
 # Con ROL != todo los sitios escuchan 443 con el certificado de origen de
@@ -232,9 +239,9 @@ server {
     client_max_body_size 50M;
     add_header X-Content-Type-Options "nosniff";
 
-    # `index.html` y `\$uri/index.html` son OBLIGATORIOS: las SPA del backend
+    # "index.html" y "\$uri/index.html" son OBLIGATORIOS: las SPA del backend
     # (event-pulse, mission-control) se sirven como carpetas con index.html.
-    # Solo con `index index.php` nginx intenta listar el directorio y responde
+    # Solo con "index index.php" nginx intenta listar el directorio y responde
     # 403 — los tableros no cargan (verificado 2026-08-02).
     # Migracion a .NET (M1.5.1): reparto por ruta entre PHP y C#. Sin archivos en /etc/nginx/eventos/ (C# todavia no
     # desplegado) no incluye nada y todo sigue en PHP. Al desplegar C#: copiar eventos-api-dotnet/proxy/nginx-api.conf
@@ -322,13 +329,13 @@ nginx -t && systemctl reload nginx
 # 6. Certificados
 # ─────────────────────────────────────────────────────────────────────────
 if [ "$ROL" = todo ]; then
-echo "[6/7] Certificados SSL..."
+echo "[6/8] Certificados SSL..."
 certbot --nginx -d "$API" -d "$APP" -d "$SOCKET" \
   --non-interactive --agree-tos -m "$EMAIL_SSL" --redirect >/dev/null 2>&1 \
   && echo "     HTTPS listo" \
   || echo "     OJO: certbot fallo — ¿el DNS ya apunta aca? Reintentar despues."
 else
-echo "[6/7] Certificado de origen de Cloudflare instalado en /etc/ssl/eventos/."
+echo "[6/8] Certificado de origen de Cloudflare instalado en /etc/ssl/eventos/."
 fi
 
 es todo,api && systemctl restart php8.3-fpm
@@ -338,7 +345,7 @@ systemctl restart nginx
 # 7. Horizon
 # ─────────────────────────────────────────────────────────────────────────
 if es todo,sockets; then
-echo "[7/7] Servicio de colas y scheduler..."
+echo "[7/8] Servicio de colas y scheduler..."
 cat > /etc/systemd/system/horizon.service <<'EOF'
 [Unit]
 Description=Laravel Horizon
@@ -362,7 +369,47 @@ systemctl daemon-reload && systemctl enable horizon >/dev/null 2>&1
 echo '* * * * * www-data cd /var/www/backend && /usr/bin/php artisan schedule:run >/dev/null 2>&1' > /etc/cron.d/eventos-scheduler
 chmod 644 /etc/cron.d/eventos-scheduler
 else
-echo "[7/7] Sin Horizon en este rol."
+echo "[7/8] Sin Horizon en este rol."
+fi
+
+# ─────────────────────────────────────────────────────────────────────────
+# 8. C#: la Api (api, sockets, todo) y los dos Workers (sockets, todo)
+# ─────────────────────────────────────────────────────────────────────────
+if es todo,api,sockets; then
+echo "[8/8] Servicios de C# (quedan habilitados; arrancan cuando llegue el codigo)..."
+mkdir -p /var/www/api /var/www/worker /etc/eventos
+[ -f /etc/eventos/csharp.env ] || install -m 600 /dev/null /etc/eventos/csharp.env
+# $1 nombre, $2 carpeta, $3 dll, $4 una linea Environment= de mas (opcional)
+csharp_servicio() {
+cat > /etc/systemd/system/$1.service <<EOF
+[Unit]
+Description=EventOS $1
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=$2
+EnvironmentFile=/etc/eventos/csharp.env
+${4:+Environment=$4}
+ExecStart=/usr/bin/dotnet $2/$3
+Restart=always
+RestartSec=3
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+csharp_servicio eventos-api /var/www/api Api.dll "ASPNETCORE_URLS=http://127.0.0.1:8080"
+SERVICIOS=eventos-api
+if es todo,sockets; then
+  csharp_servicio eventos-worker-liviano /var/www/worker Worker.dll "Worker__Modo=liviano"
+  csharp_servicio eventos-worker-pesado /var/www/worker Worker.dll "Worker__Modo=pesado"
+  SERVICIOS="$SERVICIOS eventos-worker-liviano eventos-worker-pesado"
+fi
+systemctl daemon-reload && systemctl enable $SERVICIOS >/dev/null 2>&1
+else
+echo "[8/8] Sin C# en este rol."
 fi
 
 echo
@@ -420,6 +467,23 @@ Despues, en el servidor:
   pm2 start "pnpm start" --name eventos-web --time && pm2 save && pm2 startup systemd -u root --hp /root
 
   systemctl start horizon
+
+C# (roles api, sockets y todo). Publicado en tu maquina y subido como el resto:
+
+  cd eventos-api-dotnet
+  dotnet publish src/Api -c Release -o /tmp/api && tar -C /tmp/api -cf - . | ssh root@IP "tar -xf - -C /var/www/api"
+  dotnet publish src/Worker -c Release -o /tmp/worker && tar -C /tmp/worker -cf - . | ssh root@IP "tar -xf - -C /var/www/worker"
+
+  En el servidor: /etc/eventos/csharp.env (600) con las variables de la lista de despliegue (pasos 7 y 8; tabla en
+  docs/contratos/variables.md). Con varias maquinas, Almacen__R2__* es OBLIGATORIO: sin R2 el Worker pesado deja los
+  exportes en su disco y el enlace lo sirve otro nodo (404).
+  Solo en sockets y todo, Chromium para el Worker pesado (recap):
+    cd /var/www/worker && .playwright/node/linux-x64/node .playwright/package/cli.js install-deps chromium
+    sudo -u www-data .playwright/node/linux-x64/node .playwright/package/cli.js install chromium --only-shell
+  Solo en api y todo, el reparto por ruta de Nginx (eventos-api-dotnet/proxy):
+    nginx-api.conf a /etc/nginx/eventos/, eventos-log.conf y rutas-csharp.conf a /etc/nginx/conf.d/, nginx -t, reload
+  systemctl restart eventos-api (y en sockets y todo: eventos-worker-liviano eventos-worker-pesado)
+  curl -s 127.0.0.1:8080/api/v1/health    # todo ok
 
 VARIABLES QUE NO SE PUEDEN OLVIDAR (cada una costo una hora de depuracion):
 

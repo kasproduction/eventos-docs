@@ -5,6 +5,17 @@
 
 ## 2026-12-19 — faltas del panel (sesion 85)
 
+### BUG-645: deploy.sh no instalaba C# en ningun rol y bajaba fs.file-max (RESUELTO 2026-12-19, visto en el ensayo de roles)
+- **Severidad propuesta:** ALTA (el montaje A del servidor no habria tenido la Api ni los Workers de C# en ningun nodo)
+- **Que pasa:** (1) el encabezado de `docs/infra/deploy.sh` decia que el rol `sockets` lleva la Api de C#, pero el script no instalaba
+  .NET ni creaba servicios en ningun rol: el ensayo del 2026-12-18 fue en una maquina con un script propio y no lo vio. (2) fijaba
+  `fs.file-max = 2097152`, y en Ubuntu 24.04 viene en 9223372036854775807: lo bajaba.
+- **Arreglo:** `aspnetcore-runtime-10.0` (noble-updates) en api, sockets y todo; paso 8 con `eventos-api` (api, sockets, todo) y los
+  dos Workers (sockets, todo, decisiones 2026-12-19) con `/etc/eventos/csharp.env`; las instrucciones del codigo de C# al final (R2
+  obligatorio con varias maquinas: sin R2 el exporte queda en el disco de un nodo y el enlace lo sirve otro); `fs.file-max` fuera.
+- **Control:** el ensayo de roles en el MSI (`eventos-api-dotnet/scripts/ensayo-roles-msi.sh`) corre `deploy.sh` en contenedores de
+  Ubuntu 24.04 limpios, un rol por maquina.
+
 ### BUG-644: Las capturas de la Ayuda no se rehicieron con Bloqueos, arrastrar y el Escritorio (RESUELTO 2026-12-19, visto en el runner)
 - **Severidad propuesta:** BAJA (la Ayuda mostraba el panel de ayer; el producto estaba bien)
 - **Que pasa:** la revision "ayuda" del MSI fallo en los dos pushes de la webapp de hoy (50520173004 y 50523814930): 11 capitulos
