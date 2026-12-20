@@ -5,6 +5,14 @@
 
 ## 2026-12-20 — C# solo antes del servidor (sesion 86)
 
+### BUG-649: DosWorkersTest reventaba segun el orden de las clases: el registro global de Hangfire en un servidor de prueba cerrado (RESUELTO 2026-12-20, visto en el runner)
+- **Severidad propuesta:** BAJA (solo pruebas)
+- **Que pasa:** Hangfire guarda su registro de logs en un lugar global; el ultimo servidor de prueba de la Api lo deja apuntando a su
+  LoggerFactory. Si ese servidor ya se cerro cuando `DosWorkersTest` arma sus `BackgroundJobServer`, revienta con ObjectDisposedException.
+  Salio en el runner 50597177210 (las clases de prueba nuevas cambiaron el orden); en local no se reprodujo. Conteo 1.
+- **Arreglo:** la prueba arranca sus servidores con el registro de Hangfire limpio. **Control determinista:** una fabrica de logs cerrada
+  puesta a proposito; sin el arreglo sale el mismo ObjectDisposedException.
+
 ### BUG-648: La torre se quedaba sin MySQL en una instalacion nueva: consultaba failed_jobs (RESUELTO 2026-12-20, visto al quitar PHP)
 - **Severidad propuesta:** MEDIA (la torre de control sin la tarjeta de MySQL en el servidor nuevo; el producto andaba)
 - **Que pasa:** el vigilante de la torre contaba los fallidos de PHP en `failed_jobs`; esa tabla era de Laravel y no nace en la migracion
