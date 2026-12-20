@@ -5,6 +5,28 @@
 
 ## 2026-12-19 — faltas del panel (sesion 85)
 
+### BUG-644: Las capturas de la Ayuda no se rehicieron con Bloqueos, arrastrar y el Escritorio (RESUELTO 2026-12-19, visto en el runner)
+- **Severidad propuesta:** BAJA (la Ayuda mostraba el panel de ayer; el producto estaba bien)
+- **Que pasa:** la revision "ayuda" del MSI fallo en los dos pushes de la webapp de hoy (50520173004 y 50523814930): 11 capitulos
+  con la pantalla cambiada (la pestaña Bloqueos en Personas, "Tambien puedes arrastrarlo aqui" en las subidas, las cifras del
+  Escritorio). El commit `8150357` dice "Capturas de la Ayuda al dia", pero solo se rehicieron 2 pasos, y el del Escritorio no
+  capturo. Nadie miro el resultado de la revision tras subir. Conteo 1.
+- **Arreglo:** revisado el texto de los 11 capitulos (sigue siendo cierto: no nombran las pestañas, el texto de ayuda de las subidas ni
+  el contenido del Escritorio) y `pnpm ayuda:capturar` con `AYUDA_REVISADO` de los 11.
+- **Patron:** un cambio de pantalla del panel = `ayuda:capturar` en local antes de subir, y despues mirar las dos revisiones del MSI
+  (C# y "ayuda" de la webapp), no solo el CI.
+
+### BUG-643: La cruzada del ciclo de la sesion leia el ticket de Expo antes de que C# lo guardara (RESUELTO 2026-12-19, visto en el runner)
+- **Severidad propuesta:** BAJA (solo pruebas; el producto hace lo correcto)
+- **Que pasa:** `eventos-backend/tests/Cruzadas/CicloDeLaSesionTest.php:86` esperaba el aviso a Expo y enseguida leia `expo_ticket_id`;
+  C# (`PushConRegistro`) lo guarda cuando Expo contesta, un instante despues. A ratos la prueba lo veia vacio: runner 50522838470 rojo
+  (1 de 342 cruzadas), el anterior 50516153258 verde con el mismo codigo. Conteo 1.
+- **Arreglo:** la prueba espera el ticket hasta 15 s, como ya lo hacia `AnunciosTest` (backend `d76c763`).
+- **Control:** con 3 s de demora inyectada en `PushConRegistro` antes de guardar el ticket, la prueba vieja sale roja con el mismo error
+  del runner y la nueva verde; sin la demora, CicloDeLaSesion, Anuncios y RecibosDeExpo 9/9 contra C#.
+- **Patron:** una espera por el efecto visible (el mensaje a Expo) no garantiza el efecto siguiente (el ticket en la base): esperar el
+  dato que se lee.
+
 ### BUG-642: Cuatro e2e del panel fallan en local sin relacion con el Escritorio (ABIERTO 2026-12-19, visto en la e2e)
 - **Severidad propuesta:** MEDIA hasta saber si alguna es del producto (la de Modulos podria serlo)
 - **Que pasa:** la e2e completa del panel con `E2E_NEXT=start` dio 94 de 99; cuatro fallan IGUAL con el trabajo del Escritorio guardado

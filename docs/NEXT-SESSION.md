@@ -10,6 +10,24 @@
 
 ---
 
+## 2026-12-19 (sesion 85): las faltas del panel, BUG-643 y BUG-644, y el servidor decidido
+
+- **MSI:** se apaga en seco (5 cortes desde el 14 de diciembre, el ultimo el 18 a las 2:37; sin apagado ordenado, sin error del
+  kernel, temperatura bien): apunta a la luz, la regleta o la fuente. Sugerido a Kamilo: revisar la toma o una UPS, y en la BIOS
+  "Restore after AC Power Loss" en "Power On". Los servicios `claude-remoto` y `claude-proyecto@Prueba` del MSI (de otro proyecto) se
+  reinician cada 20 s sin sesion: no se tocaron.
+- **Decisiones (Kamilo, decisiones.md 2026-12-19):** el Escritorio con la opcion A del lab; el servidor es un solo droplet con todo
+  adentro por un mes (4 vCPU dedicada solo para medir, despues el mas chico, al final imagen y destruir); la app no se publica sin
+  cliente. Pendientes nuevos en PENDIENTES §8: la pantalla "No hay eventos activos" y el modo demo.
+- **Hecho:** Bloqueos en Asistentes (C# `87cd025`, web `8150357`), buscador en 4 listas y subir arrastrando (web `8150357`), el
+  Escritorio (C# `0443024`, web `0d38ded`); a COMPLETADO. BUG-643 (cruzada del ciclo de la sesion, backend `d76c763`) y BUG-644
+  (capturas de la Ayuda) resueltos, cada uno con su control. `GUION-SERVIDOR.md` con el droplet decidido (nace chico y se sube solo
+  CPU y RAM para medir: DigitalOcean no achica el disco).
+- **Abierto:** BUG-642 (4 e2e del panel que ya fallaban; la de Modulos puede ser del producto).
+- **Errores mios:** la sesion de la mañana subio sin mirar la revision "ayuda" del MSI (BUG-644) y no cerro en los documentos.
+- **Sigue:** la sesion de servidor 1 con `GUION-SERVIDOR.md`; antes, "Antes de prender" (costo por hora, dominio, superadmin,
+  `doctl auth init`, secretos) y, si Kamilo lo pone primero, la pantalla "No hay eventos activos".
+
 ## 2026-12-18 (sesion 84): fase 4 con su retro, M5.1.4, BUG-593 cerrado, pendientes de la app, ensayo del despliegue y guion de servidor
 
 - **MSI al arrancar:** runner 49931688838 (encuestas) verde; las mediciones de la sesion 83 habian corrido.

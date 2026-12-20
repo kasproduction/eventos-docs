@@ -13,9 +13,11 @@
 
 Decisiones que tienen que estar tomadas:
 
-1. **El nivel.** Nivel 0 (una maquina, `ROL=todo`) o Nivel 1 (roles separados, base y Redis administrados). Las mediciones de los
-   hitos (M2.10.1, M4f.1, M3.5.2) se hacen sobre el nivel que se vaya a vender.
-2. **Costo por hora** del nivel elegido, para saber cuanto cuesta cada hora de las sesiones.
+1. **El nivel: decidido (Kamilo, decisiones.md 2026-12-19).** Un solo droplet con todo adentro (Nivel 0, `ROL=todo`), por un mes:
+   4 vCPU dedicada solo mientras se mide (paso 4 de la sesion 1), despues se baja al mas chico que aguante la demo, y al cerrar el
+   mes imagen (snapshot) y destruir. Las mediciones de los hitos (M2.10.1, M4f.1, M3.5.2) quedan medidas en Nivel 0, no en el nivel
+   que se vende.
+2. **Costo por hora** de la 4 vCPU dedicada y del tamaño chico, para saber cuanto cuesta cada hora de las sesiones y el mes.
 3. **El dominio** y quien es el superadmin de la instalacion (`eventos:instalar` pide organizacion, nombre y correo).
 
 Lo que se deja listo:
@@ -40,7 +42,7 @@ hitos y las alertas puestas. Termina con el servidor en marcha una semana (la re
 
 | Paso | Que | Como se sabe que quedo |
 |---|---|---|
-| 1 | Maquinas nuevas con `deploy.sh` (Ubuntu 24.04), PHP 8.3.36 o mas | `php -v`, `nginx -t` |
+| 1 | El droplet en el tamaño chico (decisiones 2026-12-19), luego `deploy.sh` (Ubuntu 24.04), PHP 8.3.36 o mas | `php -v`, `nginx -t` |
 | 2 | Secretos nuevos en el `.env` real desde `.env.production.example` | `security:check` (paso 5) |
 | 3 | La base vacia y el respaldo programado | el usuario entra; el cron del respaldo |
 | 4 | 184 migraciones, la de `cruce` y `eventos:instalar` | 1 usuario, 0 eventos, 38 plantillas de correo |
@@ -58,7 +60,8 @@ hitos y las alertas puestas. Termina con el servidor en marcha una semana (la re
 **3. Simulacro de evento** (abajo), con los cinco roles y sus aparatos reales. Es tambien la prueba de lo que el ensayo no pudo ver:
 Cloudflare, R2, Resend, Turnstile real y Sentry (paso 15).
 
-**4. Medir**, con el sistema ya probado (las mediciones necesitan un evento: el del Simulacro sirve):
+**4. Medir**, con el sistema ya probado (las mediciones necesitan un evento: el del Simulacro sirve). Antes, subir el droplet a 4 vCPU
+dedicada, solo CPU y RAM, y repetir el Humo:
 
 - [ ] M1.2.5: la zona horaria del MySQL de produccion.
 - [ ] P.3: punto de partida con `tests/load/entrar-por-la-puerta.js`.
@@ -74,8 +77,14 @@ Cloudflare, R2, Resend, Turnstile real y Sentry (paso 15).
 - [ ] B4.2: el respaldo cifrado a R2 por cron, con una restauracion probada.
 - [ ] B1.3: `security:check` contra el `.env` real, en verde.
 
-**6. Antes de cerrar la sesion:** las cifras y los commits desplegados al roadmap; decidir si el servidor queda prendido la semana
-(es la red para devolver una ruta a PHP con `descruzar.sh`) o se apaga con snapshot y se prende en la sesion 2.
+**6. Antes de cerrar la sesion:** las cifras y los commits desplegados al roadmap. Con la medicion hecha, bajar el droplet al tamaño
+chico (`doctl compute droplet-action resize`, apagado unos minutos) y que el Humo pase otra vez. DigitalOcean no achica el disco: el
+droplet **nace en el tamaño chico** y para medir se sube a 4 vCPU dedicada **solo CPU y RAM** (sin `--resize-disk`); si naciera
+grande, no se podria bajar. Se
+queda prendido la semana: es la red para devolver una ruta a PHP con `descruzar.sh`.
+
+**Al cerrar el mes** (decisiones.md 2026-12-19): imagen del droplet (snapshot) y destruirlo. La app no se publica en tiendas sin
+cliente.
 
 ## Humo: 10 minutos despues de cada despliegue
 

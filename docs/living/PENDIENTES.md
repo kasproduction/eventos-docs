@@ -461,12 +461,14 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 ## 8. ADMIN Y MODULOS DEL ORGANIZADOR **[el panel de EventOS ya reemplazo a Filament (fase 2); lo que falta frente a Filament se decide al cerrar la fase 4 (roadmap, 4f)]**
 
-- [ ] **Lo que falta del panel frente a Filament (decidido por Kamilo 2026-12-18, decisiones.md; lab "Panel nuevo contra Filament").**
-      **Va DESPUES de los pendientes de la app, el ensayo del despliegue en el MSI y `GUION-SERVIDOR.md`.** Entran:
-      el Escritorio con cifras y "¿Que quieres hacer?" (con lab antes); la lista de Bloqueos en Asistentes; buscadores en
-      Anuncios, Push programadas, plantillas de Emails y Encuestas; subir archivos arrastrando con un solo componente (Speakers,
-      Sponsors, Anuncios, Slides, Destacados, Preguntas, Premios). Despues: el buscador global. No entran: la campana de
-      notificaciones y los iconos en las pestañas.
+- [ ] **El buscador global del panel** (decisiones 2026-12-18: despues de las faltas frente a Filament, que quedaron hechas el
+      2026-12-19, ver COMPLETADO). No entran: la campana de notificaciones y los iconos en las pestañas
+- [ ] **La pantalla "No hay eventos activos"** (Kamilo 2026-12-19). Con el servidor limpio (`eventos:instalar`: 0 eventos), lo que ve
+      quien abre la webapp o la app sin un evento publicado. Hoy no existe ese texto en la webapp ni en la app. Con lab antes; antes de
+      la sesion de servidor, porque es lo primero que se ve ahi
+- [ ] **El modo demo** (Kamilo 2026-12-19). Como mostrar EventOS a un posible cliente con el servidor limpio (sin la siembra demo, que
+      `security:check` bloquea). Falta decidir que es: un evento de muestra que se crea y se borra, otra instalacion, o el toggle
+      `?demo` de §4. Propuesta con su costo antes de codear
 
 > Tambien congelados (lista `pendientes-2026-10.md` §7, C1 a C3): renombrar "Highlights" a "Destacados", donde vive "Otorgar puntos manuales" y el toggle de Silent Disco. Las preguntas estan en `decisiones.md` (Abiertas, Producto) y el trabajo en el roadmap de la migracion (M2.8.1 y M2.8.3).
 

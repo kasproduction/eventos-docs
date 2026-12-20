@@ -8,6 +8,24 @@
 
 ---
 
+## 2026-12-19: las faltas del panel frente a Filament (decisiones 2026-12-18 y 2026-12-19)
+
+- [x] **Bloqueos en Asistentes**: `GET /api/admin/v1/events/{e}/attendees/bans` en C# (`87cd025`: el mas nuevo primero, estado
+  activo, vencido o levantado, quien baneo y quien levanto, busqueda y paginas; prueba con MySQL y control rojo) y la pestaña en el
+  panel (web `8150357`, con e2e).
+- [x] **Buscador en 4 listas** (Anuncios, Push programadas, plantillas de Emails, Encuestas): `BuscadorDeLaLista` filtra en la
+  pantalla sin contar tildes ni mayusculas (web `8150357`, vitest y control rojo).
+- [x] **Subir arrastrando** con un solo componente (`CampoDeArchivo`): aviso al pasar y el tipo que no sirve rechazado (web `8150357`,
+  e2e `subidas.spec` y control rojo).
+- [x] **El Escritorio "Como Filament"** (opcion A del lab `design/features/admin/lab-escritorio.html`, elegida por Kamilo):
+  `GET /api/admin/v1/events/{e}/desk` en C# (`0443024`: las cuentas de `Dashboard::getViewData`; cada pendiente sale solo si la
+  persona puede abrir su pantalla, Filament los mostraba a todos) y la pantalla con 4 cifras, "Requieren accion" y "¿Que quieres
+  hacer?" (web `0d38ded`; e2e `escritorio.spec` con control rojo: sin el alto fijo la fila crece con los pendientes).
+- Runners: C# 50516153258 verde y 50522838470 rojo solo por BUG-643 (cruzada, arreglada); CI de la webapp verde; la revision de la
+  Ayuda fallo en los dos pushes porque las capturas no se rehicieron (BUG-644).
+
+---
+
 ## 2026-12-18: ensayo del despliegue en el MSI y guion de las sesiones de servidor
 
 - [x] La lista "DESPLIEGUE PENDIENTE" ensayada de punta a punta en el MSI, aparte de lo que corre ahi (`eventos-api-dotnet`
