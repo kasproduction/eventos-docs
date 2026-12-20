@@ -1,0 +1,3 @@
+# Lo que corre en Linux va con fin de linea LF aunque se saque en Windows (deploy.sh se sube desde el PC al servidor).
+*.sh text eol=lf
+*.conf text eol=lf
