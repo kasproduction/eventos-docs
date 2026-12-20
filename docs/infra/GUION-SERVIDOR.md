@@ -3,19 +3,20 @@
 > Escrito el 2026-12-18 despues de ensayar el despliegue en el MSI (`eventos-api-dotnet/scripts/ensayo-despliegue-msi.sh`); rehecho
 > el 2026-12-19 con los dos montajes. Decisiones de Kamilo: todo lo de servidor junto, sin dejar maquinas prendidas de mas (2026-12-16);
 > el servidor se instala **limpio**, sin el snapshot de agosto (2026-12-18); **dos montajes** (2026-12-19): el combo para medir, dos o
-> tres dias, y un droplet chico el resto del mes. Este guion no repite la lista de despliegue: la ordena en el tiempo y dice que se
+> tres dias, y un droplet chico el resto del mes; **C# solo antes del servidor** (2026-12-20): PHP no llega al servidor, el servidor ve
+> solo C# desde el primer dia y no hay semana de espera ni sesion para apagar PHP. Este guion no repite la lista de despliegue: la ordena en el tiempo y dice que se
 > prueba, que se mide y cuando se apaga. El detalle de cada paso esta en `docs/NEXT-SESSION.md`, "DESPLIEGUE PENDIENTE". Nunca valores
 > de secretos aqui.
 >
-> Secciones: antes de prender, montaje A (medicion en el combo), montaje B (el droplet del mes), Humo, Simulacro de evento, entre la
-> instalacion y apagar PHP, apagar PHP, lo que dejo el ensayo.
+> Secciones: antes de prender, montaje A (medicion en el combo), montaje B (el droplet del mes), Humo, Simulacro de evento, lo que
+> dejaron los ensayos.
 
 ## Antes de prender (en local y en el MSI, sin costo)
 
 Decisiones:
 
 - [x] Los dos montajes (decisiones.md 2026-12-19). Region de los dos: **nyc1** (STACK-PRODUCCION §1; DigitalOcean no tiene Sao Paulo).
-- [ ] El dominio y quien es el superadmin (`eventos:instalar` pide organizacion, nombre y correo).
+- [ ] El dominio y quien es el superadmin (`eventos instalar` pide organizacion, nombre y correo).
 
 Verificar en el panel de DigitalOcean (la pagina de precios no lo dice; anotar aqui lo que diga el panel):
 
@@ -28,12 +29,14 @@ Verificar en el panel de DigitalOcean (la pagina de precios no lo dice; anotar a
 
 Ensayo de los roles con C# en el MSI (lo que el montaje A estrena; el ensayo del 2026-12-18 fue todo en una maquina):
 
-- [x] `deploy.sh` por rol con C#: **api** (nginx, la Api de C# y PHP-FPM mientras viva Filament), **web** (Next) y **sockets** (la Api de
-      C# como hub de tiempo real, el Worker liviano, el Worker pesado con Chromium, Horizon y el scheduler de PHP).
+- [x] `deploy.sh` por rol, **solo C#** (2026-12-20): **api** (nginx y la Api de C#), **web** (Next) y **sockets** (la Api de C# como hub
+      de tiempo real, el Worker liviano y el Worker pesado con Chromium).
 - [x] Cada rol en su maquina, con MySQL y Redis aparte (como los administrados) y un nginx de balanceador delante (`lb-nginx.conf`).
 - [x] Lo que se ve por el balanceador y una caida a proposito de un nodo de cada rol (2026-12-19, abajo). El Humo completo con
       aparatos queda para el montaje A: en el ensayo no hay dominio real ni correo.
 - [x] Lo que fallo se corrigio en `deploy.sh` y se anota abajo en "Lo que dejo el ensayo de roles".
+- [x] **Sin PHP** (2026-12-20): `eventos migrar`, `instalar` y `security-check` desde un nodo api; cero pedidos contestados por PHP en
+      el log de Nginx; caidas verdes (abajo).
 
 Lo que se deja listo:
 
@@ -44,21 +47,30 @@ Lo que se deja listo:
       Turnstile.
 - [ ] Las llaves de despliegue de los repos privados (o `git archive` desde el PC, como dice `deploy.sh`).
 - [ ] Una cuenta de correo de prueba que reciba (para el Humo) y los aparatos del Simulacro cargados.
-- [ ] Los k6 de las mediciones al dia con C# y SignalR (`e4-chat-magistral.js` adaptado) y probados contra el MSI, para no
-      arreglar el arnes con el combo cobrando.
-- [ ] El ensayo de una maquina otra vez si algo cambio desde el 2026-12-18: `scripts/ensayo-despliegue-msi.sh php limpia csharp
-      web nginx probar` y `python3 scripts/ensayo-trabajos.py`. Al terminar, `apagar` (o `borrar`).
+- [x] Los scripts de carga al dia con SignalR (`hub.cjs`, M3.5.3) y ensayados en seco contra el C# del MSI (2026-12-19,
+      `scripts/ensayo-carga-seco-msi.sh`): socket-load, e1, e4, el canario, evento-en-vivo, auth-security y e5 de punta a punta.
+- [ ] **La siembra de carga sin PHP en el servidor:** las personas sinteticas y sus tokens (`LoadTestAttendeeSeeder` y los tokens
+      `medicion-{id}` de `scripts/medir-cruce.sh`) son de PHP, que queda solo como herramienta de pruebas. Se corren desde la **maquina
+      de carga** (PHP y el backend de main ahi, nunca en un nodo medido) contra el MySQL administrado por la VPC, despues de crear el
+      evento del Simulacro. Ensayarlo antes contra el MySQL con TLS del ensayo de roles.
+- [ ] **`ban-security-check.js`:** no usa un token de admin: prueba que un asistente **ya baneado** no pueda escribir en el chat. Lo
+      prepara alguien del staff: banear a una de las personas sinteticas desde el panel (Asistentes, Bloqueos), y correr el script con
+      su `TOKEN` (de `tokens.json`) y su `ATTENDEE_ID`. Sale verde con `CHAT_BANNED`.
+- [ ] El ensayo de roles otra vez si algo cambio: `NODOS="api-1 api-2 web-1 web-2 sockets-1 sockets-2" scripts/ensayo-roles-msi.sh
+      preparar datos nodos deploy codigo lb probar caida` (unos 30 minutos). Al terminar, `apagar` (o `borrar`). El de una maquina
+      (`ensayo-despliegue-msi.sh`) era con PHP y ya no aplica.
 
 ## Montaje A: medicion en el combo (dos o tres dias, despues se destruye)
 
 Para que: las cifras para cotizar salen del montaje que se vende (STACK-PRODUCCION §0: un droplet solo es demo y no se cotiza). Es el
-Nivel 1 medido el 2026-08-17 y 18, pasado a C#: Node no va; PHP-FPM sigue en los nodos api mientras viva Filament.
+Nivel 1 medido el 2026-08-17 y 18, pasado a C#: ni Node ni PHP. Es tambien la medicion unica del sistema final (M2.10.1, M3.5.2,
+M4f.1 y M5.2.5, decisiones.md 2026-12-20).
 
 | Pieza | Que lleva | Tamaño | Cuantas | USD por hora |
 |---|---|---|---|---|
-| api | nginx, la Api de C# (toda `/api/v1`), PHP-FPM (Filament y lo que queda de PHP) | `s-4vcpu-8gb` | 2 | 0,14286 |
+| api | nginx y la Api de C# (la API, el panel, las paginas y sus estaticos) | `s-4vcpu-8gb` | 2 | 0,14286 |
 | web | Next con pm2 | `s-2vcpu-4gb` | 2 | 0,07142 |
-| sockets | la Api de C# como hub, Worker liviano y pesado (Chromium), Horizon y scheduler | `s-2vcpu-4gb` | 2 | 0,07142 |
+| sockets | la Api de C# como hub, Worker liviano y pesado (Chromium) | `s-2vcpu-4gb` | 2 | 0,07142 |
 | MySQL | administrado con standby | 1 vCPU / 2 GB | 1 cluster | ~0,091 |
 | Valkey | administrado HA con TLS | 1 vCPU / 2 GB | 1 | ~0,089 |
 | balanceador | nginx con `lb-nginx.conf` (para vender va Cloudflare LB, con el primer cliente) | `s-2vcpu-2gb` | 1 | 0,02679 |
@@ -72,11 +84,11 @@ la Api antes del primer evento real** (ARQUITECTURA, tiempo real).
 | Paso | Que | Como se sabe que quedo |
 |---|---|---|
 | 1 | Las bases administradas y los 8 droplets en la VPC de nyc1; 443 abierto solo al balanceador y la VPC | `doctl` los lista |
-| 2 | `deploy.sh` con su `ROL` en cada nodo (lo ensayado en el MSI); secretos nuevos en cada `.env` | `php -v`, `nginx -t` |
-| 3 | 184 migraciones, la de `cruce` y `eventos:instalar` (una sola vez, desde un nodo api) | 1 usuario, 0 eventos, 38 plantillas |
-| 4 | `security:check` sin criticos; el superadmin activa su 2FA en el panel | entra al panel |
+| 2 | `deploy.sh` con su `ROL` en cada nodo (lo ensayado en el MSI); el codigo y `/etc/eventos/csharp.env` con los secretos nuevos | `dotnet --list-runtimes`, `nginx -t` |
+| 3 | `eventos migrar` y `eventos instalar` (una sola vez, desde un nodo api) | 106 tablas; 1 usuario, 0 eventos, 38 plantillas |
+| 4 | `eventos security-check` sin criticos; el superadmin activa su 2FA en el panel | entra al panel |
 | 5 | La Api en los cuatro nodos que la llevan, los Workers en los dos de sockets | health ok; "Worker en modo" liviano y pesado |
-| 6 | La webapp en los dos nodos web, el balanceador y el mapa de 245 rutas | el Humo |
+| 6 | La webapp en los dos nodos web, `nginx-api.conf` (solo C#) en los api y el balanceador | el Humo |
 | 7 | **Humo** (abajo), los 10 minutos completos. Si un punto falla, no se sigue | |
 | 8 | **Simulacro de evento** (abajo), con los cinco roles y sus aparatos. Tambien es la prueba de Cloudflare, R2, Resend, Turnstile real y Sentry | |
 
@@ -88,22 +100,29 @@ la Api antes del primer evento real** (ARQUITECTURA, tiempo real).
 - [ ] M1.5.6 y P.4: lo de bajar pedidos por pantalla (B3.1, B3.2, B3.7 a B3.9) con 300 personas.
 - [ ] M3.5.2: 1.000 en una sala con el chat de SignalR (`e4-chat-magistral.js` adaptado), antes de cualquier evento.
 - [ ] B5.4: las caidas con carga, apagando un nodo de cada rol; la de api con los nodos de 4 vCPU (en agosto con 2 vCPU no aguanto).
+      `e7-se-cae-algo.js` pide la caida a mano: cuando imprime ">>> AHORA: matar el proceso del socket en el servidor", apagar
+      (`systemctl stop eventos-api` o `poweroff`) un nodo de sockets; detecta la caida y mide `ESPERA` segundos de recuperacion.
+- [ ] E3 (`e3-agenda-storm.js`): la tormenta de la agenda pide un cambio a mano. Cuando imprime ">>> AHORA: cambiar una sesion de la
+      agenda en el admin", cambiar la hora de una sesion del evento en el panel (Agenda); espera el aviso `data:invalidate` 2 minutos.
+- [ ] M5.2.5: la bateria completa de `tests/load` contra el sistema final y el catalogo de niveles en `STACK-PRODUCCION.md`.
+- [ ] `ban-security-check.js` con el asistente baneado (arriba, "Antes de prender").
 - [ ] M1.2.5: la zona horaria del MySQL administrado.
-- [ ] Las rutas cruzadas detras del Nginx real, anotadas con `anotar-medicion.sh` (paso 13 de la lista).
+- [ ] Las rutas detras del Nginx real, anotadas con `anotar-medicion.sh` (paso 12 de la lista).
 
 **Al cerrar:** las cifras a STACK-PRODUCCION (el Nivel 1 con C#) y al roadmap; snapshot de un nodo de cada rol si sirve para volver
 (~0,06 USD por GB al mes) y **destruir todo**, bases incluidas. Ver en el panel que no quede nada cobrando.
 
 ## Montaje B: el droplet del mes (sin las mediciones de los hitos)
 
-Para que: la prueba cerrada de Google Play (la app apuntando al dominio), la revision de Google y apagar PHP. No se vende ni se cotiza.
+Para que: la prueba cerrada de Google Play (la app apuntando al dominio) y la revision de Google. No se vende ni se cotiza. Solo C#,
+como el montaje A (`deploy.sh` con `ROL=todo`).
 
 | Paso | Que | Como se sabe que quedo |
 |---|---|---|
 | 1 | El droplet **nace chico** (`s-2vcpu-4gb`) con `deploy.sh` (`ROL=todo`), instalacion limpia como en el montaje A | el Humo |
 | 2 | Alertas externas a health, app y socket (M2.9.3, B4.1) y Sentry con sus etiquetas | la alerta llega al apagar el health |
 | 3 | El respaldo cifrado a R2 por cron, con una restauracion probada (B4.2) | la restauracion |
-| 4 | `security:check` contra el `.env` real (B1.3) | verde |
+| 4 | `eventos security-check` contra `csharp.env` real (B1.3) | sin criticos |
 
 **La medicion corta, para comparar con el informe del 2026-08-01** (`docs/infra/INFORME-STRESS-2026-08-01.md`, un droplet de 4 vCPU /
 8 GB con todo adentro y la maquina de carga aparte):
@@ -115,8 +134,7 @@ Para que: la prueba cerrada de Google Play (la app apuntando al dominio), la rev
 - [ ] La tabla de agosto al lado de la de hoy, en el informe nuevo. Es la cifra de PHP contra C# en la misma maquina, no la de cotizar.
 - [ ] Destruir la maquina de carga y bajar el droplet a `s-2vcpu-4gb`; el Humo otra vez. Un par de horas en total.
 
-**El resto del mes:** la prueba cerrada de Google Play y la revision; apagar PHP una semana despues como minimo (abajo). **Al cerrar el
-mes:** snapshot del droplet y destruirlo. La app no se publica en tiendas sin cliente (la prueba cerrada no es publicar).
+**El resto del mes:** la prueba cerrada de Google Play y la revision. **Al cerrar el mes:** snapshot del droplet y destruirlo. La app no se publica en tiendas sin cliente (la prueba cerrada no es publicar).
 
 ## Humo: 10 minutos despues de cada despliegue
 
@@ -219,27 +237,12 @@ asistente y staff de puerta (la llegada), operador y vendedor (durante), organiz
 | 7 | Event Pulse en otra pestana | las cifras del evento se mueven | [ ] | [ ] |
 | 8 | Terminar la sesion | la app la muestra terminada | [ ] | [ ] |
 
-## Entre la instalacion y apagar PHP (en local)
+## PHP no llega al servidor (decisiones.md 2026-12-20)
 
-- Quitar PHP de cada modulo (M4a.6, M4b.9, M4c.10, M4d.12, M4e.9), con el runner del MSI en verde.
-- La fase 5 que es local: M5.1.1 (C# toma el esquema), M5.1.3, M5.3.1 y M5.3.2.
-- Volver a correr el ensayo con el codigo sin PHP, y el Humo en el MSI: es lo que se sube al apagar PHP.
-
-## Apagar PHP, en el droplet del mes (una semana despues, como minimo)
-
-Objetivo: el sistema final sin PHP ni Node en el droplet del montaje B.
-
-1. Revisar la semana: Sentry, las alertas, `panel-rutas.sh` (errores por ruta). Si alguna ruta se devolvio a PHP, esta sesion
-   no apaga PHP.
-2. Desplegar el codigo sin PHP (lo que quedo de la fase 4 y la 5 local). El Humo.
-3. M5.2.1: quitar el reparto por ruta, todo a C# salvo Next; `X-Backend` se queda.
-4. M5.2.2: apagar PHP-FPM, Horizon (antes, sus colas en 0), el cron del scheduler y Telescope; borrar el worker Docker de PHP.
-5. M5.1.2 y M5.1.5: borrar las tablas que solo usaba Laravel y `events.silent_disco_enabled`, con respaldo antes.
-6. M5.2.3 y M5.2.4: Terraform y pipeline sin el rol PHP; respaldo, alertas y torre apuntando solo a C#.
-7. El Humo y el Simulacro otra vez, sin PHP.
-8. M5.2.5 (la bateria completa de `tests/load` y el catalogo de niveles sin PHP) no va aqui: el montaje B no mide. Queda para el
-   siguiente montaje del combo (con el primer cliente).
-9. Al cerrar el mes: snapshot y destruir (o dejar prendido si hay cliente).
+Lo que eran las secciones "Entre la instalacion y apagar PHP" y "Apagar PHP" se hace en local antes de prender (roadmap M5.0): la
+migracion base y `eventos instalar` en C# (M5.0.1), `security-check` y el rescate del 2FA (M5.0.2), los estaticos y las rutas web (M5.0.3),
+`deploy.sh` y Nginx sin PHP (M5.0.4) y las pruebas y la torre (M5.0.5). PHP queda en local y en el MSI solo como herramienta de pruebas;
+`eventos-backend` se archiva (nunca se borra) cuando las pruebas ya no lo necesiten.
 
 ## Lo que dejo el ensayo (2026-12-18)
 
@@ -259,7 +262,7 @@ sockets). Para repetirlo: `scripts/ensayo-roles-msi.sh preparar datos nodos depl
 `NODOS="api-1 api-2 web-1 web-2 sockets-1 sockets-2"` y `caida`). Quedo apagado; `borrar` lo quita todo.
 
 - `deploy.sh` no instalaba C# en ningun rol (BUG-645): ahora la Api en api y sockets, los dos Workers en sockets, `/etc/eventos/csharp.env`.
-- El backend pide PHP 8.4.1 o mas y Ubuntu 24.04 trae 8.3.6 (BUG-646): `deploy.sh` instala 8.4 del PPA de ondrej.
+- El backend pide PHP 8.4.1 o mas y Ubuntu 24.04 trae 8.3.6 (BUG-646): `deploy.sh` instalaba 8.4 del PPA de ondrej (ya no aplica: sin PHP desde el 2026-12-20).
 - `fs.file-max` se bajaba (fuera); `libatomic1` hace falta para el Chromium del Worker pesado; nginx 1.24 de Ubuntu no conoce `http2 on;`
   (en el balanceador va `listen 443 ssl http2`).
 - C# contra MySQL con TLS: `SslMode=VerifyCA;SslCa=/etc/ssl/eventos/do-ca.crt` (no estaba escrito en ningun lado). `VerifyFull` fallo con
@@ -271,3 +274,17 @@ sockets). Para repetirlo: `scripts/ensayo-roles-msi.sh preparar datos nodos depl
   golpe api-1, web-1 y sockets-1 (uno a la vez) todo siguio respondiendo; los tres volvieron solos al prenderlos.
 - Sin probar aqui (va al montaje A): el Humo con aparatos, el correo, Cloudflare, R2 real, un exporte de punta a punta con el Worker pesado
   y el recap con Chromium.
+
+## Lo que dejo el ensayo de roles sin PHP (2026-12-20)
+
+`NODOS="api-1 api-2 web-1 web-2 sockets-1 sockets-2" scripts/ensayo-roles-msi.sh preparar datos nodos deploy codigo lb probar caida`,
+con el C# de M5.0.1 a M5.0.4: verde (salida 0).
+
+- `deploy.sh` sin PHP en los seis nodos; ningun nodo tiene `php`. `eventos migrar` (la migracion base), `eventos instalar` y
+  `eventos security-check` (sin criticos: los avisos de Sentry, del dominio de prueba y del 2FA pendiente) desde api-1.
+- Por el balanceador: la API es C#, `/admin/login` ya no existe (404 de C#), `/` va a la webapp, los estaticos salen de Nginx, el hub
+  acepta el WebSocket y `/internal` pide el secreto. En `eventos-api.log` de los dos nodos api: solo `dotnet` y `nginx`, **ningun `php`**.
+- Caidas: apagando de golpe api-1, web-1 y sockets-1 (uno a la vez) todo siguio respondiendo; los tres volvieron solos (la webapp con
+  `pm2 startup`).
+- Salio en el camino: `deploy.sh` cerraba mal su texto final (un `EOF` de mas); `csharp.env` no se puede leer con `. archivo` (la cadena
+  de MySQL lleva `;`): por eso existe el comando `eventos` (systemd-run con el `EnvironmentFile`).

@@ -3,6 +3,25 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-20 — C# solo antes del servidor (sesion 86)
+
+### BUG-648: La torre se quedaba sin MySQL en una instalacion nueva: consultaba failed_jobs (RESUELTO 2026-12-20, visto al quitar PHP)
+- **Severidad propuesta:** MEDIA (la torre de control sin la tarjeta de MySQL en el servidor nuevo; el producto andaba)
+- **Que pasa:** el vigilante de la torre contaba los fallidos de PHP en `failed_jobs`; esa tabla era de Laravel y no nace en la migracion
+  base de C# (M5.0.1). La consulta fallaba y la lectura entera de MySQL salia nula. Tambien leia las colas de Horizon y los trabajadores
+  de PHP-FPM, que ya no existen.
+- **Arreglo:** la torre sin Horizon, sin `failed_jobs` y sin PHP-FPM (C# `f91ccfd`). **Control:** la prueba sobre la base que crea C#
+  sale roja con la consulta de vuelta.
+- **Patron:** al quitar tablas, buscar quien las lee aunque sea para contar (la regla de las 13 rutas, ahora para tablas).
+
+### BUG-647: Las miniaturas de sesion iban siempre al disco de la maquina, aunque hubiera R2 (RESUELTO 2026-12-20, visto al preparar el combo)
+- **Severidad propuesta:** ALTA para el montaje A (con dos nodos api, una miniatura subida a uno daba 404 en el otro)
+- **Que pasa:** la subida de la miniatura de sesion forzaba el disco publico (M2.3.5: `thumbnail_path` guarda una ruta, como PHP) y su
+  URL siempre era `App:Url/storage/...`. Con una maquina andaba; con varias, el disco de un nodo no lo ve el otro.
+- **Arreglo:** con R2 configurado la miniatura va a R2 con la misma ruta y su URL sale del dominio publico de R2; sin R2, como antes
+  (C# `1183f97`). **Control:** `MiniaturaDeSesionTest` sale roja con la URL de siempre.
+- **Pendiente:** si la subida a R2 falla, el almacen cae al disco local y la URL apuntaria a R2 (el borde de siempre del almacen).
+
 ## 2026-12-19 — faltas del panel (sesion 85)
 
 ### BUG-646: El backend no se instala con el PHP de Ubuntu 24.04: el composer.lock pide PHP 8.4.1 (RESUELTO 2026-12-19, visto en el ensayo de roles)

@@ -10,6 +10,31 @@
 
 ---
 
+## 2026-12-20 (sesion 86): C# solo antes del servidor (M5.0) hecho en local, ensayo de roles sin PHP verde
+
+- **Decisiones (Kamilo, decisiones.md 2026-12-19 y 2026-12-20):** el servidor en dos montajes (el combo del Nivel 1 con C# para medir 2 o 3
+  dias y destruir; un droplet chico el mes para Google Play cerrada y la revision, con una medicion corta contra el 1 de agosto); **C# solo
+  antes del servidor**: PHP no llega al servidor, queda en local y en el MSI solo como herramienta de pruebas, y `eventos-backend` se
+  archiva (nunca se borra) cuando las pruebas no lo necesiten. Cambia la regla del 2026-12-16: sobran M4a.6 a M4e.9, la semana de espera
+  y la segunda sesion de servidor. App Platform: prueba aparte de unas horas cuando todo sea C#.
+- **Hecho (roadmap M5.0, en local; se cierra con el runner):** M5.0.1 la migracion base de EF Core con diferencia cero contra Laravel y
+  `eventos migrar`/`instalar`; M5.0.2 `security-check` y `restablecer-dos-pasos`; M5.0.3 los estaticos en `wwwroot`; M5.0.4 Nginx y
+  `deploy.sh` sin PHP (comando `eventos`), BUG-647; M5.0.5 la torre y `verificar.sh` sin PHP, BUG-648. Ensayo de roles en el MSI sin PHP
+  (6 nodos): verde con caidas y **cero pedidos contestados por PHP**. La lista "DESPLIEGUE PENDIENTE" y `GUION-SERVIDOR.md` reescritos
+  para C# solo (e3 y e7 con su accion a mano; `ban-security` con un asistente ya baneado; la siembra de carga desde la maquina de
+  carga). Antes, el mismo dia: el ensayo de roles con PHP destapo BUG-645 (deploy.sh sin C#) y BUG-646 (PHP 8.4); los scripts de carga
+  ensayados en seco contra el MSI.
+- **Commits:** C# `3c4929a`, `9d9778c`, `2844c5b`, `1183f97`, `3f2d318`, `f91ccfd` (y `0fa15c9`, `c08201b` [skip ci]); web `eb46900`,
+  `fc6f92a`; docs del dia.
+- **Pruebas:** C# sin base 607; con base las tocadas (instalar, staff, cuenta, paginas, torre) verdes; `esquema-base.sh revisar` diferencia
+  cero; controles rojos en cada parte. Runner del MSI de C# (50594352735) y CI y Ayuda de la webapp lanzados al cierre.
+- **Errores mios:** dos procesos de compilacion de .NET heredaron el candado del MSI y dejaron sin turno a la CI de la webapp (arreglado en
+  los scripts); un `pkill -f` se mato a si mismo; `deploy.sh` quedo con un `EOF` de mas; `ExecuteSqlRawAsync` dejaba `{{evento}}` en una
+  llave (atrapado por la revision del esquema).
+- **Despliegue:** la lista entera reescrita para C# solo (13 pasos).
+- **Sigue:** cerrar M5.0.1 a M5.0.6 con el runner; despues "Antes de prender" (dominio, superadmin, precios y tope de droplets en el panel,
+  `doctl`, secretos, ensayar la siembra de carga desde una maquina aparte contra MySQL con TLS) y el montaje A.
+
 ## 2026-12-19 (sesion 85): las faltas del panel, BUG-643 y BUG-644, y el servidor decidido
 
 - **MSI:** se apaga en seco (5 cortes desde el 14 de diciembre, el ultimo el 18 a las 2:37; sin apagado ordenado, sin error del
@@ -904,146 +929,77 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 > Decision de Kamilo 2026-11-06: todo lo que falta para desplegar vive SOLO aqui, en el orden en que se hace. Cada tarea
 > nueva que cambie el despliegue agrega o corrige su paso en esta lista en el mismo commit (la entrada de la sesion solo
 > dice "despliegue: paso N"). Se borra lo que ya quedo en el servidor. Nunca valores de secretos en este archivo: solo nombres.
-> **Decision de Kamilo 2026-12-18: el servidor se instala LIMPIO** (Ubuntu 24.04 con `deploy.sh`, base vacia, `eventos:instalar`), sin
-> el snapshot de agosto: no hay datos de cliente que conservar. Por eso no hay pasos de "base vieja" (outbox pendiente, sesiones
-> viejas, siembra demo, llaves que ya estan impresas).
+> **2026-12-18: el servidor se instala LIMPIO** (Ubuntu 24.04 con `deploy.sh`, base vacia), sin el snapshot de agosto.
+> **2026-12-20: C# solo antes del servidor** (decisiones.md): **PHP no llega al servidor.** Ni PHP-FPM, ni Horizon, ni el cron del
+> scheduler, ni el mapa de rutas: el esquema lo crea `eventos migrar` (la migracion base de C#, M5.0.1) y la instalacion `eventos
+> instalar`. Esta lista se reescribio ese dia para el sistema solo en C#; la de PHP mas C# esta en git.
 >
-> **Ensayada de punta a punta en el MSI el 2026-12-18** (`eventos-api-dotnet/scripts/ensayo-despliegue-msi.sh`, por fases, aparte de
-> lo que corre ahi). Lo que salio esta corregido abajo con "(ensayo)"; la base por el camino limpio es la fase `limpia` del script.
-> El guion de las dos sesiones de servidor: `docs/infra/GUION-SERVIDOR.md`.
+> **Ensayada en el MSI:** el 2026-12-18 en una maquina (`scripts/ensayo-despliegue-msi.sh`, con PHP) y el **2026-12-20 por roles y sin
+> PHP** (`scripts/ensayo-roles-msi.sh`: 2 api, 2 web, 2 sockets, MySQL y Valkey con TLS, S3 y balanceador; verde con caidas y cero
+> pedidos contestados por PHP). El guion: `docs/infra/GUION-SERVIDOR.md`.
 
-1. **Maquinas nuevas con `deploy.sh`** (Ubuntu 24.04 limpio, el rol que toque) y el parche de PHP2Shell (BUG-457,
-   CVE-2026-109618/9): **PHP 8.4 del PPA de ondrej**, que `deploy.sh` instala desde el ensayo de roles (BUG-646: el backend pide 8.4.1
-   o mas y Ubuntu 24.04 trae 8.3.6; `php -v` tiene que decir 8.4). La imagen del worker de PHP (`php:8.3-cli-alpine`) ya no va: los
-   Workers son de C#. `TRUSTED_PROXIES` como lo dice `deploy.sh` (la IP publica de la
-   maquina y los rangos de Cloudflare), nunca copiado de otra maquina.
-2. **Secretos en el `.env` real**, todos NUEVOS (nunca en git; los que faltan caen a `change_this_secret_in_production`): `APP_KEY`
-   (`php artisan key:generate`; el mismo valor en C#: `App__Key`), `APP_QR_SECRET` (`openssl rand -hex 32`), `SOCKET_INTERNAL_SECRET`
-   y `WEBAPP_INTERNAL_SECRET` (el mismo valor en los dos lados de cada canal), `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT`
-   (par nuevo: no hay suscripciones guardadas), la API key de Resend (`MAIL_PASSWORD`/`RESEND_KEY`), `CLOUDFLARE_R2_*`, contraseñas
-   de MySQL y Redis, `MAGIC_LINK_SECRET` de la webapp, los DSN de Sentry y **las llaves reales de Turnstile** (`TURNSTILE_SECRET_KEY` en
-   el backend y `NEXT_PUBLIC_TURNSTILE_SITE_KEY` en la webapp; hoy van las de prueba, que aprueban a cualquiera). Partir de
-   `.env.production.example`: trae **`SESSION_SECURE_COOKIE=true`** (sin ella `security:check` bloquea, ensayo). `HASH_DRIVER` sin poner
-   (argon2id). `CONTRATOS_FILAMENT_ESCRIBE` NUNCA en el servidor. Desde el primer arranque, `APP_URL` con el dominio real.
-3. **La base vacia** (MySQL de la maquina o el administrado) con su usuario; respaldo programado desde el primer dia (B4.2).
-4. **Migraciones y la instalacion limpia** (ensayo 2026-12-18, fase `limpia`): `php artisan migrate --force` (184 migraciones desde
-   cero), `php artisan migrate --path=database/migrations/cruce --force` (BUG-503: sin llaves todavia, no cambia nada, pero queda
-   corrida) y `php artisan eventos:instalar --organizacion="..." --nombre="..." --email=...`: crea la organizacion, lo del sistema
-   (roles, modulos, las 38 plantillas de correo con la de `recap_ready`) y el superadmin, con una clave que se muestra UNA vez (al
-   gestor de claves, nunca a un chat). Cero eventos: el evento lo crea el organizador en el panel (`/admin/eventos/nuevo`). Sin
-   `db:seed` (sembraria la demo). **Recordatorios, recibos de Expo, limpiezas y exportes programados** ya no estan en
-   `routes/console.php`: los corre el Worker de C# (paso 11); el Worker necesita `Almacen__RutaPrivada` y `Almacen__RutaPublica`.
-5. **`php artisan security:check` en verde** contra el `.env` real (S.7.2; en el ensayo limpio: cero criticos, solo los avisos de
-   Sentry y del dominio de prueba) y el superadmin entra al panel nuevo y activa su 2FA en el primer ingreso (probado en el ensayo:
-   `/api/admin/v1/auth/login`, `two-factor/setup` y `confirm`).
-6. **`npm ci && npm run build` en eventos-backend** (tema de Filament: estilos de los avisos de solo lectura). El backend usa npm
-   (`package-lock.json`), no pnpm: `deploy.sh` decia pnpm (corregido, ensayo). Antes: `config:cache`, `route:cache`, `view:cache` y
-   `filament:optimize` (los de `deploy.sh`). Revisar que exista `public/build/manifest.json`.
-7. **Runtime de ASP.NET Core 10.0.15 o mas** en la maquina de la Api y del Worker (GHSA-wr8v-9x5q-ggcm, M3.1.1; `dotnet --list-runtimes`).
-   **Ensayo: `deploy.sh` no instala .NET ni crea los servicios de C#.** Instalar `aspnetcore-runtime-10.0` (apt de Ubuntu 24.04), publicar
-   `src/Api` y `src/Worker` en Release (`dotnet publish -c Release -o ...`) y crear tres servicios de systemd con `EnvironmentFile` (Api,
-   Worker liviano y Worker pesado; la plantilla esta en `servicio()` de `scripts/ensayo-despliegue-msi.sh`), `Restart=always`. La Api
-   en `ASPNETCORE_URLS=http://127.0.0.1:8080`. Probar: `curl 127.0.0.1:8080/api/v1/health` da database, redis y queue en ok. **M4e.7a y b:** las paginas de enlaces y de la invitacion al stand las sirve la Api: `App__DeepLinkScheme` (por defecto `eventos`), `App__StoreUrlIos` y `App__StoreUrlAndroid` con los valores de `APP_DEEP_LINK_SCHEME`, `APP_STORE_URL_IOS` y `APP_STORE_URL_ANDROID` de PHP (sin ellas los botones de las tiendas apuntan a `#`).
-   **Tiempo real (M3.1.6):** `TiempoReal__OrigenesPermitidos` con los origenes de la webapp y las paginas estaticas (como
-   `ALLOWED_ORIGINS` de Node); vacia, ningun navegador entra al hub.
-   **Tiempo real (M3.3.2 y M3.5.3):** `socket.<dominio>` va a la Api de C# (127.0.0.1:8080) solo con `/tiempo-real` y `/internal/`
-   (`docs/infra/deploy.sh`), como antes iba entero a Node. `SOCKET_SERVER_URL=https://socket.<dominio>` en PHP (avisa ahi y se la
-   pasa a las paginas sueltas), `Servicios__Socket__Url` igual en la Api y el Worker, `NEXT_PUBLIC_SOCKET_URL` en la webapp y
-   `EXPO_PUBLIC_SOCKET_URL` en la app con esa misma base; `Servicios__Socket__SecretoInterno` igual a `SOCKET_INTERNAL_SECRET`.
-   Node y su pm2 no se instalan.
-   **Variables de la Api de C#** (doble guion bajo; tabla en `contratos/variables.md`): `ConnectionStrings__MySql`,
-   `ConnectionStrings__Redis`, `App__Key`, `App__PreviousKeys`, `App__QrSecret`, `App__Url`, `App__WebappUrl`,
-   `App__TrustedProxies`, `Sesion__Minutos` (120, como `SESSION_LIFETIME`), `Php__Cache__Prefijo` y `Php__Cache__BaseDeRedis`
-   (los de PHP), `Redis__BaseSocket`, `Servicios__Socket__Url` y `__SecretoInterno`, `Servicios__Webapp__UrlsInternas` y
-   `__SecretoInterno`, `Servicios__Kiosko__Url`, `Correo__Host` (smtp.resend.com), `Correo__Puerto` (465),
-   `Correo__Seguridad` (ssl), `Correo__Usuario` (resend), `Correo__Clave`, `Correo__DesdeCorreo`, `Correo__DesdeNombre`,
-   opcional `Correo__EnviosPorSegundo` (8), `Almacen__R2__Key/Secret/Bucket/Endpoint/PublicUrl`, `Almacen__RutaPublica`,
-   `Sentry__Dsn`, `ASPNETCORE_ENVIRONMENT=Production`, `Servicios__WebPush__LlavePublica` (la `VAPID_PUBLIC_KEY`, para `GET /auth/web-push-key`,
-   M4c.8), `Servicios__Turnstile__Secreto` (la misma `TURNSTILE_SECRET_KEY` de PHP:
-   sin ella el registro publico de C# no pide el CAPTCHA, M4c.4b) y, si se cambian, los limites `Puerta__*`.
-   **Torre de control (M2.9.1):** `Torre__RegistroDeNginx` (por defecto `/var/log/nginx/eventos-api.log`; el usuario de la Api
-   tiene que poder leerlo: sumarlo al grupo `adm`), `Torre__PoolDeFpm` (por defecto `/etc/php/8.3/fpm/pool.d/www.conf`),
-   `Torre__PrefijoDeRedisDePhp` (el `REDIS_PREFIX` de Laravel, por defecto `eventos_database_`), `Torre__BaseDeRedisDePhp` (0) y
-   `Torre__ColasDePhp` (`default,heavy`, las de Horizon); opcionales `Torre__Servidor` (si el nombre de la maquina no dice nada)
-   y `Torre__Umbrales` (otra ruta para `Torre/umbrales.json`). Formato y llaves: `docs/contratos/torre.md`.
-8. **Variables del Worker de C#:** las mismas de conexion, `App__Key`, `App__QrSecret`, `App__Url`, `App__WebappUrl`,
-   `Php__Cache__*`, `Redis__BaseSocket`, `Servicios__Socket__*`, `Servicios__Webapp__*`, `Correo__*`, `Almacen__*`, y
-   `Servicios__WebPush__LlavePublica`, `__LlavePrivada` y `__Asunto` (las VAPID de PHP; sin ellas no manda al navegador).
-   **M4e.2a:** `Almacen__RutaPrivada` en el Worker y en la Api = el `storage/app/private` de PHP (los exportes del Data Center van ahi
-   y PHP los sirve por su enlace firmado; sin R2 y sin esta variable, el exporte falla con su aviso de error).
-   **M4e.3 (Kamilo 2026-12-14): el Worker corre en DOS procesos en el mismo servidor**, con las mismas variables y una mas cada uno:
-   `Worker__Modo=liviano` (correos, `default` y los recurrentes) y `Worker__Modo=pesado` (`exports`, `documents` y `pdf`, 2 trabajos a
-   la vez; `Worker__Trabajos` lo cambia). Dos servicios (dos unidades de systemd o dos contenedores del mismo binario). Con uno solo
-   sin `Worker__Modo` atiende todo, pero un ZIP largo frena los correos. Al arrancar, cada uno escribe "Worker en modo ...: colas ...":
-   revisar que esten los dos (`journalctl -u <servicio> | grep "Worker en modo"`; solo sale con el nivel de registro por defecto,
-   Information: con `Logging__LogLevel__Default=Warning` no aparece, ensayo). Ensayado: el pesado hizo el ZIP maestro (44 archivos, 0
-   con error) y un recap con Chromium (866 KB en 2,5 s, con las letras). **Cuando el cruce del Data Center (M4e.10) este en produccion:** retirar el worker de PHP de exportes
-   (`docker/Dockerfile.worker` y `docker/docker-compose.worker.yml` de eventos-backend, y su contenedor `eventos-worker-exports`); es
-   un toque a PHP, se pregunta antes.
-   **M4e.5c (recap): el Worker pesado necesita Chromium y salida a internet.** En la maquina (o en la imagen) del proceso con
-   `Worker__Modo=pesado`: desde la carpeta publicada, `.playwright/node/linux-x64/node .playwright/package/cli.js install --with-deps
-   chromium --only-shell` (lo deja en `~/.cache/ms-playwright` del usuario que corre el Worker), o `Recap__Navegador=<ruta>` si ya hay
-   un Chromium; la imagen `aspnet` del Dockerfile no lo trae. Sale a `fonts.googleapis.com` y `fonts.gstatic.com` (las letras) y a la
-   foto de cada persona. Las imagenes van a `recaps/{evento}/` del disco publico o de R2 (`Almacen__*`). `App__Url` da el dominio del
-   enlace corto `/r/{codigo}` que va impreso en la imagen y en el correo: tiene que ser el publico. Prueba al prender: finalizar un
-   evento de prueba y ver un `recaps/...png` y el correo. `/r/{code}` se cruza a C# en M4e.8.
-9. **Webapp (ensayo):** pnpm **10** (`npm install -g pnpm@10`; `deploy.sh` instalaba la ultima, la 12, que se niega a instalar por
-   los scripts ignorados: corregido) e instalar con `CI=true pnpm install --frozen-lockfile` (sin terminal, pnpm no borra un
-   `node_modules` viejo y se detiene). Node 22, como la CI (`deploy.sh` decia 20: corregido). Compila en unos 3 minutos.
-   **Variables de la webapp:** `ADMIN_API_URL` (la API del panel de EventOS, `<C#>/api/admin/v1`; falta en `.env.example`),
-   `API_INTERNAL_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_APP_URL`, `WEBAPP_INTERNAL_SECRET`,
-   `MAGIC_LINK_SECRET`, `CDN_HOSTNAME` (sin el, las imagenes de R2 no se ven), `NEXT_PUBLIC_TURNSTILE_SITE_KEY` y Sentry.
-   **Torre de control (M2.9.1):** `TORRE_REDIS_URL` (la base del socket: `rediss://usuario:clave@host:puerto/2` en el Redis
-   administrado; sin ella la webapp no aparece en la torre) y opcional `TORRE_SERVIDOR`. El socket no pide nada nuevo (usa su
-   `REDIS_DB`; opcional `TORRE_SERVIDOR`).
-   **Build de la webapp (BUG-555):** ya no sale a Google: Urbanist y Plus Jakarta Sans van en `src/fonts` (`next/font/local`). La
-   maquina que compila no necesita salida a `fonts.googleapis.com` ni `fonts.gstatic.com`.
-   **Data Center (M4e.10):** la pantalla vive en la webapp (`/admin/data-center`) y llama a C# por el puente con la misma
-   `ADMIN_API_URL` (usa su origen mas `/api/v1/data-center`): no pide variables nuevas. El navegador de quien la abre si sale a
-   `fonts.googleapis.com` y `fonts.gstatic.com` (letras e iconos, como cuando la servia PHP). Sin R2, la Api necesita
-   `Almacen__RutaPrivada` apuntando al mismo disco donde el Worker deja los exportes (paso 8). **Desde M4e.8 (Kamilo 2026-12-16):** con el mapa de Nginx del paso 12, el
-   `/data-center` de PHP (login de Filament) manda al Data Center del panel: lo redirige la Api a `App__WebappUrl` + `/admin/data-center`
-   (sin `App__WebappUrl` en la Api, manda al dominio de la API y no abre). La pantalla de PHP se borra en M4e.9.
-10. **Actualizar los totems** (kiosko `8c0fb21`, M4d.2): el kiosko nuevo manda `device_now` (la hora de la tablet al enviar el lote
-    sin conexion) para que el servidor corrija el reloj de la tablet. PHP lo ignora, asi que se puede actualizar antes que C#; un
-    totem que no se actualice sigue andando, con sus escaneos sin conexion marcados como hora dudosa. Desde M4d.11 las 4 rutas del totem van
-    a C# con el mapa de Nginx (paso 12).
-11. **PHP, Api y Worker de C# del mismo corte, juntos, con el Worker corriendo:** varios trabajos salieron de PHP y los hace
-    ahora el Worker (aviso de cambio de horario, vencer baneos, push programadas, correo directo sin outbox, y desde M3.2.3 la
-    asistencia por sesion: el horario de `FlushSessionAttendanceJob` ya no esta en PHP; desde M4b.8 el vencimiento de canjes:
-    `ExpireRedemptionsJob` salio de `routes/console.php` y lo hace `VencerCanjes`). Uno sin el otro
-    deja avisos sin mandar o mandados dos veces. Confirmar en el panel de Hangfire que estan los recurrentes. Desde M4d.4 tambien las
-    salidas automaticas de las salas: salieron de `routes/console.php` y las corre el Worker (`salida-de-salas-al-final-del-dia` y
-    `salida-de-salas-sin-sesion`). **Ensayo:** los recurrentes son 17 (`redis-cli zrange dotnet:hangfire:recurring-jobs 0 -1`) y
-    `routes/console.php` ya no programa nada. **Horizon sigue prendido mientras viva Filament** (sus correos del 2FA y otros
-    `dispatch` de PHP van por su cola; se apaga en M5.2.2, con las colas de PHP vacias: `queues:*` en la base 0 de Redis).
-12. **Nginx:** el bloque `@dotnet` y el prefijo `/api/admin/v1` de `proxy/nginx-api.conf`, y el mapa `proxy/rutas-csharp.conf`
-    (todas las rutas cruzadas de `proxy/rutas-csharp.tsv`: 245 desde el 2026-12-16 (toda `/api/v1`), con el arreglo de BUG-628: las 19 del Data Center, `my-recap` y 9 paginas fuera de `/api/`) instalado como
-    lo hace `instalar_en_nginx` de `scripts/rutas-lib.sh` (`nginx -t` y reload). Respaldar la base antes (rutas que escriben).
-    **Ensayado con los tres sitios de `deploy.sh`:** las rutas contestan `X-Backend: dotnet`, `/data-center` da 302 al panel,
-    `/mission-control/index.html` sale de PHP, `socket./internal/` da 401 sin el secreto y 200 con el, el hub acepta el WebSocket
-    (101) con el origen de la webapp y lo rechaza (403) con otro, y el panel de Filament (`/admin/login`) sigue en PHP.
-    Mientras la ruta de `badge` no vaya a C#, Mi QR sale sin la banda de etiquetas.
-    **M4e.8b: `proxy/nginx-api.conf` trae una location nueva** para las paginas fuera de `/api/` (`/r/`, `/dc-embed/`, `/password/reset/`,
-    `/join/`, `/join-team/`, `/auth/verify-email/`, `/monitor/`, `/display/session/` y `/data-center`): hay que copiar el archivo nuevo a
-    `/etc/nginx/eventos/`, no solo el mapa. Probar despues de recargar: `curl -sI https://<api>/data-center` da 302 al panel con
-    `X-Backend: dotnet`, y `/mission-control/index.html` sigue saliendo de PHP.
-    **M4e.7c (al cruzar `/dc-embed/` en M4e.8):** que Nginx no le sume `X-Frame-Options` a esa ruta (la pagina se incrusta en el tablero
-    del cliente: C# manda `Content-Security-Policy: frame-ancestors *`, como PHP).
-    **M4e.7d (al cruzar `/monitor/` y `/display/session/` en M4e.8):** los estaticos de esas pantallas (`/mission-control/*`,
-    `/js/realtime/*`) siguen saliendo de `public/` de PHP por Nginx; `Servicios__Socket__Url` de la Api es la direccion del tiempo
-    real que alcanza el navegador del operador (como `SOCKET_SERVER_URL` en PHP).
-13. **Despues de prender:** medir las rutas cruzadas detras del Nginx real y anotarlas (`rutas-duenos.md`, regla 20; hoy
-    "sin medir"); probar una subida real a R2 y el ZIP de documentos en R2; el push silencioso contra Expo real; opcional
-    `UPDATE event_sessions SET status='cancelled' WHERE cancelled_at IS NOT NULL AND status<>'cancelled'`.
-14. **(Con la instalacion limpia ya va en el paso 4.)** `php artisan migrate --path=database/migrations/cruce --force` (BUG-503: pasa
-    las llaves de los partners a SHA-256). **Obligatoria desde M4d.12:** C# ya
-    solo busca la llave por su SHA-256 (salio el interruptor `Webhooks__LlavesConHash`), asi que sin esta migracion ningun partner entra.
-    **Despues de esa migracion nadie puede ver una llave completa; la unica salida es regenerar.** Antes del cruce no se corre: el
-    check-in de PHP compara la llave en texto. Ensayada: corre sin avisos.
-15. **Lo que el ensayo no pudo probar (solo en el servidor):** Cloudflare y el certificado de origen, R2 (el ensayo uso disco local),
-    el correo por Resend (en el ensayo el correo del 2FA quedo fallido en Hangfire, sin servidor de correo), Turnstile real, Sentry, el
-    Redis y el MySQL administrados con TLS y PHP 8.3 (el MSI tiene 8.4).
+1. **Maquinas nuevas con `deploy.sh`** (Ubuntu 24.04 limpio, el rol que toque: api, web, sockets o todo). Instala el runtime de ASP.NET
+   Core 10 de Ubuntu (10.0.15 o mas, GHSA-wr8v-9x5q-ggcm: `dotnet --list-runtimes`), Node 22 y pnpm 10 solo en web y todo, los servicios
+   de C# (`eventos-api`; en sockets y todo tambien `eventos-worker-liviano` y `eventos-worker-pesado`) y el comando `eventos` (como
+   `artisan`: corre `dotnet Api.dll` con `/etc/eventos/csharp.env` y el usuario del servicio).
+2. **Secretos, todos NUEVOS** (en el gestor de claves; nunca en git ni en un chat): `App__Key` (`base64:` + `openssl rand -base64 32`),
+   `App__QrSecret` (`openssl rand -hex 32`), `Servicios__Socket__SecretoInterno` y `Servicios__Webapp__SecretoInterno` (el segundo,
+   igual a `WEBAPP_INTERNAL_SECRET` de la webapp), el par VAPID (`Servicios__WebPush__LlavePublica`, `__LlavePrivada`, `__Asunto`; par
+   nuevo: no hay suscripciones guardadas), la API key de Resend (`Correo__Clave`), `Almacen__R2__*`, las claves de MySQL y Redis,
+   `MAGIC_LINK_SECRET` de la webapp, los DSN de Sentry y **las llaves reales de Turnstile** (`Servicios__Turnstile__Secreto` en la Api,
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` en la webapp; hoy van las de prueba, que aprueban a cualquiera).
+3. **La base vacia** (el MySQL administrado, o el de la maquina en `todo`) con su usuario; respaldo programado desde el primer dia (B4.2).
+4. **El codigo** (como dice el final de `deploy.sh`): la Api y el Worker publicados en Release a `/var/www/api` y `/var/www/worker`;
+   `proxy/nginx-api.conf` a `/etc/nginx/eventos/` y `proxy/eventos-log.conf` a `/etc/nginx/conf.d/` en api y todo; la webapp a
+   `/var/www/web`. `/etc/eventos/csharp.env` (600) con las variables del paso 7.
+5. **Esquema e instalacion** (una sola vez, desde un nodo api): `eventos migrar` (la migracion base: 106 tablas, con la de webhooks en
+   SHA-256 de BUG-503 ya adentro), `eventos instalar --organizacion="..." --nombre="..." --email=...` (organizacion, roles, modulos, las 38
+   plantillas de correo y el superadmin, con una clave que se muestra UNA vez: al gestor de claves) y **`eventos security-check` sin
+   CRITICAL**. Cero eventos: el evento lo crea el organizador en el panel (`/admin/eventos/nuevo`). El superadmin activa su 2FA en su
+   primer ingreso. Rescate si se pierde el telefono: `eventos restablecer-dos-pasos <correo>`.
+6. **Servicios de C#:** la Api en `ASPNETCORE_URLS=http://127.0.0.1:8080` (`curl 127.0.0.1:8080/api/v1/health`: database, redis y queue
+   en ok). **El Worker en DOS procesos** (M4e.3): `Worker__Modo=liviano` (correos, `default` y los recurrentes) y `Worker__Modo=pesado`
+   (`exports`, `documents` y `pdf`, 2 a la vez; `Worker__Trabajos` lo cambia). Cada uno escribe "Worker en modo ...: colas ..." al
+   arrancar (con el nivel de registro por defecto, Information); en Hangfire, 17 recurrentes. **Recap (M4e.5c):** el pesado necesita
+   Chromium (lo instala el final de `deploy.sh`, con `libatomic1`) y salida a `fonts.googleapis.com`, `fonts.gstatic.com` y a las fotos;
+   `App__Url` da el enlace corto `/r/{codigo}` impreso en la imagen: tiene que ser el publico. Prueba: finalizar un evento de prueba y ver
+   el `recaps/...png` y el correo.
+7. **Variables de la Api y del Worker** (doble guion bajo; tabla en `contratos/variables.md`): `ConnectionStrings__MySql` (con el
+   administrado: `SslMode=VerifyCA;SslCa=/etc/ssl/eventos/do-ca.crt`; `VerifyFull` fallo en el ensayo de roles con un certificado que si
+   nombra al host: revisarlo con la CA real), `ConnectionStrings__Redis` (`<host>:25061,ssl=true,user=default,password=...,abortConnect=false`),
+   `App__Key`, `App__PreviousKeys`, `App__QrSecret`, `App__Url`, `App__WebappUrl`, `App__TrustedProxies` (127.0.0.1, y las IP privadas de
+   los nodos web: Next reenvia la IP del asistente), `Sesion__Minutos` (120), `Redis__BaseSocket`, `Servicios__Socket__Url`
+   (`https://socket.<dominio>`) y `__SecretoInterno`, `Servicios__Webapp__UrlsInternas` (`http://<IP privada de cada web>:3000`: la
+   invalidacion del marco llega a todas) y `__SecretoInterno`, `Servicios__Kiosko__Url`, `Servicios__Turnstile__Secreto`,
+   `Servicios__WebPush__*`, `TiempoReal__OrigenesPermitidos` (los origenes de la webapp y de la API; vacia, ningun navegador entra al hub),
+   `Correo__Host` (smtp.resend.com), `Correo__Puerto` (465), `Correo__Seguridad` (ssl), `Correo__Usuario` (resend), `Correo__Clave`,
+   `Correo__DesdeCorreo`, `Correo__DesdeNombre`, opcional `Correo__EnviosPorSegundo` (8), **`Almacen__R2__Key/Secret/Bucket/Endpoint/PublicUrl`
+   (OBLIGATORIO con varias maquinas: sin R2 un exporte, una foto o una miniatura de sesion queda en el disco de un nodo, BUG-647)**,
+   `Almacen__RutaPublica=/var/www/almacen/publico` y `Almacen__RutaPrivada=/var/www/almacen/privado` (solo sin R2, una maquina),
+   `Sentry__Dsn`, `ASPNETCORE_ENVIRONMENT=Production` y, si se cambian, los limites `Puerta__*`. **Torre de control (M2.9.1):**
+   `Torre__RegistroDeNginx` (por defecto `/var/log/nginx/eventos-api.log`; el usuario del servicio tiene que poder leerlo: grupo `adm`),
+   opcionales `Torre__Servidor` y `Torre__Umbrales`. Formato y llaves: `docs/contratos/torre.md`.
+8. **Tiempo real (M3.3.2, M3.5.3):** `socket.<dominio>` va a la Api (127.0.0.1:8080) solo con `/tiempo-real` e `/internal/` (el sitio que
+   arma `deploy.sh`); la webapp lo usa como `NEXT_PUBLIC_SOCKET_URL` y la app como `EXPO_PUBLIC_SOCKET_URL`. El hub vive dentro de la Api:
+   cada despliegue de la Api corta las conexiones; se separa antes del primer evento real.
+9. **Webapp:** pnpm 10 e instalar con `CI=true pnpm install --frozen-lockfile` (sin terminal pnpm se detiene), Node 22, compila en unos 3
+   minutos, `pm2 startup` para que vuelva sola al reiniciar. **Variables:** `ADMIN_API_URL` (`<api>/api/admin/v1`), `API_INTERNAL_URL`,
+   `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_APP_URL`, `WEBAPP_INTERNAL_SECRET`, `MAGIC_LINK_SECRET`, `CDN_HOSTNAME`
+   (sin el, las imagenes de R2 no se ven), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, Sentry y `TORRE_REDIS_URL`
+   (`rediss://usuario:clave@host:puerto/2`; opcional `TORRE_SERVIDOR`). El build no sale a Google (BUG-555). El Data Center vive en la
+   webapp (`/admin/data-center`) y llama a C# por el puente con `ADMIN_API_URL`.
+10. **Actualizar los totems** (kiosko `8c0fb21`, M4d.2): manda `device_now` para corregir el reloj de la tablet; un totem sin actualizar
+    sigue andando, con sus escaneos sin conexion marcados como hora dudosa.
+11. **Nginx de la API** (`proxy/nginx-api.conf`, M5.0.4): sin reparto por ruta. Los estaticos (`/mission-control/`, `/js/realtime/`,
+    `/event-pulse/`, `/data-center/assets/`) salen de `/var/www/api/wwwroot`; `/storage/` del disco publico (solo sin R2); lo demas va a C#.
+    Que Nginx no le sume `X-Frame-Options` a `/dc-embed/` (se incrusta en el tablero del cliente; C# manda `frame-ancestors *`). Probar:
+    `curl -sI https://<api>/api/v1/version` con `X-Backend: dotnet`, `/data-center` 302 al panel, `/mission-control/app.js` 200,
+    `socket./internal/` 401 sin el secreto y 200 con el, el hub acepta el WebSocket (101) con el origen de la webapp y lo rechaza (403)
+    con otro. Ningun pedido de `eventos-api.log` dice `php`.
+12. **Despues de prender:** una subida real a R2 (una foto, el ZIP de documentos y una miniatura de sesion, BUG-647); el push silencioso
+    contra Expo real; medir las rutas detras del Nginx real (las mediciones del montaje A, `GUION-SERVIDOR.md`).
+13. **Lo que solo se prueba en el servidor:** Cloudflare y el certificado de origen, R2 real, el correo por Resend, Turnstile real, Sentry
+    y el MySQL y el Valkey administrados de verdad (en el ensayo: MySQL 8.4 y Valkey 8 con TLS en contenedores y SeaweedFS en vez de R2).
 ## SESION 2026-11-28 (Opus 5.5, 51) — M4a.5a CERRADA: BUG-587 Y BUG-586 EN WEBAPP Y APP; DECISIONES DELEGADAS PARA LA FASE 4
 
 - Decisiones Kamilo: el modulo que ya no esta vuelve al inicio con "Este módulo ya no está disponible." (sin lab); BUG-587 primero.
