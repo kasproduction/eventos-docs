@@ -947,8 +947,8 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
 > PHP** (`scripts/ensayo-roles-msi.sh`: 2 api, 2 web, 2 sockets, MySQL y Valkey con TLS, S3 y balanceador; verde con caidas y cero
 > pedidos contestados por PHP). El guion: `docs/infra/GUION-SERVIDOR.md`.
 
-1. **Maquinas nuevas con `deploy.sh`** (Ubuntu 24.04 limpio, el rol que toque: api, web, sockets o todo). Instala el runtime de ASP.NET
-   Core 10 de Ubuntu (10.0.15 o mas, GHSA-wr8v-9x5q-ggcm: `dotnet --list-runtimes`), Node 22 y pnpm 10 solo en web y todo, los servicios
+1. **Maquinas nuevas con `deploy.sh`** (Ubuntu 24.04 limpio, el rol que toque: api, web, sockets o todo). Instala el SDK de .NET 10 de
+   Ubuntu en api, sockets y todo (trae el runtime de ASP.NET Core; 10.0.15 o mas, GHSA-wr8v-9x5q-ggcm: `dotnet --list-runtimes`), Node 22 y pnpm 10 solo en web y todo, los servicios
    de C# (`eventos-api`; en sockets y todo tambien `eventos-worker-liviano` y `eventos-worker-pesado`) y el comando `eventos` (como
    `artisan`: corre `dotnet Api.dll` con `/etc/eventos/csharp.env` y el usuario del servicio).
 2. **Secretos, todos NUEVOS** (en el gestor de claves; nunca en git ni en un chat): `App__Key` (`base64:` + `openssl rand -base64 32`),
@@ -958,7 +958,9 @@ falla el 7 en los dos, revisar primero la URL del `.env` de la app y el paso 5.
    `MAGIC_LINK_SECRET` de la webapp, los DSN de Sentry y **las llaves reales de Turnstile** (`Servicios__Turnstile__Secreto` en la Api,
    `NEXT_PUBLIC_TURNSTILE_SITE_KEY` en la webapp; hoy van las de prueba, que aprueban a cualquiera).
 3. **La base vacia** (el MySQL administrado, o el de la maquina en `todo`) con su usuario; respaldo programado desde el primer dia (B4.2).
-4. **El codigo** (como dice el final de `deploy.sh`): la Api y el Worker publicados en Release a `/var/www/api` y `/var/www/worker`;
+4. **El codigo** (como dice el final de `deploy.sh`): con una llave de despliegue de solo lectura por repo, creada para el montaje y
+   borrada al destruirlo (`GUION-SERVIDOR.md`, "Llaves de despliegue"; nunca el token personal), se clona en el nodo y la Api y el
+   Worker se publican en Release a `/var/www/api` y `/var/www/worker`;
    `proxy/nginx-api.conf` a `/etc/nginx/eventos/` y `proxy/eventos-log.conf` a `/etc/nginx/conf.d/` en api y todo; la webapp a
    `/var/www/web`. `/etc/eventos/csharp.env` (600) con las variables del paso 7.
 5. **Esquema e instalacion** (una sola vez, desde un nodo api): `eventos migrar` (la migracion base: 106 tablas, con la de webhooks en

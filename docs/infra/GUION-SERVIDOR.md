@@ -54,7 +54,10 @@ Lo que se deja listo:
 - [ ] Los secretos, todos nuevos (paso 2 de la lista), en el gestor de claves: `APP_KEY`, `APP_QR_SECRET`, `SOCKET_INTERNAL_SECRET`,
       `WEBAPP_INTERNAL_SECRET`, un par VAPID nuevo, Resend, R2, MySQL, Redis, `MAGIC_LINK_SECRET`, Sentry y las llaves reales de
       Turnstile.
-- [ ] Las llaves de despliegue de los repos privados (o `git archive` desde el PC, como dice `deploy.sh`).
+- [ ] **Las llaves de despliegue** (Kamilo 2026-12-20): una llave de **solo lectura por repositorio**, creada para el montaje y
+      **borrada al destruirlo**; nunca el token personal de Kamilo en un servidor. Van dos repos: `eventos-api-dotnet` (nodos api y
+      sockets: se clona y se publica en el nodo, por eso `deploy.sh` instala ahi `dotnet-sdk-10.0`) y `eventos-web` (nodos web).
+      `eventos-backend` no va (sin PHP). Los comandos, abajo en "Llaves de despliegue".
 - [ ] Una cuenta de correo de prueba que reciba (para el Humo) y los aparatos del Simulacro cargados.
 - [x] Los scripts de carga al dia con SignalR (`hub.cjs`, M3.5.3) y ensayados en seco contra el C# del MSI (2026-12-19,
       `scripts/ensayo-carga-seco-msi.sh`): socket-load, e1, e4, el canario, evento-en-vivo, auth-security y e5 de punta a punta.
@@ -73,6 +76,61 @@ Lo que se deja listo:
 - [ ] El ensayo de roles otra vez si algo cambio: `NODOS="api-1 api-2 web-1 web-2 sockets-1 sockets-2" scripts/ensayo-roles-msi.sh
       preparar datos nodos deploy codigo lb probar caida` (unos 30 minutos). Al terminar, `apagar` (o `borrar`). El de una maquina
       (`ensayo-despliegue-msi.sh`) era con PHP y ya no aplica.
+
+## Llaves de despliegue (una por repo, de solo lectura, se borran al destruir)
+
+Desde el PC de Kamilo, con el `gh` que ya tiene sesion ahi (esa sesion nunca sale del PC). `FECHA` es el dia del montaje; en el montaje
+B la llave vive el mes que vive el droplet y se borra con el.
+
+```bash
+FECHA=AAAAMMDD
+# 1. Una llave nueva por repo (sin frase: el nodo la usa solo; vive en el nodo solo lo que vive el nodo)
+ssh-keygen -t ed25519 -N "" -C "montaje-$FECHA-api" -f ~/.ssh/montaje-$FECHA-api
+ssh-keygen -t ed25519 -N "" -C "montaje-$FECHA-web" -f ~/.ssh/montaje-$FECHA-web
+
+# 2. Subirlas como llaves de despliegue. gh las crea de SOLO LECTURA (no pasar --allow-write)
+gh repo deploy-key add ~/.ssh/montaje-$FECHA-api.pub -R kasproduction/eventos-api-dotnet -t "montaje-$FECHA"
+gh repo deploy-key add ~/.ssh/montaje-$FECHA-web.pub -R kasproduction/eventos-web -t "montaje-$FECHA"
+gh repo deploy-key list -R kasproduction/eventos-api-dotnet      # debe decir read-only
+gh repo deploy-key list -R kasproduction/eventos-web
+
+# 3. A cada nodo SOLO la llave de su rol: api y sockets la de api; web la de web
+for IP in <ip-api-1> <ip-api-2> <ip-sockets-1> <ip-sockets-2>; do
+  scp ~/.ssh/montaje-$FECHA-api root@$IP:/root/.ssh/github-repo
+done
+for IP in <ip-web-1> <ip-web-2>; do
+  scp ~/.ssh/montaje-$FECHA-web root@$IP:/root/.ssh/github-repo
+done
+
+# 4. En cada nodo: el alias de ssh y la huella de GitHub (comparar la que imprime con la de
+#    https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints antes de seguir)
+chmod 600 /root/.ssh/github-repo
+cat >> /root/.ssh/config <<'EOF'
+Host github-repo
+  HostName github.com
+  User git
+  IdentityFile /root/.ssh/github-repo
+  IdentitiesOnly yes
+EOF
+ssh-keyscan -t ed25519 github.com > /tmp/gh.pub && ssh-keygen -lf /tmp/gh.pub && cat /tmp/gh.pub >> /root/.ssh/known_hosts
+
+# 5. Clonar (api y sockets / web) y seguir con lo que dice el final de deploy.sh
+git clone --depth 1 git@github-repo:kasproduction/eventos-api-dotnet.git /opt/eventos-api-dotnet
+git clone --depth 1 git@github-repo:kasproduction/eventos-web.git /var/www/web
+# Una actualizacion despues: cd <carpeta> && git pull --ff-only, y otra vez el publish o el build.
+
+# 6. Al destruir (el mismo dia, antes de cerrar la sesion): borrar las llaves de GitHub y del PC
+for R in eventos-api-dotnet eventos-web; do
+  for ID in $(gh repo deploy-key list -R kasproduction/$R --json id,title -q ".[] | select(.title == \"montaje-$FECHA\") | .id"); do
+    gh repo deploy-key delete "$ID" -R kasproduction/$R
+  done
+  gh repo deploy-key list -R kasproduction/$R       # ya no aparece montaje-$FECHA
+done
+rm -f ~/.ssh/montaje-$FECHA-api ~/.ssh/montaje-$FECHA-api.pub ~/.ssh/montaje-$FECHA-web ~/.ssh/montaje-$FECHA-web.pub
+```
+
+Una llave de despliegue de GitHub sirve para un solo repo (GitHub no deja poner la misma en dos), por eso son dos. Si el kiosko se
+sirve desde el servidor algun dia, una tercera igual.
 
 ## Montaje A: medicion en el combo (un solo dia, despues se destruye)
 

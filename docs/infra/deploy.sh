@@ -101,8 +101,9 @@ echo "[2/7] Paquetes del rol $ROL..."
 apt-get update -qq
 PAQ="nginx git unzip curl jq"
 es todo    && PAQ="$PAQ mysql-server redis-server certbot python3-certbot-nginx"
-# C#: el runtime de ASP.NET Core 10 viene en noble-updates de Ubuntu (paso 7 de la lista: 10.0.15 o mas).
-es todo,api,sockets && PAQ="$PAQ aspnetcore-runtime-10.0"
+# C#: el SDK de .NET 10 de noble-updates (trae el runtime de ASP.NET Core; paso 7 de la lista: 10.0.15 o mas). SDK y no solo el
+# runtime: el codigo se clona con la llave de despliegue y se publica en el nodo (Kamilo 2026-12-20, GUION-SERVIDOR "Llaves de despliegue").
+es todo,api,sockets && PAQ="$PAQ dotnet-sdk-10.0"
 # libatomic1: la pide el Node que trae Playwright para instalar Chromium del Worker pesado (ensayo de roles 2026-12-19).
 es todo,sockets && PAQ="$PAQ libatomic1"
 apt-get install -y -qq $PAQ >/dev/null
@@ -334,14 +335,18 @@ echo
 echo "══ Sistema listo (rol $ROL). Falta el codigo ══"
 echo
 cat <<EOF
-Los repos son privados, asi que el codigo se sube aparte (para produccion de verdad: llave de despliegue y git pull).
-Desde tu maquina:
+Los repos son privados: el codigo baja con una llave de despliegue de solo lectura por repo, que se crea para el montaje y se borra
+al destruirlo (APP EVENTOS/docs/infra/GUION-SERVIDOR.md, "Llaves de despliegue"; nunca un token personal). Con la llave ya en el nodo:
 
-  cd eventos-api-dotnet
-  dotnet publish src/Api -c Release -o /tmp/api && tar -C /tmp/api -cf - . | ssh root@IP "tar -xf - -C /var/www/api"
-  dotnet publish src/Worker -c Release -o /tmp/worker && tar -C /tmp/worker -cf - . | ssh root@IP "tar -xf - -C /var/www/worker"
-  scp proxy/nginx-api.conf root@IP:/etc/nginx/eventos/ && scp proxy/eventos-log.conf root@IP:/etc/nginx/conf.d/   # api y todo
-  cd eventos-web && git archive --format=tar HEAD | ssh root@IP "tar -xf - -C /var/www/web"                       # web y todo
+  api, sockets y todo:
+  git clone --depth 1 git@github-repo:kasproduction/eventos-api-dotnet.git /opt/eventos-api-dotnet && cd /opt/eventos-api-dotnet
+  dotnet publish src/Api -c Release -o /var/www/api && dotnet publish src/Worker -c Release -o /var/www/worker
+  cp proxy/nginx-api.conf /etc/nginx/eventos/ && cp proxy/eventos-log.conf /etc/nginx/conf.d/                   # api y todo
+
+  web y todo:
+  git clone --depth 1 git@github-repo:kasproduction/eventos-web.git /var/www/web
+
+  Despues de un cambio: git pull --ff-only en esa carpeta y otra vez el publish (o el build de la webapp).
 
 En el servidor (api, sockets y todo):
 
