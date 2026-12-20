@@ -51,7 +51,9 @@ Lo que se deja listo:
 
 - [ ] `! doctl auth init` con el token nuevo (P.0; lo corre Kamilo).
 - [ ] Repos en `main` y en verde: runner del MSI de C#, CI y revision de la Ayuda de la webapp. Los commits que se suben, anotados.
-- [ ] Los secretos, todos nuevos (paso 2 de la lista), en el gestor de claves: `APP_KEY`, `APP_QR_SECRET`, `SOCKET_INTERNAL_SECRET`,
+- [ ] Los secretos, todos nuevos (paso 2 de la lista), en el gestor de claves. **Los internos ya generados (2026-12-20)** en
+      `C:\Users\Kasproduction\.eventos-montaje-secretos.env` (solo el usuario de Kamilo; pasarlos al gestor y borrar el archivo):
+      `App__Key`, `App__QrSecret`, los dos secretos internos, el par VAPID nuevo y `MAGIC_LINK_SECRET`. Faltan los de afuera: `APP_KEY`, `APP_QR_SECRET`, `SOCKET_INTERNAL_SECRET`,
       `WEBAPP_INTERNAL_SECRET`, un par VAPID nuevo, Resend, R2, MySQL, Redis, `MAGIC_LINK_SECRET`, Sentry y las llaves reales de
       Turnstile.
 - [ ] **Las llaves de despliegue** (Kamilo 2026-12-20): una llave de **solo lectura por repositorio**, creada para el montaje y
