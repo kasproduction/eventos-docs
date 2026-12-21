@@ -287,6 +287,36 @@ la IP real detras del balanceador, la webapp compilada una vez y en 2 procesos p
 conexiones y el tope de conexiones de MySQL repartido entre los procesos (30 por API, 12 por proceso en sockets) con
 `Connection Reset=false`. Pasarlas a `deploy.sh` antes del proximo montaje.
 
+### 3.6 La segunda noche (2026-12-20/21): el combo para cotizar 1.000, el techo y la base — MEDIDO
+
+Montado otra vez con el `deploy.sh` que ya trae los seis arreglos (salio a la primera, incluido `ROL=lb`). Registros en
+`infra/mediciones/montaje-a-2026-12-20-noche/`.
+
+| Prueba | Resultado |
+|---|---|
+| e7: 2.000 en tiempo real, se apaga un nodo de sockets | 1.000 desconectados, **1.000 de vuelta solos en ~4,5 s**, 0 colgados |
+| e3: 2.000 conectados, cambia la agenda | todos con el dato en **0,14 s**, 0 pedidos extra, canario igual (aviso mandado por `/internal/data/sync`) |
+| asistente baneado | no se conecta al tiempo real y la API le da 403 (seguro; el script espera otro codigo, BUG-664) |
+| stress-full (k6, 2.400 VUs, MySQL 1 vCPU) | 99,98% bien pero p50 4,2 s / p95 10 s: la base |
+| **1.000 por la webapp + 3 apagones, web 2 vCPU** | con web-1 apagada, **p50 16-25 s**: un web de 2 vCPU no absorbe a su pareja |
+| **1.000 por la webapp + 3 apagones, web 4 vCPU** | **p50 191 ms, p95 1,8 s; con web-1 apagada p50 190-280 ms** (web-2 sola al 65%); API caida no se nota |
+| E4 chat, sala de 1.000 | 100 escribiendo (~54 msg/s) p50 224 ms; 300 (~170 msg/s) y 1.000 se encolan (1-3 min); sockets 2 vCPU al 80-99%; entran 999/1.000 (esperandolos) |
+| **5.000 a la API, MySQL 2 vCPU** | **104.446 pantallas, servidor p50 21 ms / p95 50-72 ms, 0 de mas de 2 s** (con 1 vCPU: prom. 4,5 s); tambien se apago el reinicio de conexion de C# |
+| 1.500 por la webapp | ya en marcha p50 160-180 ms, p95 0,3-0,9 s; web al ~53% |
+| 2.000 por la webapp | ya en marcha p50 180-250 ms, p95 0,7-1,8 s; web al ~73% (sin margen para una caida) |
+| **3.000 por la webapp** | **se rompe**: p50 8-11 s, p95 hasta 30 s; web al 87%; techo ~70 pantallas/s |
+
+**Para cotizar (personas navegando activamente):**
+
+| Hasta | Combo | Caida de un nodo |
+|---|---|---|
+| **1.000** | 2 API 4 vCPU · **2 web 4 vCPU** · 2 sockets 2 vCPU · **MySQL 2 vCPU** con standby · Valkey 1 vCPU | **medida, no se nota** |
+| 1.500 | el mismo | probable (web al ~53%); medir |
+| 2.000 | el mismo + un tercer web | sin el tercero, no |
+| chat de mas de ~50 msg/s en una sala de 1.000 | sockets mas grandes o mas nodos de sockets | — |
+
+El primer medio minuto (todos entrando a la vez, en frio) sigue lento en todas las corridas (p50 6-9 s): a revisar.
+
 ## 4. NIVEL 2 — hasta ~1.000 activas — DERIVADO
 
 Misma arquitectura; se engorda la API (es lo que escala) y la BD.

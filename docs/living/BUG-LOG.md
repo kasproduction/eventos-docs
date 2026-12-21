@@ -5,6 +5,27 @@
 
 ## 2026-12-20 — Montaje A en DigitalOcean (sesion 87)
 
+### BUG-664: Los scripts de carga se quedan cortos para medir (RESUELTO en la copia de la maquina de carga; falta pasarlo al repo)
+- **Severidad propuesta:** MEDIA (solo pruebas)
+- **Que pasa:** `tests/load/helpers.js` parseaba `tokens.json` en cada usuario virtual de k6: con `stress-full.js` (~2.400 VUs)
+  k6 se comia 16 GB y el sistema lo mataba antes de mandar pedidos. `e4-chat-magistral.js` contaba "en la sala" a los 3 s de la
+  ultima tanda (salia 499 de 1.000). `ban-security-check.js` espera `CHAT_BANNED` y C# rechaza antes, en la conexion (403).
+- **Arreglo (en la maquina de carga):** `SharedArray` tambien para los datos del evento (k6 en 1,4 GB); E4 espera hasta 60 s y dice
+  cuanto tardaron en entrar. Falta llevarlo a `eventos-backend/tests/load` (o a donde vivan los scripts cuando se archive PHP).
+
+### BUG-663: Con una sesion vencida o invalida la webapp se cae con "Algo salio mal" en vez de pedir iniciar sesion (ABIERTO)
+- **Severidad propuesta:** ALTA (le paso a Kamilo: su navegador traia la sesion del primer montaje, ya destruido; todo cliente con un token viejo lo veria)
+- **Causa:** al fallar `getCurrentUser` la webapp borra la cookie durante el render de un Server Component, Next no lo permite ("Cookies can only be modified in a Server Action or Route Handler") y la pagina truena.
+- **Que pasa:** en los registros de pm2 de los nodos web, bajo carga: "Cookies can only be modified in a Server Action or Route
+  Handler". Aparecio junto con el 500 de BUG-662; revisar donde se borra la sesion al fallar `getCurrentUser`.
+
+### BUG-662: Un asistente baneado ve un error 500 en la webapp en vez de una pantalla de acceso suspendido (ABIERTO)
+- **Severidad propuesta:** MEDIA
+- **Que pasa:** C# responde 403 "Acceso suspendido" en `/auth/me`; la webapp lo toma como "el backend no respondio tras 2
+  intentos" y muestra "Algo salio mal" ("No pudimos verificar tu sesion"). En el montaje: 1 de cada ~1.000 pantallas, todas de la
+  persona sintetica baneada.
+- **Arreglo propuesto:** reconocer el 403 de baneo en `getCurrentUser` y mostrar una pantalla clara (sin reintentar).
+
 ### BUG-661: La webapp corre en un solo proceso de Node por nodo y solo usa uno de sus nucleos (RESUELTO en el montaje; falta deploy.sh)
 - **Severidad propuesta:** ALTA (1.000 personas por la webapp: p50 3,5 s y p95 9,7 s con los nodos web al 40%)
 - **Arreglo:** `pm2 start node_modules/next/dist/bin/next --name eventos-web -i 2 -- start -p 3000` (modo cluster, un proceso por

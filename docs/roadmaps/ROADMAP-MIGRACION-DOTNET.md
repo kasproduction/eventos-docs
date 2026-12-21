@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 239/246
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 240/246
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -756,7 +756,7 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 
 ---
 
-## Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 14/19
+## Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 15/19
 
 > **Decision 2026-12-20 (Kamilo):** sin clientes ni trafico real no hay de que devolverse: PHP no llega al servidor. El servidor ve
 > solo C# desde el primer dia (montaje A para medir, montaje B el mes; `infra/GUION-SERVIDOR.md`). PHP queda en local y en el MSI
@@ -780,12 +780,12 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [x] M5.1.4 `encrypted` casts: re-cifrar `two_factor_secret` con DataProtection de .NET y retirar el descifrador de Laravel **[local]** — **Cerrada 2026-12-18 sin codigo (opcion A, la unica recomendada; decisiones.md 2026-12-18):** no se re-cifra. Las tres columnas cifradas (`users.two_factor_secret`, `organization_email_settings.password`, `staff_sessions.session_id`) siguen con el formato del cast `encrypted` (AES-256-CBC con HMAC y la `APP_KEY`, que pasa a ser solo `App:Key` de C#); C# ya lo lee y lo escribe desde M1.3.5 (`CifradoDeLaravel`, `CifradoDeLaravelTest`). Re-cifrar mientras PHP viva romperia el 2FA de Filament, y despues no da nada: es la misma fuerza de cifrado y DataProtection pediria un llavero respaldado nuevo. Al apagar PHP solo cambia el nombre de la clase (va con M5.3.1). Lo que no se puede perder: la `APP_KEY` en el respaldo de secretos.
 - [x] M5.1.5 Columnas huerfanas que nadie lee y se van: `events.silent_disco_enabled` (Silent Disco funciona por `event_sessions.silent_disco_group_id`; decision de Kamilo 2026-11-05). Revisar que ningun cliente la lea **[local]** — **Se resuelve en la migracion base (M5.0.1):** la columna no nace. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
 
-### 5.2 Infraestructura — 4/5
+### 5.2 Infraestructura — 5/5
 - [x] M5.2.1 Quitar el proxy por ruta: todo a C# salvo Next; `X-Backend` se queda **[local]** — en M5.0.4. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
 - [x] M5.2.2 Sin PHP-FPM, Horizon, el cron del scheduler ni Telescope; borrar el worker Docker de PHP **[local]** — en M5.0.4. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
 - [x] M5.2.3 Terraform y pipeline (B2) sin el rol PHP; `deploy.sh` despliega solo C# **[local]** — en M5.0.4. **Hecha 2026-12-20 en M5.0** (runner 50599186762). Terraform y el pipeline (B2.2, B2.3) todavia no existen: nacen solo con C#.
 - [x] M5.2.4 Respaldo (B4.2), alertas (B4.1, B4.4) y torre apuntando solo a C# **[local]** — en M5.0.5; las alertas se prenden en el montaje A. **Hecha 2026-12-20 en M5.0** (runner 50599186762). La torre ya es solo C#; el respaldo y las alertas (B4.1, B4.2, B4.4) todavia no existen: nacen solo con C#, en el servidor.
-- [ ] M5.2.5 Bateria completa de `tests/load` contra el sistema final y actualizar el catalogo de niveles (`STACK-PRODUCCION.md`) con las cifras medidas **[servidor]** — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2 y M4f.1, en el montaje A. — **Avance 2026-12-20 (montaje A):** corridos puerta 300/1.000, E1, E4, E5, evento-en-vivo, auth-security y las caidas; faltan e3, e7, stress-full (k6) y ban-security.
+- [x] M5.2.5 Bateria completa de `tests/load` contra el sistema final y actualizar el catalogo de niveles (`STACK-PRODUCCION.md`) con las cifras medidas **[servidor]** — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2 y M4f.1, en el montaje A. — **Avance 2026-12-20 (montaje A):** corridos puerta 300/1.000, E1, E4, E5, evento-en-vivo, auth-security y las caidas; faltan e3, e7, stress-full (k6) y ban-security. **Completa 2026-12-21 (segunda noche):** e3, e7, stress-full y el baneado; el catalogo en `STACK-PRODUCCION.md` §3.6.
 
 ### 5.3 Cierre — 0/3
 - [ ] M5.3.1 `eventos-backend` archivado en GitHub (solo lectura, nunca borrado) cuando las pruebas ya no lo necesiten; `docs/` apunta al repo nuevo; `reference_project_paths` actualizado **[local]**
