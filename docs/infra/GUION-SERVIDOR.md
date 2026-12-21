@@ -48,7 +48,8 @@ Se reusa (listo; comprobar el dia del montaje que sigue vivo):
 
 Falta crear o renovar (solo Kamilo):
 
-- [ ] **El token temporal de DigitalOcean:** API, Tokens, uno nuevo de lectura y escritura que **venza el dia despues del montaje**;
+- [x] **El token temporal de DigitalOcean** (2026-12-20: en `doctl`, contexto `default`, leido de `.eventos-cloudflare.env`; `doctl account
+      get` activo; el contexto muerto `web-evento` borrado). Lo que se pidio: API, Tokens, uno nuevo de lectura y escritura que **venza el dia despues del montaje**;
       Kamilo lo pega en `! doctl auth init`, nunca en el chat. Comprobar: `doctl account get` responde. **Viejos para borrar:** los dos
       contextos de `doctl` de este PC (`default` y `web-evento`) tienen tokens que DigitalOcean ya rechaza (401, visto el 2026-12-20):
       `doctl auth remove --context web-evento`; y en el panel (API, Tokens) borrar los tokens de agosto que sigan listados.
@@ -63,7 +64,8 @@ Falta crear o renovar (solo Kamilo):
       cualquiera). Dos valores: la del sitio (no es secreta) y la secreta.
 - [ ] **El superadmin:** el nombre de la organizacion, el nombre de la persona y un correo que reciba (los avisos de seguridad del
       staff). Ese mismo correo va en el `mailto:` de VAPID; Kamilo lo da al prender.
-- [ ] **El tope de droplets y los dos precios del standby:** con el token nuevo los saco yo (`doctl account get` da el tope; los precios,
+- [x] **El tope de droplets: 25** (2026-12-20, `doctl account get`; el montaje A pide 8 y hay 2 de otro proyecto encendidos, `eer-*`).
+      Los precios del standby se ven al crear las bases. Lo que se pidio: con el token nuevo los saco yo (`doctl account get` da el tope; los precios,
       del formulario o de la pagina). El montaje A pide 8 droplets (la maquina de carga incluida) y 2 bases a la vez.
 - [ ] **Una cuenta de correo de prueba que reciba** (para el Humo) y los aparatos del Simulacro cargados.
 
