@@ -1,0 +1,226 @@
+{
+ "hora": "2026-12-21T06:40:34.500Z",
+ "conectados": 1000,
+ "chat_enviados": 26361,
+ "chat_que_vio_uno": 26048,
+ "rebotados": 105,
+ "avisos": [
+  {
+   "aviso": "display:project",
+   "hora": "06:29:04",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 11633
+  },
+  {
+   "aviso": "data:invalidate",
+   "hora": "06:29:10",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 684493
+  },
+  {
+   "aviso": "poll:new",
+   "hora": "06:30:56",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 280
+  },
+  {
+   "aviso": "poll:updated",
+   "hora": "06:31:05",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 10271
+  },
+  {
+   "aviso": "poll:closed",
+   "hora": "06:33:47",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 256
+  },
+  {
+   "aviso": "game:launched",
+   "hora": "06:34:07",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 256
+  },
+  {
+   "aviso": "game:result",
+   "hora": "06:34:16",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 1960
+  },
+  {
+   "aviso": "display:project",
+   "hora": "06:34:17",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 1505
+  },
+  {
+   "aviso": "chat:pinned",
+   "hora": "06:34:53",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 184
+  },
+  {
+   "aviso": "chat:deleted",
+   "hora": "06:35:03",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 388
+  },
+  {
+   "aviso": "question:approved",
+   "hora": "06:35:55",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 149
+  },
+  {
+   "aviso": "question:upvoted",
+   "hora": "06:36:21",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 15319
+  },
+  {
+   "aviso": "game:launched",
+   "hora": "06:37:04",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 220
+  },
+  {
+   "aviso": "display:project",
+   "hora": "06:37:07",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 150
+  },
+  {
+   "aviso": "game:question",
+   "hora": "06:37:07",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 209
+  },
+  {
+   "aviso": "game:answer-count",
+   "hora": "06:37:15",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 8858
+  },
+  {
+   "aviso": "display:project",
+   "hora": "06:37:27",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 7709
+  },
+  {
+   "aviso": "game:round-result",
+   "hora": "06:37:27",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 288
+  },
+  {
+   "aviso": "game:question",
+   "hora": "06:37:34",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 246
+  },
+  {
+   "aviso": "game:answer-count",
+   "hora": "06:37:42",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 4206
+  },
+  {
+   "aviso": "display:project",
+   "hora": "06:37:49",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 203
+  },
+  {
+   "aviso": "game:round-result",
+   "hora": "06:37:49",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 139
+  },
+  {
+   "aviso": "game:finished",
+   "hora": "06:37:49",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 237
+  },
+  {
+   "aviso": "data:sync",
+   "hora": "06:38:32",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 429
+  },
+  {
+   "aviso": "data:sync",
+   "hora": "06:38:47",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 303
+  },
+  {
+   "aviso": "data:sync",
+   "hora": "06:39:06",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 590
+  },
+  {
+   "aviso": "session:mode_changed",
+   "hora": "06:39:06",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 835
+  },
+  {
+   "aviso": "session:config_updated",
+   "hora": "06:39:07",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 414
+  },
+  {
+   "aviso": "data:sync",
+   "hora": "06:39:22",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 271
+  },
+  {
+   "aviso": "session:config_updated",
+   "hora": "06:39:22",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 593
+  },
+  {
+   "aviso": "data:sync",
+   "hora": "06:39:57",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 269
+  }
+ ]
+}

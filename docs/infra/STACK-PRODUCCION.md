@@ -317,6 +317,26 @@ Montado otra vez con el `deploy.sh` que ya trae los seis arreglos (salio a la pr
 
 **1.500 con los tres apagones (web 4 vCPU):** API caida no se nota; **web-1 caida, p50 12-19 s** durante ~3 min (web-2 sola al 98%): para 1.500 con margen hacen falta **3 nodos web**. **El primer medio minuto lento era el script:** repartiendo la primera pantalla en 60 s en vez de 20, 1.000 personas dan p50 150 ms y p95 246 ms desde el inicio. **Check-in en la puerta:** ingreso registrado, segundo escaneo `QR_ALREADY_USED` (el primero tardo 2,8 s: revisar); el staff de puerta (`staff_checkin`) solo escanea en salas asignadas. **Push de la webapp:** de la push programada a la notificacion en el navegador en menos de 1 minuto. **Navegando como asistente** durante las pruebas: todas las pantallas en 0,2-0,5 s salvo con un web caido y 1.500 personas.
 
+### 3.7 Mission Control con 1.000 conectados (2026-12-21) — MEDIDO
+
+1.000 personas sinteticas dentro de la sesion (100 escribiendo, ~50 mensajes/s, 24.000 mensajes en 12 min) y cada funcion lanzada
+desde Mission Control en el navegador. `publico.js` anota quien recibio cada aviso (`mediciones/montaje-a-2026-12-20-noche/`).
+
+| Funcion | Llego a | De la primera a la ultima | Pico de la gente |
+|---|---|---|---|
+| Lanzar / cerrar encuesta | 1.000/1.000 | 0,28 / 0,26 s | 1.000 votos: **503 en 500 por deadlock** (BUG-666) |
+| Ruleta (lanzar, resultado) | 1.000/1.000 | 0,26 / 1,96 s | 1.002 elegibles con sus puntos |
+| Sorteo | — | — | ganador entre 1.001 que miraban la sesion |
+| Trivia de 2 preguntas (pregunta, resultado, final) | 1.000/1.000 | 0,14-0,29 s | 999 respuestas por ronda, p95 5-8,7 s |
+| Q&A (300 preguntas, aprobar, 1.000 votos a una) | 1.000/1.000 | 0,15 s | 299 preguntas en 201; 999 votos exactos (p95 7 s) |
+| Chat: anclar / borrar | 1.000/1.000 | 0,18 / 0,39 s | — |
+| Iniciar sesion, retrasar agenda, contenido propio | 1.000/1.000 | 0,3-0,8 s | — |
+| Finalizar y calificar | — | — | 999 calificaciones (p95 7,7 s) |
+
+Los avisos discretos llegan a todos en menos de 1 s aun con el chat a tope. Lo lento son las escrituras de 1.000 a la vez sobre lo
+mismo (votos, respuestas, calificaciones: p95 5-9 s) y lo que se repite por cada accion (`poll:updated`, contador de respuestas,
+ranking: BUG-667, la tarjeta parpadea).
+
 ## 4. NIVEL 2 — hasta ~1.000 activas — DERIVADO
 
 Misma arquitectura; se engorda la API (es lo que escala) y la BD.

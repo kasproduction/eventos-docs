@@ -5,6 +5,46 @@
 
 ## 2026-12-20 — Montaje A en DigitalOcean (sesion 87)
 
+### BUG-668: Custom de Mission Control acepta la direccion normal de YouTube y a todos les sale un recuadro roto (ABIERTO)
+- **Severidad propuesta:** MEDIA
+- **Que pasa:** con `https://www.youtube.com/watch?v=...` la vista previa y la webapp de los 1.000 muestran un iframe roto (YouTube no
+  deja incrustar esa direccion); con `/embed/...` funciona. Ademas, al publicar contenido propio el panel reemplaza al chat del
+  asistente (decidir si es lo que se quiere).
+- **Arreglo propuesto:** convertir `watch?v=`, `youtu.be/` y `/live/` a `/embed/` al guardar, o rechazarlas con un aviso claro.
+
+### Observaciones de Mission Control con 1.000 conectados (2026-12-21, sin numero)
+- En la webapp la trivia no muestra la pregunta en la pantalla de la sesion y la encuesta en vivo tampoco (solo el aviso de "Trivia
+  en curso"); revisar donde vive el panel de trivia y encuestas en la webapp antes de abrir un BUG.
+- Ni la webapp ni la app usan `POST /games/{id}/join`: el sorteo elige entre quienes miran la sesion (identico a PHP).
+- El contador de mensajes de Mission Control se quedo en "0/min" despues de pausar la lista del chat.
+- El launch de un juego dentro de los 2 minutos del anterior no avisa nada en Mission Control (el boton no hace nada).
+
+### BUG-667: Avisos en tiempo real demasiado frecuentes: la tarjeta de la encuesta parpadea en Mission Control y el ranking se avisa a todos (ABIERTO, visto por Kamilo)
+- **Severidad propuesta:** MEDIA (se ve mal en la pantalla del operador y suma carga a los nodos de sockets en el peor momento)
+- **Que pasa:** (1) `poll:updated` sale por cada voto: con 1.000 votando, mas de 60 por segundo; Mission Control repinta la tarjeta
+  de la encuesta con cada uno y parpadea. (2) `data:invalidate {entity: leaderboard}` sale a todo el evento con cada cambio de puntos
+  (con 100 escribiendo en el chat, ~1,5 por segundo a las 1.000 conexiones) y ni la webapp ni la app lo usan (solo Event Pulse).
+- **Arreglo propuesto:** agrupar `poll:updated` (como mucho 1-2 por segundo con el conteo final) y mandar el aviso del ranking solo a
+  la sala de Pulse; en Mission Control, repintar la tarjeta como mucho cada 500 ms.
+
+### BUG-666: Con muchos votos a la vez la encuesta en vivo pierde la mitad por deadlocks de MySQL (ABIERTO, visto en el montaje A)
+- **Severidad propuesta:** CRITICA (la encuesta de una plenaria es justo este caso: la persona ve un error y su voto no cuenta)
+- **Que pasa:** 1.000 votos a la vez a `POST /events/polls/{poll}/vote` (con 1.000 conectados y 100 escribiendo en el chat): 496
+  en 200, **503 en 500**, p50 7,1 s. En el registro: `DbUpdateException` → `MySqlException: Deadlock found when trying to get lock;
+  try restarting transaction`. `EncuestasDelAsistente` abre una transaccion, bloquea la fila del asistente (`FOR UPDATE`), borra sus
+  votos anteriores e inserta los nuevos; con muchos votos sobre la misma pregunta las transacciones se bloquean entre si, MySQL mata
+  una y C# no la reintenta.
+- **Arreglo propuesto:** reintentar ante deadlock (estrategia de ejecucion de EF o un reintento acotado alrededor de la transaccion),
+  y revisar si el borrado e insercion pueden evitar los bloqueos de rango (indices de `live_poll_votes`). Con control: el mismo pico
+  de 1.000 votos en el MSI tiene que dar 1.000 en 200.
+
+### BUG-665: Mission Control no abre en un evento sin un asistente con rol admin (ABIERTO)
+- **Severidad propuesta:** MEDIA
+- **Que pasa:** `/monitor/{sesion}` emite el token del operador a nombre del primer asistente `admin` del evento; si el evento lo creo
+  el superadmin desde el panel y nadie es asistente admin, responde 500 "No hay administrador activo configurado" (igual que PHP,
+  BUG-462). Para abrirlo en el montaje se agrego al superadmin como asistente admin.
+- **Arreglo propuesto:** usar el superadmin o el staff del evento como dueño del token, o decir en el panel que falta un admin.
+
 ### BUG-664: Los scripts de carga se quedan cortos para medir (RESUELTO en la copia de la maquina de carga; falta pasarlo al repo)
 - **Severidad propuesta:** MEDIA (solo pruebas)
 - **Que pasa:** `tests/load/helpers.js` parseaba `tokens.json` en cada usuario virtual de k6: con `stress-full.js` (~2.400 VUs)
