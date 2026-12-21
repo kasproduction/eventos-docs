@@ -405,6 +405,9 @@ En los nodos web y el todo, la webapp:
   .env.production con NEXT_PUBLIC_DEFAULT_EVENT_SLUG=<slug del evento> (BUG-654: sin ella busca el evento del demo)
   y WEB_CACHE_REDIS_URL=rediss://default:<clave>@<host privado de Valkey>:25061/3 (trabajo por persona, correccion 2: la
   sesion y el marco de cada persona compartidos entre todos los procesos web; sin ella cada proceso guarda lo suyo como antes)
+  En el Valkey administrado: politica de desalojo volatile-lru (panel de DigitalOcean, eviction policy). Con noeviction, al
+  llenarse fallan tambien las escrituras sin vencimiento (Hangfire, el hub); con volatile-lru se bota primero lo que vence
+  (esta memoria, ~10 KB por persona). Medido 2026-12-21; el tiempo real (PUBLISH) sigue en los dos casos.
   COMPILAR UNA SOLA VEZ (en el primer nodo web) y copiar .next a los demas (BUG-653: cada compilacion nombra sus archivos
   distinto y detras del balanceador la pagina pide archivos que solo tiene el otro nodo; mismo .next/BUILD_ID en todos):
   cd /var/www/web && CI=true pnpm install --frozen-lockfile       # CI=true: por ssh pnpm no se detiene (ensayo 2026-12-18)

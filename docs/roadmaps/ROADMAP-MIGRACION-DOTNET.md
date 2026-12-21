@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 240/246
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 252/284
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -89,8 +89,8 @@ por usuario virtual). Instalacion pendiente para el arranque de la fase 1 (decis
 | Hito | Fecha | Que se le muestra a un cliente | Que corre por dentro |
 |---|---|---|---|
 | 0 | **2026-10-24** (real) | Lo de hoy, con seguridad al dia | PHP + Node |
-| 1 | **2026-11-22** (real, en lo local; falta la medicion en el servidor, M2.10.1) | **Admin enterprise nuevo** + webapp + app | PHP (API publica) + C# (admin y Worker) + Next |
-| 2 | Hecho en local 2026-11-23; falta M3.5.2 con el servidor | Lo mismo, con el tiempo real sin Node | PHP (API publica) + C# (admin + hub) |
+| 1 | **2026-11-22** (real, en lo local; M2.10.1 medida 2026-12-20 en el montaje A) | **Admin enterprise nuevo** + webapp + app | PHP (API publica) + C# (admin y Worker) + Next |
+| 2 | Hecho en local 2026-11-23; M3.5.2 medida 2026-12-20 en el montaje A | Lo mismo, con el tiempo real sin Node | PHP (API publica) + C# (admin + hub) |
 | 3 | Sin fecha; el avance se mide por el contador (fase 4) | Lo mismo | C# casi todo, PHP solo Data Center y exports |
 | 4 | Sin fecha; el avance se mide por el contador (fase 5) | Lo mismo | Solo C# + Next. Filament, Node, PM2, Horizon y PHP-FPM apagados |
 
@@ -211,9 +211,9 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 <details>
-<summary><b>Fase 1: Cimientos en C# (3 semanas) — 32/33 (local HECHO 2026-10-25; faltan M1.2.5 y M1.5.6, servidor)</b></summary>
+<summary><b>Fase 1: Cimientos en C# (3 semanas) — 32/33 (local HECHO 2026-10-25; falta M1.2.5, servidor)</b></summary>
 
-## Fase 1: Cimientos en C# (3 semanas) — 32/33 (local HECHO 2026-10-25; faltan M1.2.5 y M1.5.6, servidor)
+## Fase 1: Cimientos en C# (3 semanas) — 32/33 (local HECHO 2026-10-25; falta M1.2.5, servidor)
 
 > C# arranca con lo invisible: lee la misma base, acepta los mismos tokens, responde con el mismo JSON y los mismos
 > errores. Sin trafico real. Al terminar, `GET /auth/me` pasa su snapshot contra los dos backends.
@@ -249,13 +249,13 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [x] M1.4.3 Limitador de tasa en Redis (INCR + EXPIRE o ventana deslizante en Lua) con las 12 claves de `AppServiceProvider::configureRateLimiting` (por correo, token, usuario, IP) y `TrustProxies` equivalente (`ForwardedHeaders` con la misma lista) **[local]** — **Hecho 2026-10-25** (C# `54178fa`): `ConLimite("nombre")` con los 12 limitadores HTTP (el 13, `mail`, es de jobs y va con el Worker), script Lua de ventana fija, 429 y cabeceras como Laravel; `ProxiesDeConfianza` con `App:TrustedProxies`. **Diferencia de la convivencia:** los contadores de C# van aparte de los de PHP (no se leen claves de PHP), asi que mientras una persona use rutas de los dos, cada backend le cuenta su propio cupo (el de `api`, 300 por minuto, puede sumar hasta el doble). **Hallazgo:** con la lista de proxies vacia ASP.NET confiaba en todos; corregido a ninguno, como PHP. Variables en `contratos/variables.md`
 - [x] M1.4.4 Cache con prefijo `dotnet:` sobre Redis y suscriptor del canal `eventos:invalidate` (M0.4.5) que borra lo suyo **[local]** — **Hecho 2026-10-25** (C# `f5c71bc`): `CacheDelEvento` (version por evento y entidad: invalidar es subirla) y `SuscriptorDeInvalidaciones` (mensaje real de PHP comprobado). Claves en `contratos/claves-redis.md`. Pendiente al portar escrituras en C#: avisar como `InvalidationService` (webapp y socket) y borrar la cache de PHP de lo que cambie (punto 2 de claves-redis.md)
 
-### 1.5 Proxy y primera medicion (2 dias) — 9/9 (falta M1.5.6, servidor)
+### 1.5 Proxy y primera medicion (2 dias) — 9/9 (M1.5.6 medida 2026-12-20 en el montaje A)
 - [x] M1.5.1 Nginx (o YARP) con tabla de rutas por ruta exacta: todo a PHP salvo `/api/v1/health`, `/version` y `/auth/me` a C#. Cabecera `X-Backend`. Script `cruzar.ps1 <ruta>` que cambia el dueño de una ruta **[local]** — **Hecho 2026-10-25** (C# `90d30bd`; decision: Nginx, no YARP): mapa `$dueno_api` por metodo y ruta exacta (`proxy/rutas-csharp.conf`, generado), bloque `proxy/nginx-api.conf` (lo de C# sale por `@dotnet` a 127.0.0.1:8080), `include /etc/nginx/eventos/*.conf` dormido en `infra/deploy.sh` hasta desplegar C#. `X-Backend: dotnet`. **Scripts en bash y no `.ps1`** (`scripts/cruzar.sh`, `descruzar.sh`): el servidor es Linux. Probado con Nginx real (`scripts/probar-proxy-local.sh`, 7 casos y control). **Hallazgo:** ASP.NET no respondia HEAD en las rutas GET (Laravel si): corregido con `HeadComoLaravel`. C# escucha solo en 127.0.0.1. Las 3 rutas estan en la tabla; en produccion se activan al desplegar C#
 - [x] M1.5.2 **La medicion que faltaba:** `e3-agenda-storm.js` contra `/auth/me` y `/events/by-slug` servidos por PHP y por C# en la misma maquina. Es el numero real de "cuanto menos consume" **[local+medir]** — **Hecho 2026-10-25** en el MSI con `/auth/me` (la unica ruta pesada ya en C#; `/events/by-slug` se mide cuando se porte): p95 sostenida PHP 6.246 ms / C# 6 ms; **CPU por pedido PHP 36,1 ms / C# 5,3 ms (7 veces menos)**; MySQL 8,4 / 5,1 ms. PHP-FPM como produccion. Detalle y metodo en `infra/MEDICION-PHP-VS-CSHARP.md`. La rafaga HTTP de e3 se hace con k6 (e3 necesita el socket). **Decision de Kamilo:** la comparacion contra agosto, en el servidor, cuando esten las rutas pesadas (fase 4)
 - [x] M1.5.3 `descruzar.ps1 <ruta>` (devuelve la ruta a PHP en un despliegue) y `mysqldump` automatico dentro de `cruzar.ps1` para rutas que escriben; los dos probados antes del primer cruce real **[local]** — **Hecho 2026-10-25** (C# `90f401a`): `descruzar.sh` (probado contra Nginx real: la ruta vuelve a PHP) y respaldo automatico en `cruzar.sh` para todo metodo que no es GET (mysqldump comprimido en `/var/backups/eventos`; si falla no se cruza). Probado bien, con falla y con GET. Como volver atras, en el encabezado de `cruzar.sh`
 - [x] M1.5.4 Panel por ruta y por `X-Backend` (p95, errores, req/s) desde los logs de M1.1.3; despues de cada cruce, la ruta contra su propio numero en PHP **[local]** — **Hecho 2026-10-25** (C# `d127e59`): `scripts/panel-rutas.sh` sobre el log de **Nginx** (formato `eventos_rutas`, `proxy/eventos-log.conf`), no sobre los logs de C#: Nginx ve los dos backends, asi cada ruta queda al lado de su numero en PHP. Pedidos, req/s, 5xx, 4xx, p50, p95, p99. Probado con el Nginx local. La version con pantalla es M2.9.1
 - [x] M1.5.5 `medir-cruce.ps1 <ruta>`: k6 de agosto contra PHP y contra C# en el MSI, deja el numero para anotar en el roadmap. Criterio de cruce completo (regla 20): snapshot igual, orden explicito, prueba cruzada si escribe, medicion anotada, `descruzar.sh` probado y la ruta probada detras del Nginx real del MSI (regla 29). En el servidor real se mide por hito **[local+medir]** — **Hecho 2026-10-25** (C# `09b920b`): `scripts/medir-cruce.sh` (bash: corre en el MSI) con `carga/medir-ruta.js` (k6 2.3.0, instalado en el MSI con la llave del repositorio oficial verificada), `scripts/preparar-medicion-msi.sh` (PHP-FPM 8.4 y Nginx como produccion, base `eventos_medicion`, C# como servicio, en `/srv/eventos-medicion`) y `scripts/anotar-medicion.sh`. Mide latencia, pedidos perdidos y CPU por pedido del backend y de MySQL
-- [x] M1.5.6 Medir en el servidor real, con 300 personas, lo hecho en octubre para bajar pedidos por pantalla: agenda partida (B3.7), Social por pestañas (B3.8) y "lo mio" en un pedido (B3.9). Venia de M0.6.3 (servidor en pausa). Es la primera medicion de la fase 1 en servidor; pedirle a Kamilo que lo prenda **[servidor]** **Hecha 2026-12-20 en el montaje A** (`infra/STACK-PRODUCCION.md` §3.4, registros en `infra/mediciones/montaje-a-2026-12-20/`): 300 por la webapp 10 min con 3 apagones, p50 150-240 ms, p95 0,24-0,55 s, 0 fallos (agosto con PHP: p50 300-420 ms).
+- [x] M1.5.6 Medir en el servidor real, con 300 personas, lo hecho en octubre para bajar pedidos por pantalla: agenda partida (B3.7), Social por pestañas (B3.8) y "lo mio" en un pedido (B3.9). Venia de M0.6.3 (servidor en pausa). Es la primera medicion de la fase 1 en servidor; pedirle a Kamilo que lo prenda **[servidor]** **Hecha 2026-12-20 en el montaje A** (`infra/STACK-PRODUCCION.md` §3.5, registros en `infra/mediciones/montaje-a-2026-12-20/`): 300 por la webapp 10 min con 3 apagones, p50 150-240 ms, p95 0,24-0,55 s, 0 fallos (agosto con PHP: p50 300-420 ms).
 - [x] M1.5.7 OpenAPI de C# generado desde el codigo (`Microsoft.AspNetCore.OpenApi`) con interfaz navegable (Scalar, solo fuera de produccion); en CI, cada ruta cruzada (segun `contratos/rutas-duenos.md`) se compara contra su operacion en `eventos-backend/docs/api.json` y falla si cambian parametros, estados o forma (regla 28) **[local]** — **Hecho 2026-10-25** (C# `ba55f3c`): `/openapi/v1.json` y `/scalar` fuera de produccion; `OpenApiContraPhpTest` compara cada ruta de `proxy/rutas-csharp.tsv` contra `api.json` (parametros, estados 2xx, llaves de la respuesta) y corre en `verificar.sh`. Excepcion con motivo: `/health` (Scramble no ve su forma; manda el snapshot). Cuatro controles
 - [x] M1.5.8 Tabla de dueños de ruta `docs/contratos/rutas-duenos.md` (ruta exacta, metodo, PHP o C#, fecha del cruce, numero medido), generada por `cruzar.ps1` y `descruzar.ps1` desde la tabla del proxy; nunca editada a mano (regla 28) **[local]** — **Hecho 2026-10-25** (C# `90d30bd`): `contratos/rutas-duenos.md` generado por `cruzar.sh` y `descruzar.sh --docs` desde `proxy/rutas-csharp.tsv`
 - [x] M1.5.9 `docs/ARQUITECTURA.md` v1: estado actual de la convivencia (proxy, quien atiende que, base y Redis compartidos, colas, tiempo real en Node), enlazando a `rutas-duenos.md` en vez de copiarla. Se actualiza en la retro de cada fase (regla 25) **[local]** — **Hecho 2026-10-25**: `docs/ARQUITECTURA.md` v1 (como llega un pedido, que se comparte, que sigue en un solo lado, filtro por evento, como se cruza una ruta); enlaza a `rutas-duenos.md`, `claves-redis.md` y `variables.md` en vez de copiarlos
@@ -292,9 +292,9 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 ---
 
 <details>
-<summary><b>Fase 2: Admin nuevo (hito 1, 10 a 12 semanas) — 79/80 (local HECHO 2026-11-22; faltan M2.9.3 y M2.10.1, servidor)</b></summary>
+<summary><b>Fase 2: Admin nuevo (hito 1, 10 a 12 semanas) — 79/80 (local HECHO 2026-11-22; falta M2.9.3, servidor)</b></summary>
 
-## Fase 2: Admin nuevo (hito 1, 10 a 12 semanas) — 79/80 (local HECHO 2026-11-22; faltan M2.9.3 y M2.10.1, servidor)
+## Fase 2: Admin nuevo (hito 1, 10 a 12 semanas) — 79/80 (local HECHO 2026-11-22; falta M2.9.3, servidor)
 
 > Next sirve la interfaz; C# sirve la API admin y reproduce los efectos secundarios que hoy hacen los observers de
 > Laravel. Filament se apaga modulo por modulo. La API publica, Node y los correos siguen en PHP y no se enteran.
@@ -404,13 +404,13 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 - [x] M2.9.4 Vista "Que le paso a esta persona" (solo soporte y super_admin): se busca por nombre o correo y se ve su linea de tiempo con accesos, correos y push (con estado y error), bloqueos, check-in y puntos, leyendo lo que ya se guarda, sin datos nuevos en la base. Filtro por evento de raiz (regla 26). Con su propio lab corto (Kamilo 2026-11-08) **[local]** — **Lab v2 aprobado por Kamilo 2026-11-08** (`design/features/admin/lab-persona.html`): con miles de movimientos no puede ser una lista infinita. Arriba seis respuestas rapidas con semaforo (registrada, entro a la app, correos, push, check-in, puntos); despues solo lo que fallo, con el motivo; la historia completa cerrada por defecto, **la ven el super_admin (todo) y los admins del evento (manage-users, solo su evento); no hay rol soporte (decision Kamilo 2026-11-08)**; con lo repetido agrupado en una linea que se despliega y **el mismo paginado del resto del panel** ("Se muestran de X a Y de N resultados", Por pagina 25, Pagina N de M, en la direccion; como Asistentes y Envios). **Propuesta aprobada por Kamilo 2026-11-09** (decisiones.md): en dos partes, a (ruta de C#) y b (pantalla); la entrada va en Asistentes (boton por persona y busqueda propia); cada apertura queda en `admin_audit_log` (quien, a quien, cuando; Ley 1581, BUENAS-PRACTICAS regla 31); el motivo de un correo fallido es el error del servidor, no el contenido; el rechazo en la puerta es un aviso desde el estado actual (el totem no guarda los intentos). — **a hecha 2026-11-09** (C# `0fd15c8`): `GET /api/admin/v1/events/{id}/attendees/{id}/history` (manage-users), respuestas rapidas con level ok/warning/bad, `door` (banned, event_inactive, registration_pending en el orden de PHP), `failures` con el error del servidor, historia de a 25 con lo repetido (3 o mas) agrupado y filtro por tipo; cada apertura en `admin_audit_log` (`view_attendee_history`). Pruebas: `QueLePasoTest` 3 y transversales 47/47; 4 controles en rojo (sin bitacora, sin agrupar, correos de otro evento, orden de la puerta). — **b hecha 2026-11-17** (web `339aeec`, C# `2435353`): pantalla en Asistentes (boton en la fila, el perfil y buscador arriba; lab v2); rastro de una linea por mirada (10 min por staff y persona). Pruebas: vitest 3/3, e2e 2/2 contra C#, QueLePaso 4/4, 6 controles en rojo.
 
 ### 2.10 Cierre de la fase (hito 1) — 2/2
-- [x] M2.10.1 Medicion del hito 1 en el servidor real (admin nuevo + API PHP) con los k6 de agosto; numero anotado aqui **[servidor]** — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2, M4f.1 y M5.2.5, en el montaje A (`infra/GUION-SERVIDOR.md`), con el sistema ya solo en C#. **Hecha 2026-12-20 en el montaje A** (`infra/STACK-PRODUCCION.md` §3.4, registros en `infra/mediciones/montaje-a-2026-12-20/`): 300 por la webapp: el doble de rapido que agosto; 1.000 por la webapp p50 285 ms con la webapp en 2 procesos por nodo.
+- [x] M2.10.1 Medicion del hito 1 en el servidor real (admin nuevo + API PHP) con los k6 de agosto; numero anotado aqui **[servidor]** — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2, M4f.1 y M5.2.5, en el montaje A (`infra/GUION-SERVIDOR.md`), con el sistema ya solo en C#. **Hecha 2026-12-20 en el montaje A** (`infra/STACK-PRODUCCION.md` §3.5, registros en `infra/mediciones/montaje-a-2026-12-20/`): 300 por la webapp: el doble de rapido que agosto; 1.000 por la webapp p50 285 ms con la webapp en 2 procesos por nodo.
   — **Vista del panel contra Filament, cerrada en local (2026-11-25):** corrida final de `comparar.mjs` despues del bloque de
   arreglos (web `fafde62`): los 91 pares de las 26 secciones comparados; dejo 3 defectos (BUG-573 encabezados que ordenan, BUG-574
   paginacion de los push del historial, BUG-575 acciones cortadas en Sesiones y Asistentes), arreglados el mismo dia con su
   prueba (web `fc9db7c`); quedan 0 defectos, 14 faltas y 16 decisiones de diseño. Lab https://claude.ai/artifact/HQoez3LYnCBzvaKt97XNws (v5); fichas y capturas en
   `design/features/admin/comparacion-2026-11`. Una comparacion no es una prueba: solo el menu tiene la suya (`marco.spec.ts`).
-  Lo de esta tarea (la medicion en el servidor) sigue abierto.
+  (Hasta aqui la comparacion con Filament. La medicion en el servidor de esta tarea se hizo el 2026-12-20, arriba.)
 - [x] M2.10.2 Retro de la fase 2 **[local]** — **Contar (Kamilo 2026-11-06):** la excepcion a la regla 6 de BUG-539 (pie de `EmailLayout.php` cambiado sin preguntar; la opcion sin PHP era normalizar la linea en las cruzadas), en `decisiones.md`.
   **Hecho 2026-11-22. Retro:**
   1. **Estimado contra real:** 10 a 12 semanas estimadas; costo 4 (del 25 de octubre al 22 de noviembre) y entro tambien casi
@@ -435,6 +435,8 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 
 ---
 
+<details>
+<summary><b>Fase 3: Tiempo real en SignalR (20 a 23 sesiones; plan 6 semanas) — 21/21</b></summary>
 
 ## Fase 3: Tiempo real en SignalR (20 a 23 sesiones; plan 6 semanas) — 21/21
 
@@ -471,7 +473,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 
 ### 3.5 Transicion y apagado (1 semana) — 2/2
 - M3.5.1 ~~Doble emision: PHP avisa a Node y al hub a la vez mientras los clientes cambian~~: **sacada** (decisiones.md 2026-11-23: sin evento ni gente conectada no hay transicion)
-- [x] M3.5.2 Medir con `e4-chat-magistral.js` adaptado a SignalR: 1.000 en una sala, 40 mensajes por segundo, mismo criterio que agosto **[servidor]** (Kamilo 2026-11-23: el dia que se prenda el servidor, antes de cualquier evento) — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2, M4f.1 y M5.2.5, en el montaje A (`infra/GUION-SERVIDOR.md`), con el sistema ya solo en C#. **Hecha 2026-12-20 en el montaje A** (`infra/STACK-PRODUCCION.md` §3.4, registros en `infra/mediciones/montaje-a-2026-12-20/`): 1.000 en la sala y 100 escribiendo (~47 mensajes/s): canario p95 173 ms, 0 errores. El techo esta entre 47 y 117 mensajes/s (los nodos de sockets de 2 vCPU al 94%).
+- [x] M3.5.2 Medir con `e4-chat-magistral.js` adaptado a SignalR: 1.000 en una sala, 40 mensajes por segundo, mismo criterio que agosto **[servidor]** (Kamilo 2026-11-23: el dia que se prenda el servidor, antes de cualquier evento) — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2, M4f.1 y M5.2.5, en el montaje A (`infra/GUION-SERVIDOR.md`), con el sistema ya solo en C#. **Hecha 2026-12-20 en el montaje A** (`infra/STACK-PRODUCCION.md` §3.5, registros en `infra/mediciones/montaje-a-2026-12-20/`): 1.000 en la sala y 100 escribiendo (~47 mensajes/s): canario p95 173 ms, 0 errores. El techo esta entre 47 y 117 mensajes/s (los nodos de sockets de 2 vCPU al 94%).
 - [x] M3.5.3 Sacar Node y PM2 del despliegue: borrar `eventos-socket` de los archivos de despliegue y de `verificar`, el cruce con Node y `tests/load` actualizados (decisiones.md 2026-11-23: es local; en el servidor no se vuelve a instalar) **[local]** — **Hecho 2026-11-23** (C# `9770ddb`, backend `ae80223`, docs): `deploy.sh` sin Node ni el pm2 del socket; `socket.<dominio>` va a la Api (127.0.0.1:8080) solo con `/tiempo-real` y `/internal/` (lo demas 404); `verificar` sin `eventos-socket` ni la llave `github-socket`; se borra `CruceDeRedisConNodeTest`. **La torre:** el vigilante de la Api manda el reporte `sockets` del hub (personas y reconexiones, lo que contaba el de Node), con prueba y control. **`tests/load`:** `hub.cjs` (forma de Socket.IO sobre SignalR; un token malo da `connect_error` con el texto de Node) y los 9 scripts de Node lo cargan; probado contra el hub real. `stress-sockets` (k6 y Artillery) ya no sirven: quedan hasta que Kamilo decida
 
 ### 3.6 Cierre de la fase (hito 2) — 1/1
@@ -491,13 +493,15 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
      que exigen identico a PHP, como se dijo en la retro de la fase 2.
 
 
+</details>
+
 ---
 
 
 <details>
-<summary><b>Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 52/52 (local HECHO 2026-12-16; falta M4f.1, la medicion unica en el montaje A; M4a.6 a M4e.9 sobran, decisiones.md 2026-12-20; retro hecha 2026-12-18)</b></summary>
+<summary><b>Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 52/52 (HECHA; M4f.1 medida 2026-12-20 en el montaje A; M4a.6 a M4e.9 sobran, decisiones.md 2026-12-20; retro hecha 2026-12-18)</b></summary>
 
-## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 52/52 (local HECHO 2026-12-16; falta M4f.1, la medicion unica en el montaje A; M4a.6 a M4e.9 sobran, decisiones.md 2026-12-20; retro hecha 2026-12-18)
+## Fase 4: API publica, modulo por modulo (88 a 105 sesiones; plan 27 semanas) — 52/52 (HECHA; M4f.1 medida 2026-12-20 en el montaje A; M4a.6 a M4e.9 sobran, decisiones.md 2026-12-20; retro hecha 2026-12-18)
 
 > Cada modulo sigue el mismo ciclo: portar servicios con nombre, pasar snapshots, mover sus jobs y tareas a Hangfire,
 > cruzar las rutas con `cruzar.sh` cumpliendo el criterio de cruce (M1.5.5), medir en el MSI, quitar el codigo PHP una
@@ -724,7 +728,7 @@ Viven en **`docs/decisiones.md`** (tomadas D.1 a D.4 y D.6 a D.9; solo D.5 sigue
 > `encuestas-con-respuestas`), 32/32 contra C#, 3 controles rojos, OpenAPI en 0. **Desde aqui ninguna ruta de `/api/v1` la atiende PHP**
 > (`route:list` contra `proxy/rutas-csharp.tsv`: 0). Lo que queda de PHP es quitarlo (M4a.6 a M4e.9) y la fase 5.
 - [x] M4f.3 Las 13 rutas de `/api/v1` que ninguna tarea nombraba (las 8 de `admin/polls`, `stats`, `viewers` y `export` de sesiones, el historial del chat y el favorito de la agenda) **[local]** — **Hecha 2026-12-16 (anotada 2026-12-18):** 10 en C# y cruzadas, 3 borradas de PHP con su contenido sumado al Resumen de Sesiones (detalle en la nota de arriba; runners 49921323599 y 49931688838 verdes).
-- [x] M4f.1 Medicion del hito 3 en el servidor real (C# casi todo) con los k6 de agosto; numero anotado aqui **[servidor]** — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2, M4f.1 y M5.2.5, en el montaje A (`infra/GUION-SERVIDOR.md`), con el sistema ya solo en C#. — **Incluye (Kamilo):** las 29 escrituras de 4b y el `e5-e6-fotos-y-control.js` (subidas masivas a R2) que dejo M4b.8, y las escrituras de 4c con la ola de login que dejo M4c.9 (2026-12-03): `tests/load/entrar-por-la-puerta.js` (por la webapp: ingreso, sesion y renderizado) y `tests/load/e1-puertas-abiertas.js` (la app abriendo con el socket; 1.000 detras de una IP), que piden la webapp y el hub levantados. **Hecha 2026-12-20 en el montaje A** (`infra/STACK-PRODUCCION.md` §3.4, registros en `infra/mediciones/montaje-a-2026-12-20/`): E1 2.000 entrando 2.000/2.000 sin errores; E5 90 fotos a R2; evento-en-vivo 5.000 sin errores pero la base de 1 vCPU satura (4,5 s); auth-security 5/5.
+- [x] M4f.1 Medicion del hito 3 en el servidor real (C# casi todo) con los k6 de agosto; numero anotado aqui **[servidor]** — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2, M4f.1 y M5.2.5, en el montaje A (`infra/GUION-SERVIDOR.md`), con el sistema ya solo en C#. — **Incluye (Kamilo):** las 29 escrituras de 4b y el `e5-e6-fotos-y-control.js` (subidas masivas a R2) que dejo M4b.8, y las escrituras de 4c con la ola de login que dejo M4c.9 (2026-12-03): `tests/load/entrar-por-la-puerta.js` (por la webapp: ingreso, sesion y renderizado) y `tests/load/e1-puertas-abiertas.js` (la app abriendo con el socket; 1.000 detras de una IP), que piden la webapp y el hub levantados. **Hecha 2026-12-20 en el montaje A** (`infra/STACK-PRODUCCION.md` §3.5, registros en `infra/mediciones/montaje-a-2026-12-20/`): E1 2.000 entrando 2.000/2.000 sin errores; E5 90 fotos a R2; evento-en-vivo 5.000 sin errores pero la base de 1 vCPU satura (4,5 s); auth-security 5/5.
 Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filament entran (PENDIENTES §8, lab Panel nuevo contra Filament)
 - [x] M4f.2 Retro de la fase 4 **[local]** — **Hecho 2026-12-18. Retro:**
   1. **Estimado contra real:** 88 a 105 sesiones y 27 semanas estimadas; costo **40 sesiones (44 a 83) en 22 dias** (2026-11-25 a
@@ -756,6 +760,9 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 
 ---
 
+<details>
+<summary><b>Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 15/19</b></summary>
+
 ## Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 15/19
 
 > **Decision 2026-12-20 (Kamilo):** sin clientes ni trafico real no hay de que devolverse: PHP no llega al servidor. El servidor ve
@@ -785,12 +792,77 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [x] M5.2.2 Sin PHP-FPM, Horizon, el cron del scheduler ni Telescope; borrar el worker Docker de PHP **[local]** — en M5.0.4. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
 - [x] M5.2.3 Terraform y pipeline (B2) sin el rol PHP; `deploy.sh` despliega solo C# **[local]** — en M5.0.4. **Hecha 2026-12-20 en M5.0** (runner 50599186762). Terraform y el pipeline (B2.2, B2.3) todavia no existen: nacen solo con C#.
 - [x] M5.2.4 Respaldo (B4.2), alertas (B4.1, B4.4) y torre apuntando solo a C# **[local]** — en M5.0.5; las alertas se prenden en el montaje A. **Hecha 2026-12-20 en M5.0** (runner 50599186762). La torre ya es solo C#; el respaldo y las alertas (B4.1, B4.2, B4.4) todavia no existen: nacen solo con C#, en el servidor.
-- [x] M5.2.5 Bateria completa de `tests/load` contra el sistema final y actualizar el catalogo de niveles (`STACK-PRODUCCION.md`) con las cifras medidas **[servidor]** — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2 y M4f.1, en el montaje A. — **Avance 2026-12-20 (montaje A):** corridos puerta 300/1.000, E1, E4, E5, evento-en-vivo, auth-security y las caidas; faltan e3, e7, stress-full (k6) y ban-security. **Completa 2026-12-21 (segunda noche):** e3, e7, stress-full y el baneado; el catalogo en `STACK-PRODUCCION.md` §3.6.
+- [x] M5.2.5 Bateria completa de `tests/load` contra el sistema final **[servidor]** — **Hecha solo en la parte de la bateria (2026-12-21):** el catalogo de niveles pasa a M6.6.2 (no esta recalculado para C# y la aceptacion de 5.000 fallo). — **Medicion unica del sistema final (decisiones.md 2026-12-20):** junto con M2.10.1, M3.5.2 y M4f.1, en el montaje A. — **Avance 2026-12-20 (montaje A):** corridos puerta 300/1.000, E1, E4, E5, evento-en-vivo, auth-security y las caidas; faltan e3, e7, stress-full (k6) y ban-security. **Completa 2026-12-21 (segunda noche):** e3, e7, stress-full y el baneado; el catalogo en `STACK-PRODUCCION.md` §3.6.
 
 ### 5.3 Cierre — 0/3
 - [ ] M5.3.1 `eventos-backend` archivado en GitHub (solo lectura, nunca borrado) cuando las pruebas ya no lo necesiten; `docs/` apunta al repo nuevo; `reference_project_paths` actualizado **[local]**
 - [ ] M5.3.2 Version final del mismo `docs/ARQUITECTURA.md` de M1.5.9 (no uno nuevo): sin PHP ni Node, solo API, hub, worker, Next, Redis, MySQL y R2; `rutas-duenos.md` queda toda en C# y se archiva. Y el runbook del dia del evento (B6.3) reescrito **[local]**
 - [ ] M5.3.3 Retrospectiva con numeros: semanas reales por fase contra las estimadas, para la proxima vez (la medicion del hito 4 es M5.2.5) **[local]**
+
+</details>
+
+---
+
+## Fase 6: Capacidad y trabajo por persona — 12/38
+
+> **Decision de Kamilo (2026-12-21):** el objetivo no es "que pase 5.000" sino bajar el trabajo por persona en todo el sistema
+> (el diseño de PHP no guardaba nada entre pedidos), para que el p50 y el p95 se sostengan con 1.000, 5.000 o mas. Agrandar las
+> maquinas no lo arreglo (medido con MySQL de 8 vCPU). Las fuentes son de infra y el roadmap las enlaza, no las copia:
+> `infra/ACEPTACION-5000.md` (criterios y vueltas), `infra/aceptacion/CORRECCIONES-5000.md` (C, K y N),
+> `infra/INFORME-CAPACIDAD-2026-12-21.md` (lo que paso, contra PHP) y `infra/MEDICION-TRABAJO-POR-PERSONA.md` (las tablas).
+
+### 6.1 Medicion del trabajo por persona y topes en el runner (2026-12-21) — 8/8
+- [x] M6.1.1 Medir en local todas las pantallas de la webapp, la app, el panel y Mission Control: pedidos, consultas y procesador **[local]** — **Hecha** (docs `4630a12`): 74 % de las consultas era identidad.
+- [x] M6.1.2 Memoria de la webapp compartida en Valkey entre procesos, por la huella del token, con el aviso de identidad **[local]** — **Hecha** (web `40b6349`): la segunda pantalla saltando entre procesos, 5,8 pedidos (11,3 sin ella); ~10 KB por persona.
+- [x] M6.1.3 Pedidos que se repetian solos en la app (QR, Social, Mi agenda, salas del staff) y el QR nunca vencido **[local]** — **Hecha** (app `37a8dac`, `e173820`).
+- [x] M6.1.4 Inicio y Sesion en vivo: una tanda y "lo mio" en un pedido **[local]** — **Hecha** (web `40b6349`): Inicio en frio 22 a 16 pedidos.
+- [x] M6.1.5 La tabla completa despues de las correcciones, al lado de la de antes **[local]** — **Hecha** (docs `52fcd87`): consultas de todas las pantallas 3.914 a 1.548.
+- [x] M6.1.6 Prueba guardiana: nada escribe la identidad sin avisar (Api, Worker y comandos de `eventos`) **[local]** — **Hecha** (C# `96e8b09`).
+- [x] M6.1.7 Topes de consultas por ruta en el runner (referencia + 1) **[local]** — **Hecha** (C# `19e1491`, `TopesPorRutaTest`).
+- [x] M6.1.8 Topes de pedidos por pantalla contra C# (en frio y segunda pantalla, referencia + 2) en el runner de la Ayuda, con la identidad y la memoria compartida prendidas **[local]** — **Hecha** (web `40b6349`, `167f3c7`); runner de la Ayuda 50900590435 verde.
+
+### 6.2 Correcciones de producto (`CORRECCIONES-5000.md`) — 2/15
+- [x] M6.2.1 C1 Identidad de cada pedido guardada (5 min, borrado al instante por Valkey, vaciado al perder la conexion) **[local]** — **Hecha en local 2026-12-21** (C# `d0ff97c`, `19e1491`): identidad por pedido en un recorrido realista 2,25 a 0,61. La medida en el servidor es M6.6.1.
+- [ ] M6.2.2 C2 Ranking del Desafio guardado o mantenido al sumar puntos **[local]**
+- [x] M6.2.3 C3 Votos sin deadlocks (BUG-666) **[local]** — **Hecha en local 2026-12-21** (C# `19e1491`): 150 votos a la vez, 150 en 200 (con el codigo de antes 147 en 500).
+- [ ] M6.2.4 C4 Registro: libreria nativa para la contraseña y el calculo fuera de la transaccion (BUG-672); medir antes y despues en el MSI, y PHP con la misma prueba **[local+medir]**
+- [ ] M6.2.5 C5 Landing guardada 60 s (BUG-673) **[local]**
+- [ ] M6.2.6 C6 Aprobar en bloque sin publicar de a uno (BUG-670) **[local]**
+- [ ] M6.2.7 C7 La sesion abierta y el color escuchan el aviso (BUG-669) **[local]**
+- [ ] M6.2.8 C8 Avisos de votos agrupados y el ranking solo a Pulse (BUG-667) **[local]**
+- [ ] M6.2.9 C9 Mission Control sin "Socket.IO" (BUG-674) **[local]**
+- [ ] M6.2.10 C10 Tope por red de la entrada configurable por evento **[local]** — **API hecha 2026-12-21** (C# `19e1491`): 6.000 por hora por defecto y `rate_limits.entrada_por_red`; falta la pantalla del panel (M6.5.1).
+- [ ] M6.2.11 C11 Las 2 de 5.000 conexiones que no entraron al tiempo real **[local]**
+- [ ] M6.2.12 C12 El staff de puerta (`staff_checkin`) escanea **[local]**
+- [ ] M6.2.13 C13 Chat de una sala grande: modo lento con aviso y mensajes agrupados (M6.5.2) **[local]**
+- [ ] M6.2.14 C14 Votar una pregunta y calificar con 5.000: medir otra vez despues de C1 **[servidor]**
+- [ ] M6.2.15 C15 Encuesta y trivia en 0 en la conjunta: aclarar si es la sobrecarga o el script **[servidor]**
+
+### 6.3 Configuracion en `deploy.sh` (`CORRECCIONES-5000.md`, K) — 2/6
+- [ ] M6.3.1 K1 Balanceador de 4 vCPU con `worker_connections 65535`, `worker_rlimit_nofile` y `multi_accept` **[local]**
+- [x] M6.3.2 K2 `listen 443 ... backlog=65535` (BUG-671) **[local]** — **Hecha** en `lb-nginx.conf`.
+- [ ] M6.3.3 K3 Los nodos web llaman a la API por la red privada (`/etc/hosts` y `NODE_EXTRA_CA_CERTS`) **[local]**
+- [ ] M6.3.4 K4 Lo mismo en la API y los sockets para el tiempo real **[local]**
+- [ ] M6.3.5 K5 Los valores validos de `Correo__Seguridad` **[local]**
+- [x] M6.3.6 `WEB_CACHE_REDIS_URL` en los nodos web y `volatile-lru` en el Valkey administrado **[local]** — **Hecha** (docs `52fcd87` y este commit).
+
+### 6.4 Lo que no es codigo (`CORRECCIONES-5000.md`, N) — 0/3
+- [ ] M6.4.1 N1 Ritmo de correo de Resend (hoy 2 por segundo: 5.000 enlaces en 42 min) **[Kamilo]**
+- [ ] M6.4.2 N2 Balanceador de Cloudflare con chequeo de salud en lugar del nginx unico **[Kamilo]**
+- [ ] M6.4.3 N3 La app en iPhone **[Kamilo]**
+
+### 6.5 Decisiones de Kamilo pendientes — 0/2
+> La hora de MySQL (`SYSTEM`, UTC) es M1.2.5 (fase 1): no se duplica aqui.
+- [ ] M6.5.1 Tope por red: el numero por defecto (propuesto 6.000 por hora) y como se ve en la pantalla de Limites del panel **[Kamilo]**
+- [ ] M6.5.2 Modo lento del chat: cada cuantos segundos escribe cada persona (N) y desde cuantas personas en la sala **[Kamilo]**
+
+### 6.6 Segunda vuelta y catalogo de niveles — 0/3
+- [ ] M6.6.1 Segunda vuelta de `ACEPTACION-5000.md` con el mismo comando, hasta que pase entera **[servidor]**
+- [ ] M6.6.2 Catalogo de niveles (`STACK-PRODUCCION.md`) con las cifras medidas en C# (viene de M5.2.5) **[servidor]**
+- [ ] M6.6.3 La bateria reporta tambien el procesador y la memoria de Valkey **[local]**
+
+### 6.7 Cierre de la fase — 0/1
+- [ ] M6.7.1 Retro de la fase **[local]**
 
 
 ---
@@ -799,6 +871,7 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 
 - Features nuevas de asistente que no esten en PENDIENTES hoy. Las que estan (B.2, B.3, B.4) nacen en la fase 4b.
 - JWT, Identity, OAuth: los tokens Sanctum son el contrato con los clientes y se quedan.
-- Reescribir la webapp o la app: no se tocan salvo la capa `realtime` y el admin nuevo en Next.
+- Reescribir la webapp o la app: no se tocan salvo la capa `realtime`, el admin nuevo en Next y lo que pida la fase 6 (capacidad y
+  trabajo por persona: menos pedidos y lo guardado), sin cambiar lo que ve la persona.
 - Octane, Reverb, Filament 4: parches al carro viejo. Si la decision es migrar, no se invierte ahi.
 - Fase 2 y nice to have de PENDIENTES §12: siguen diferidos; si un cliente los pide, nacen en C#.

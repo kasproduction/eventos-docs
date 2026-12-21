@@ -175,3 +175,14 @@ speakers compartidos) son de lo guardado por evento en cada proceso (vence cada 
 | aparte | Votar una encuesta | escritura | 1 | 1 | 32 | 32 | 5 | 5 | — | — |
 | aparte | Registrarse en la landing | escritura | 1 | 1 | 31 | 31 | 1 | 1 | — | — |
 | | **Total (todas las pantallas una vez)** | | 463 | 434 | **3914** | **1548** | **2898** | **606** | | |
+
+### Identidad a 5 minutos y memoria de Valkey (2026-12-21, medido en local)
+
+- **Recorrido realista de 10 minutos** (30 personas, una pantalla de la app cada 20 a 40 s, 2.234 pedidos): identidad por pedido
+  **2,25 con 30 s y 0,61 con 5 minutos** (-73 %); consultas por pedido 4,75 a 2,77. El 0,36 de arriba salio de una medicion
+  densa (cada persona repetia en segundos) y no es comparable. Con 5 minutos, si un proceso pierde Valkey vacia lo guardado y no
+  guarda nada hasta reconectar (`IdentidadSinValkeyTest`).
+- **Valkey:** 10 personas recien recorridas, 100 claves y 104.487 bytes (suma de `MEMORY USAGE`): **~10,4 KB por persona**, ~52 MB
+  para 5.000 y ~209 MB para 20.000. El 2,9 MB que se dio antes era el `used_memory` de todo Valkey (todas las bases), no de esta
+  memoria. Con `noeviction`, al llenarse fallan tambien las escrituras sin vencimiento; con `volatile-lru` se bota primero esta
+  memoria. El tiempo real (`PUBLISH`) funciona en los dos casos.
