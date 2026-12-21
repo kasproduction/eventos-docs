@@ -115,3 +115,63 @@ la medida de partida. No se corrigio nada.
 Sin costo medido (aparecen en la tabla como "falta costo"): `poll/active` de la webapp (404 con esta sesion), las dos
 escrituras de abrir un sponsor y el concurso de fotos (modulo apagado en el demo). Las pantallas de la app con el mismo
 pedido de la webapp usan la sesion 240.
+
+---
+
+## Despues de las correcciones 1 a 4 (2026-12-21, medido en local)
+
+Misma medicion que arriba (mismas pantallas, mismas personas de prueba, C# en Release como en produccion), con:
+
+1. **Identidad guardada en la Api** (`IdentidadGuardada`, 30 s, borrado al instante por Valkey; C# `d0ff97c`, prueba guardiana
+   `96e8b09`).
+2. **Memoria compartida de la webapp en Valkey** (`lib/memoriaCompartida.ts`: sesion, marco y modulo abierto por la huella del
+   token, con el mismo aviso de identidad).
+3. **Pedidos que se repetian solos** (app): el QR solo con la pestana a la vista, Social y Mi agenda solo lo vencido al volver,
+   las salas del staff solo con Inicio a la vista.
+4. **Inicio y Sesion en vivo**: Inicio en una sola tanda y "lo mio" con una ventana de 10 ms (Inicio y Sesion en vivo pasan de 3 a
+   2 pedidos de `/mine`); Sesion en vivo toma el asistente y el rol de la sesion ya guardada.
+
+Datos y scripts: `mediciones/trabajo-por-persona-2026-12-21/despues-correcciones-1-a-4/` (`comparacion.md` es la tabla entera).
+
+### Lo que cambio
+
+| | Antes | Ahora |
+|---|---|---|
+| Consultas a la base, todas las pantallas abiertas una vez | 3.914 | **1.548** (-60 %) |
+| De esas, identidad y permisos | 2.898 (74 %) | **606** (39 %; el panel y Mission Control son 342: su acceso no se toco) |
+| Identidad por pedido del asistente | 7 a 9 | **0,36** (lo que queda: la primera vez de cada token cada 30 s y 3 ayudantes) |
+| Consultas por pantalla de la webapp (en frio) | 111 | **30** |
+| Consultas por pantalla de la app | 30 | **9** |
+| Pedidos por pantalla de la webapp (en frio) | 12,6 | **11,4** |
+| Inicio en frio | 22 pedidos, 194 consultas | **16 pedidos, 43 consultas** |
+| Segunda pantalla con la persona saltando entre dos procesos | 11,3 pedidos (control sin la memoria compartida) | **5,8** |
+| El QR de la app con la pestana montada y otra a la vista | 72 pedidos por hora por persona | **0** |
+| Valkey con 6 personas recorriendo (base 3) | — | 120 claves, 2,9 MB en total de la base |
+
+Lo que no cambio y por que: el **panel** (37 consultas por pantalla) usa otro acceso (`TokenDelStaff`) y no se toco; **Mission
+Control** se midio con el costo de antes en sus rutas del operador; las **escrituras** (votar 32 consultas y 45 ms, registrarse
+31 y 280 ms) son las correcciones 5 y 6. Las variaciones de 1 a 3 pedidos en algunas pantallas (ficha del evento, agenda y
+speakers compartidos) son de lo guardado por evento en cada proceso (vence cada 60 s), no de las correcciones.
+
+### Las 15 mas caras, antes y ahora
+
+| # | Pantalla | Donde | Pedidos antes | Pedidos ahora | Consultas antes | Consultas ahora | Identidad antes | Identidad ahora | Del total antes | Del total ahora |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Mission Control (abrir) | mission control | 11 | 11 | 120 | 95 | 82 | 56 | 3.1 % | 6.1 % |
+| 2 | /es/session-stream/240 | webapp | 16 | 18 | 138 | 54 | 104 | 18 | 3.5 % | 3.5 % |
+| 3 | /admin | panel | 7 | 7 | 50 | 50 | 24 | 24 | 1.3 % | 3.2 % |
+| 4 | /admin/eventos/1/agenda | panel | 6 | 6 | 44 | 44 | 22 | 22 | 1.1 % | 2.8 % |
+| 5 | /es/home | webapp | 22 | 16 | 194 | 43 | 150 | 13 | 5.0 % | 2.8 % |
+| 6 | /admin/eventos/1/asistentes | panel | 6 | 6 | 41 | 41 | 22 | 22 | 1.0 % | 2.6 % |
+| 7 | Arranque de la app (en frio) | app | 13 | 13 | 119 | 40 | 92 | 10 | 3.0 % | 2.6 % |
+| 8 | /admin/eventos/1/sponsors | panel | 6 | 6 | 40 | 40 | 22 | 22 | 1.0 % | 2.6 % |
+| 9 | /es/attendee/1 | webapp | 15 | 13 | 138 | 38 | 102 | 8 | 3.5 % | 2.5 % |
+| 10 | /admin/eventos/1 | panel | 5 | 5 | 38 | 38 | 18 | 18 | 1.0 % | 2.5 % |
+| 11 | /admin/eventos/1/identidad | panel | 6 | 6 | 38 | 38 | 21 | 21 | 1.0 % | 2.5 % |
+| 12 | /es/desafio | webapp | 15 | 15 | 132 | 37 | 102 | 9 | 3.4 % | 2.4 % |
+| 13 | /es/networking | webapp | 15 | 13 | 134 | 35 | 102 | 8 | 3.4 % | 2.3 % |
+| 14 | /admin/eventos/1/social | panel | 5 | 5 | 35 | 35 | 18 | 18 | 0.9 % | 2.3 % |
+| 15 | /admin/eventos/1/modulos | panel | 5 | 5 | 34 | 34 | 18 | 18 | 0.9 % | 2.2 % |
+| aparte | Votar una encuesta | escritura | 1 | 1 | 32 | 32 | 5 | 5 | — | — |
+| aparte | Registrarse en la landing | escritura | 1 | 1 | 31 | 31 | 1 | 1 | — | — |
+| | **Total (todas las pantallas una vez)** | | 463 | 434 | **3914** | **1548** | **2898** | **606** | | |

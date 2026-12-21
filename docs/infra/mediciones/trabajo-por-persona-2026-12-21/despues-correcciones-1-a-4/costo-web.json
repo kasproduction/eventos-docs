@@ -1,0 +1,522 @@
+{
+ "reposo": {
+  "consultasPorS": 0.1317089232795522,
+  "cpuMsPorS": 3.0869278893645045
+ },
+ "N": 20,
+ "resultados": [
+  {
+   "nombre": "/api/v1/events/by-slug/summit-empresarial-2026",
+   "ruta": "/api/v1/events/by-slug/summit-empresarial-2026",
+   "estado": 200,
+   "consultas": 5,
+   "msBase": 0.73,
+   "cpuMs": 0.7,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `about_enabled` , `e` . `about_image_url` , `e` . `about_links` , `e` . `about_text` , `e` . `activation_verify_field` , `e` . `activa\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `attendees` AS `a` WHERE `a` . `event_id` = ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `event_sessions` AS `e` WHERE ( `e` . `event_id` = ? ) AND `e` . `deleted_at` IS NULL\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `event_photos` AS `e` WHERE ( `e` . `event_id` = ? ) AND ( `e` . `status` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` AS `Name` , `s` . `logo_url` AS `LogoUrl` FROM `sponsors` AS `s` WHERE ( `s` . `event_id` = ? ) AND ( `s` . `enabled` AND ( `s` . `tier` = ?\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/happening-now",
+   "ruta": "/api/v1/events/1/happening-now",
+   "estado": 200,
+   "consultas": 6,
+   "msBase": 1.42,
+   "cpuMs": 5.4,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `title` , `e` . `location` , `e` . `stream_url` , `e` . `stream_iframe` , `e` . `thumbnail_path` , COALESCE ( `e` . `actual_end_at` , \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `is_active` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/leaderboard/shared",
+   "ruta": "/api/v1/events/1/leaderboard/shared",
+   "estado": 200,
+   "consultas": 3,
+   "msBase": 1.65,
+   "cpuMs": 3.1,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `attendee_id` AS `AttendeeId` , `u` . `name` AS `Name` , `u` . `photo_url` AS `PhotoUrl` , COALESCE ( SUM ( CAST ( `p` . `points` AS SIGNED ) ) , ?\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=puntos,ranking",
+   "ruta": "/api/v1/events/1/mine?piezas=puntos,ranking",
+   "estado": 200,
+   "consultas": 6,
+   "msBase": 1.45,
+   "cpuMs": 5.4,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT COALESCE ( SUM ( CAST ( `p` . `points` AS SIGNED ) ) , ? ) FROM `points_log` AS `p` WHERE ( `p` . `event_id` = ? ) AND ( `p` . `attendee_id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `gamification_config` FROM `events` AS `e` WHERE `e` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `action` AS `Accion` , COALESCE ( SUM ( CAST ( `p` . `points` AS SIGNED ) ) , ? ) AS `Puntos` FROM `points_log` AS `p` WHERE ( `p` . `event_id` = ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM ( SELECT ? FROM `points_log` AS `p` WHERE `p` . `event_id` = ? GROUP BY `p` . `attendee_id` HAVING COALESCE ( SUM ( CAST ( `p` . `points\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/agenda/shared",
+   "ruta": "/api/v1/events/1/agenda/shared",
+   "estado": 200,
+   "consultas": 1,
+   "msBase": 1.24,
+   "cpuMs": 0.7,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `title` , `e` . `description` , `e` . `start_datetime` , `e` . `end_datetime` , `e` . `adjusted_end_at` , `e` . `location` , `e` . `st\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=agenda",
+   "ruta": "/api/v1/events/1/mine?piezas=agenda",
+   "estado": 200,
+   "consultas": 4,
+   "msBase": 0.57,
+   "cpuMs": 2.3,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `in_person` AS `InPerson` FROM `session_favorites` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `event_id` FRO\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `rating` AS `Rating` FROM `session_ratings` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `deleted_at` , `e` . \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) LIMIT ?"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/wall/shared",
+   "ruta": "/api/v1/events/1/wall/shared",
+   "estado": 200,
+   "consultas": 2,
+   "msBase": 0.93,
+   "cpuMs": 3.1,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w0` . `id` , `w0` . `attendee_id` , `w0` . `body` , `w0` . `comments_count` , `w0` . `created_at` , `w0` . `event_id` , `w0` . `likes_count` , `w0` . `p\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=agenda,muro,speakers",
+   "ruta": "/api/v1/events/1/mine?piezas=agenda,muro,speakers",
+   "estado": 200,
+   "consultas": 6.3,
+   "msBase": 0.71,
+   "cpuMs": 3.9,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `in_person` AS `InPerson` FROM `session_favorites` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `event_id` FRO\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `rating` AS `Rating` FROM `session_ratings` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `deleted_at` , `e` . \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `id` FROM `wall_posts` AS `w` WHERE ( `w` . `event_id` = ? ) AND ( `w` . `status` = ? ) ORDER BY `w` . `created_at` DESC , `w` . `id` DESC LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `wall_post_id` FROM `wall_post_likes` AS `w` INNER JOIN ( SELECT `w0` . `id` , `w0` . `event_id` FROM `wall_posts` AS `w0` WHERE `w0` . `event_id` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `speaker_id` AS `SpeakerId` , `s` . `rating` AS `Rating` FROM `speaker_ratings` AS `s` INNER JOIN ( SELECT `s0` . `id` , `s0` . `event_id` FROM `sp\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=muro",
+   "ruta": "/api/v1/events/1/mine?piezas=muro",
+   "estado": 200,
+   "consultas": 3,
+   "msBase": 0.4,
+   "cpuMs": 0,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `id` FROM `wall_posts` AS `w` WHERE ( `w` . `event_id` = ? ) AND ( `w` . `status` = ? ) ORDER BY `w` . `created_at` DESC , `w` . `id` DESC LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `wall_post_id` FROM `wall_post_likes` AS `w` INNER JOIN ( SELECT `w0` . `id` , `w0` . `event_id` FROM `wall_posts` AS `w0` WHERE `w0` . `event_id` \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=speakers",
+   "ruta": "/api/v1/events/1/mine?piezas=speakers",
+   "estado": 200,
+   "consultas": 2,
+   "msBase": 0.25,
+   "cpuMs": 0.7,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `speaker_id` AS `SpeakerId` , `s` . `rating` AS `Rating` FROM `speaker_ratings` AS `s` INNER JOIN ( SELECT `s0` . `id` , `s0` . `event_id` FROM `sp\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=agenda,speakers",
+   "ruta": "/api/v1/events/1/mine?piezas=agenda,speakers",
+   "estado": 200,
+   "consultas": 4,
+   "msBase": 0.49,
+   "cpuMs": 3.1,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `in_person` AS `InPerson` FROM `session_favorites` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `event_id` FRO\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `rating` AS `Rating` FROM `session_ratings` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `deleted_at` , `e` . \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `speaker_id` AS `SpeakerId` , `s` . `rating` AS `Rating` FROM `speaker_ratings` AS `s` INNER JOIN ( SELECT `s0` . `id` , `s0` . `event_id` FROM `sp\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/sessions/240/live-config",
+   "ruta": "/api/v1/events/1/sessions/240/live-config",
+   "estado": 200,
+   "consultas": 2,
+   "msBase": 0.22,
+   "cpuMs": 1.5,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `event_id` FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `actual_end_at` , `e` . `actual_start_at` , `e` . `adjusted_end_at` , `e` . `cancelled_at` , `e` . `capacity` , `e` . `chat_enabled` ,\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/sessions/240/poll/active",
+   "ruta": "/api/v1/sessions/240/poll/active",
+   "estado": 404,
+   "consultas": 0,
+   "msBase": 0,
+   "cpuMs": 0.7,
+   "p50": 0,
+   "detalle": []
+  },
+  {
+   "nombre": "/api/v1/sessions/240/chat/messages",
+   "ruta": "/api/v1/sessions/240/chat/messages",
+   "estado": 200,
+   "consultas": 4,
+   "msBase": 0.49,
+   "cpuMs": 2.3,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT CAST ( `e` . `event_id` AS SIGNED ) FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `event_id` FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c0` . `id` AS `Id` , `c0` . `sender_attendee_id` AS `SenderAttendeeId` , `u` . `name` AS `Nombre` , `u` . `photo_url` AS `Foto` , `c0` . `body` AS `Body\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=agenda,muro",
+   "ruta": "/api/v1/events/1/mine?piezas=agenda,muro",
+   "estado": 200,
+   "consultas": 5,
+   "msBase": 0.7,
+   "cpuMs": 0,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `in_person` AS `InPerson` FROM `session_favorites` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `event_id` FRO\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `rating` AS `Rating` FROM `session_ratings` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `deleted_at` , `e` . \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `id` FROM `wall_posts` AS `w` WHERE ( `w` . `event_id` = ? ) AND ( `w` . `status` = ? ) ORDER BY `w` . `created_at` DESC , `w` . `id` DESC LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `wall_post_id` FROM `wall_post_likes` AS `w` INNER JOIN ( SELECT `w0` . `id` , `w0` . `event_id` FROM `wall_posts` AS `w0` WHERE `w0` . `event_id` \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/sponsors/shared",
+   "ruta": "/api/v1/events/1/sponsors/shared",
+   "estado": 200,
+   "consultas": 1,
+   "msBase": 1.09,
+   "cpuMs": 2.3,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `name` , `s` . `tier` , `s` . `logo_url` , `s` . `banner_url` , `s` . `description` , `s` . `website_url` , `s` . `contact_email` , `s\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=patrocinadores",
+   "ruta": "/api/v1/events/1/mine?piezas=patrocinadores",
+   "estado": 200,
+   "consultas": 2,
+   "msBase": 0.39,
+   "cpuMs": 0,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `sponsor_id` FROM `sponsor_favorites` AS `s` INNER JOIN ( SELECT `s0` . `id` , `s0` . `event_id` FROM `sponsors` AS `s0` WHERE `s0` . `event_id` = \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/attendees?page=1",
+   "ruta": "/api/v1/events/1/attendees?page=1",
+   "estado": 200,
+   "consultas": 6,
+   "msBase": 0.93,
+   "cpuMs": 3.1,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `user_id` , `u` . `name` FROM `attendees` AS `a` INNER JOIN `users` AS `u` ON `a` . `user_id` = `u` . `id` WHERE ( `a` . `event_id` = \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT CASE WHEN `c` . `blocker_attendee_id` = ? THEN `c` . `blocked_attendee_id` ELSE `c` . `blocker_attendee_id` END FROM `contact_blocks` AS `c` WHERE ( `c` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( ( `a` . `event_id` = ? ) AND `a` . `networking_visible` ) AND ( `a` . `id` != \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` AS `Id` , `u` . `name` AS `Name` , `u` . `company` AS `Company` , `u` . `job_title` AS `JobTitle` , `u` . `photo_url` AS `PhotoUrl` , `u` . `l\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c` . `id` , `c` . `created_at` , `c` . `event_id` , `c` . `message` , `c` . `receiver_attendee_id` , `c` . `sender_attendee_id` , `c` . `status` , `c` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c` . `id` , `c` . `created_at` , `c` . `event_id` , `c` . `message` , `c` . `receiver_attendee_id` , `c` . `sender_attendee_id` , `c` . `status` , `c` .\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/mine?piezas=muro,speakers",
+   "ruta": "/api/v1/events/1/mine?piezas=muro,speakers",
+   "estado": 200,
+   "consultas": 4,
+   "msBase": 0.44,
+   "cpuMs": 0.7,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `id` FROM `wall_posts` AS `w` WHERE ( `w` . `event_id` = ? ) AND ( `w` . `status` = ? ) ORDER BY `w` . `created_at` DESC , `w` . `id` DESC LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `wall_post_id` FROM `wall_post_likes` AS `w` INNER JOIN ( SELECT `w0` . `id` , `w0` . `event_id` FROM `wall_posts` AS `w0` WHERE `w0` . `event_id` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `speaker_id` AS `SpeakerId` , `s` . `rating` AS `Rating` FROM `speaker_ratings` AS `s` INNER JOIN ( SELECT `s0` . `id` , `s0` . `event_id` FROM `sp\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/pages/1",
+   "ruta": "/api/v1/events/1/pages/1",
+   "estado": 200,
+   "consultas": 2,
+   "msBase": 0.21,
+   "cpuMs": 1.5,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` AS `Id` , `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` , `a` . `has_vendor_access` AS `HasVendorAc\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c` . `id` , `c` . `allow_fullscreen` , `c` . `body` , `c` . `content_type` , `c` . `created_at` , `c` . `deleted_at` , `c` . `enabled` , `c` . `event_id\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/public/events/summit-empresarial-2026/landing",
+   "ruta": "/api/v1/public/events/summit-empresarial-2026/landing",
+   "estado": 200,
+   "consultas": 1,
+   "msBase": 0.12,
+   "cpuMs": 2.3,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` AS `Id` , `e` . `description` AS `Description` FROM `events` AS `e` WHERE `e` . `slug` = ? LIMIT ?\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/summit-empresarial-2026/login-slides",
+   "ruta": "/api/v1/events/summit-empresarial-2026/login-slides",
+   "estado": 200,
+   "consultas": 1,
+   "msBase": 0.15,
+   "cpuMs": 3.9,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` FROM `events` AS `e` WHERE `e` . `slug` = ? LIMIT ?\r"
+    }
+   ]
+  }
+ ]
+}

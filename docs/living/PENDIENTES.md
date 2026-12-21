@@ -594,6 +594,20 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 
 ---
 
+### 11.x Trabajo por persona: lo que quedo fuera de las correcciones 1 a 4 (2026-12-21, `infra/MEDICION-TRABAJO-POR-PERSONA.md`)
+- [ ] **BUG-663 (corta):** con la sesion anulada la webapp muestra "Algo salio mal" y no el ingreso. Lo destapo la e2e nueva
+  `recorrido-del-asistente.spec.ts` (hoy acepta las dos; al arreglarlo, que pida el ingreso).
+- [ ] **Identidad, lo que queda (corta):** tres ayudantes de los endpoints siguen consultando (Contenido `PersonaAsync` con el acceso
+  de vendedor, que pide avisar tambien en `Sponsors.cs` y `StandDelPatrocinador.cs`; el de Social; y algunos "existe el evento").
+- [ ] **El panel no guarda su identidad (corta a media):** `TokenDelStaff` consulta en cada pedido y el panel pide `/me` 2 a 4 veces
+  por pantalla (`quienEntra` sin `React.cache`). 37 consultas por pantalla; pocas personas a la vez.
+- [ ] **Premios por rol (corta):** `/events/{id}/rewards` depende del rol; se podria guardar por evento y rol.
+- [ ] **Lo guardado por evento en la webapp vive en cada proceso (media):** el aviso del backend (`/api/internal/invalidate`) llega a
+  UN proceso; los demas sueltan lo viejo al vencer (15 a 60 s). Con Valkey ya en la webapp, cada proceso puede escuchar
+  `eventos:invalidate`.
+- [ ] **La suite e2e completa del panel en el runner (media):** hoy corre solo en local (94 de 99, BUG-642); al runner de la Ayuda
+  subieron el recorrido del asistente, asistentes y entrada.
+
 ## 12. DIFERIDO Y NICE TO HAVE (despues de la migracion, salvo que un cliente lo pida; el evento del 6 de diciembre se cayo)
 
 - [ ] **Rebotes y entregas de Resend por webhook** (mejora posible, sin tarea; Kamilo 2026-10-30): C# manda por el SMTP de Resend y solo sabe si el servidor acepto el correo, no si rebota ni si llega. Un webhook de Resend a C# dejaria el estado de entrega en `email_logs` y avisaria de direcciones que rebotan.

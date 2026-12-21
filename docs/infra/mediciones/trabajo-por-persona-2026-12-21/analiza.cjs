@@ -1,6 +1,6 @@
 const fs=require("fs");
 const costos={};
-for (const g of ["app","web","panel","mc","escrituras"]) for (const r of require(`./costo-${g}.json`).resultados) costos[(r.ruta)]=r;
+for (const g of ["app","web","panel","mc","escrituras"]) for (const r of require(`./${process.argv[2]||"."}/costo-${g}.json`).resultados) costos[(r.ruta)]=r;
 const sinQ=p=>p.split("?")[0];
 const porSinQ={}; for (const [k,v] of Object.entries(costos)) (porSinQ[sinQ(k)] ??= []).push(v);
 function costo(ruta){ const c=costos[ruta]; if(c&&c.estado<400) return c; const l=(porSinQ[sinQ(ruta)]||[]).filter(x=>x.estado<400); if(!l.length) return null;
@@ -11,10 +11,10 @@ function fijo(c){ if(!c?.detalle) return 0; let n=0; for(const d of c.detalle) i
 const filas=[];
 function sumar(nombre, grupo, rutas, nota=""){ let q=0,cpu=0,db=0,f=0,falta=[]; for(const r of rutas){ const c=costo(r); if(!c){falta.push(r);continue;} q+=c.consultas; cpu+=c.cpuMs; db+=c.msBase; f+=fijo(c);} filas.push({nombre,grupo,pedidos:rutas.length,q:Math.round(q),fijo:Math.round(f),cpu:Math.round(cpu),db:Math.round(db),nota,falta}); }
 // webapp
-for (const x of require("./pantallas-asistente.json")) { const rutas=[]; for(const [k,n] of Object.entries(x.porRuta)){ const r=k.split(" ")[1]; for(let i=0;i<n;i++) rutas.push(r);} sumar(x.ruta,"webapp",rutas); }
-for (const x of require("./pantallas-publico.json")) { const rutas=[]; for(const [k,n] of Object.entries(x.porRuta)){ const r=k.split(" ")[1]; for(let i=0;i<n;i++) rutas.push(r);} sumar(x.ruta,"webapp publica",rutas); }
-for (const x of require("./pantallas-panel.json")) { const rutas=[]; for(const [k,n] of Object.entries(x.porRuta)){ const r=k.split(" ")[1]; for(let i=0;i<n;i++) rutas.push(r);} sumar(x.ruta,"panel",rutas); }
-{ const x=require("./pantallas-mc.json"); const rutas=[]; for(const [k,n] of Object.entries(x.por)){ const r=k.split(" ")[1]; if(!r.startsWith("/api/")) continue; for(let i=0;i<n;i++) rutas.push(r);} sumar("Mission Control (abrir)","mission control",rutas); }
+for (const x of require(`./${process.argv[2]||"."}/pantallas-asistente.json`)) { const rutas=[]; for(const [k,n] of Object.entries(x.porRuta)){ const r=k.split(" ")[1]; for(let i=0;i<n;i++) rutas.push(r);} sumar(x.ruta,"webapp",rutas); }
+for (const x of require(`./${process.argv[2]||"."}/pantallas-publico.json`)) { const rutas=[]; for(const [k,n] of Object.entries(x.porRuta)){ const r=k.split(" ")[1]; for(let i=0;i<n;i++) rutas.push(r);} sumar(x.ruta,"webapp publica",rutas); }
+for (const x of require(`./${process.argv[2]||"."}/pantallas-panel.json`)) { const rutas=[]; for(const [k,n] of Object.entries(x.porRuta)){ const r=k.split(" ")[1]; for(let i=0;i<n;i++) rutas.push(r);} sumar(x.ruta,"panel",rutas); }
+{ const x=require(`./${process.argv[2]||"."}/pantallas-mc.json`); const rutas=[]; for(const [k,n] of Object.entries(x.por)){ const r=k.split(" ")[1]; if(!r.startsWith("/api/")) continue; for(let i=0;i<n;i++) rutas.push(r);} sumar("Mission Control (abrir)","mission control",rutas); }
 // app (rutas del mapa del codigo)
 const A="/api/v1/", e="events/1/";
 const app={
