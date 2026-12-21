@@ -605,6 +605,9 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] **Lo guardado por evento en la webapp vive en cada proceso (media):** el aviso del backend (`/api/internal/invalidate`) llega a
   UN proceso; los demas sueltan lo viejo al vencer (15 a 60 s). Con Valkey ya en la webapp, cada proceso puede escuchar
   `eventos:invalidate`.
+- [ ] **Batería de 5.000, segunda vuelta (corta, Kamilo 2026-12-21):** que reporte tambien el procesador y la MEMORIA de Valkey
+  (`INFO memory` cada 2 s), que ahora lleva tiempo real, avisos de borrado y la memoria compartida de la webapp; y montar los
+  nodos web con `WEB_CACHE_REDIS_URL` (deploy.sh).
 - [ ] **La suite e2e completa del panel en el runner (media):** hoy corre solo en local (94 de 99, BUG-642); al runner de la Ayuda
   subieron el recorrido del asistente, asistentes y entrada.
 
