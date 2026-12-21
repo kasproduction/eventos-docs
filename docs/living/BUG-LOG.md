@@ -68,7 +68,7 @@
 - **Arreglo propuesto:** agrupar `poll:updated` (como mucho 1-2 por segundo con el conteo final) y mandar el aviso del ranking solo a
   la sala de Pulse; en Mission Control, repintar la tarjeta como mucho cada 500 ms.
 
-### BUG-666: Con muchos votos a la vez la encuesta en vivo pierde la mitad por deadlocks de MySQL (ABIERTO, visto en el montaje A)
+### BUG-666: Con muchos votos a la vez la encuesta en vivo pierde la mitad por deadlocks de MySQL (RESUELTO EN LOCAL 2026-12-21, C# `19e1491`; falta la medida de 1.000 en el MSI)
 - **Severidad propuesta:** CRITICA (la encuesta de una plenaria es justo este caso: la persona ve un error y su voto no cuenta)
 - **Que pasa:** 1.000 votos a la vez a `POST /events/polls/{poll}/vote` (con 1.000 conectados y 100 escribiendo en el chat): 496
   en 200, **503 en 500**, p50 7,1 s. En el registro: `DbUpdateException` → `MySqlException: Deadlock found when trying to get lock;
@@ -78,6 +78,10 @@
 - **Arreglo propuesto:** reintentar ante deadlock (estrategia de ejecucion de EF o un reintento acotado alrededor de la transaccion),
   y revisar si el borrado e insercion pueden evitar los bloqueos de rango (indices de `live_poll_votes`). Con control: el mismo pico
   de 1.000 votos en el MSI tiene que dar 1.000 en 200.
+
+- **Arreglo (2026-12-21, C3):** el voto lee si la persona ya voto y borra solo por id (el borrado por persona y pregunta bloqueaba un
+  rango del indice unico aunque no hubiera nada), la transaccion va en READ COMMITTED y un deadlock se reintenta hasta 3 veces.
+  Prueba `VotosAlMismoTiempoTest`: 150 votos a la vez, 150 en 200; control con el codigo de antes: 147 en 500.
 
 ### BUG-665: Mission Control no abre en un evento sin un asistente con rol admin (ABIERTO)
 - **Severidad propuesta:** MEDIA
@@ -280,6 +284,11 @@
   4. `listas-como-filament.spec` "Sesiones cabe a 1440 px": la tabla sobra 3 px (BUG-575 de vuelta).
 - Ademas, `identidad.spec` "destacados" fallo una vez en la corrida completa y paso sola al repetirla: conteo 1 (regla de las intermitentes).
 - **Sigue:** investigar cada una con su control; la 3 primero.
+
+- **Modulos (2026-12-21): era de la prueba.** La pantalla mueve la fila al instante y guarda en segundo plano; la prueba recargaba
+  antes de que respondiera el guardado y lo cortaba. Ahora espera la respuesta (web `ddca39e`): 3 de 3. Matiz de producto: la
+  pantalla no muestra que esta guardando. Quedan premios ganados y que le paso (fechas del mundo sembrado), los 3 px de Sesiones
+  y la intermitente de destacados. No bloquea la segunda vuelta: solo impide subir la suite completa del panel al runner.
 
 ### BUG-641: La e2e de Anuncios esperaba "Programado" en un anuncio fechado el 2026-12-06 (RESUELTO 2026-12-19, visto en la e2e)
 - **Severidad propuesta:** BAJA (solo pruebas; el producto hace lo correcto)

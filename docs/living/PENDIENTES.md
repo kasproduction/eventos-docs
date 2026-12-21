@@ -17,7 +17,7 @@
 
 > **No hay cliente para el 6 de diciembre (Kamilo 2026-10-16 y 2026-10-21); el servidor esta en pausa.** El trabajo es la
 > migracion del backend a .NET, en local, con el runner del MSI corriendo cada subida (una por sesion, al final). Plan y estado:
-> `docs/roadmaps/ROADMAP-MIGRACION-DOTNET.md` (252/284; fase 6 abierta: capacidad y trabajo por persona). Reglas: `docs/BUENAS-PRACTICAS-MIGRACION.md` y, para la fase 4, la regla
+> `docs/roadmaps/ROADMAP-MIGRACION-DOTNET.md` (256/284; fase 6 abierta: capacidad y trabajo por persona). Reglas: `docs/BUENAS-PRACTICAS-MIGRACION.md` y, para la fase 4, la regla
 > del encabezado de esa fase (que cubren los contratos y que no; el hueco en rojo contra C# antes de portar). Decisiones:
 > `docs/decisiones.md`. PHP esta congelado: lo nuevo nace en C# (las pruebas de PHP si se siguen escribiendo).
 

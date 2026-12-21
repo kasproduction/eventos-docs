@@ -10,6 +10,30 @@
 
 ---
 
+## 2026-12-21 (sesion 88): trabajo por persona (fase 6 nueva en el roadmap), C3 y C10
+
+- **Decisiones (Kamilo, en `decisiones.md` y el roadmap):** el objetivo es bajar el trabajo por persona, no "pasar 5.000" (fase 6
+  del roadmap de la migracion, 256/284). Identidad guardada 5 min con vaciado al perder Valkey. Valkey en `noeviction`: la webapp
+  deja de guardar sobre el 70 % y la torre en ambar al 70 %. C10: 6.000 por hora por red, configurable por evento, minimo 600, ayuda
+  de 1,5 veces los asistentes; la prueba 4 de la segunda vuelta con 7.500. C13: el modo lento no se toca; solo agrupar cada 500 ms,
+  todo junto (hub, webapp, Mission Control y app; la app no esta publicada, sin doble camino), con prototipo medido en el MSI antes
+  de tocar los clientes. Cada evento es su propia instalacion: el registro con cuenta existente no se cambia. M5.1.3 cerrada.
+- **Hecho:** C# `d0ff97c`, `96e8b09`, `19e1491`, `7c8d3be`, `456bd6f`; web `40b6349`, `167f3c7`, `ddca39e`; app `37a8dac`,
+  `e173820`. Detalle en `living/COMPLETADO.md` (2026-12-21) e `infra/MEDICION-TRABAJO-POR-PERSONA.md`.
+- **Pruebas:** C# sin base 609 (487 se saltan sin base); con base, las de lo tocado verdes (95 de 96, una se salta). Webapp 925 y
+  la e2e del panel contra C# con la identidad prendida 94 de 99 (las 5 de BUG-642, igual que antes); recorrido del asistente contra
+  C# verde con topes por pantalla. Vitest tuvo UNA falla suelta sin identificar (conteo 1; pasaron las dos corridas siguientes).
+  Runner de C# de `96e8b09` rojo (la prueba de identidad dependia de Agenda; arreglado en `19e1491`); el de `19e1491` y el de
+  `456bd6f` corrian al cerrar. CI y Ayuda de la webapp de `40b6349` verdes (con la e2e contra C# nueva).
+- **Despliegue (sumar a DESPLIEGUE PENDIENTE):** `WEB_CACHE_REDIS_URL` en los nodos web; Valkey administrado en `noeviction`
+  (`infra/deploy.sh`). Identidad: 300 s en produccion sin configurar nada.
+- **No se pudo:** el QR en el emulador (la app quedo en la pantalla de arranque; tres intentos y se apago). La regla del QR vencido
+  esta probada en codigo, no vista en el telefono.
+- **Sigue:** (1) ver los runners de C# (`19e1491`, `456bd6f`) y de la webapp (`ddca39e`); (2) en el MSI: los 1.000 votos a la vez
+  y el prototipo de C13 (agrupar solo en el hub, antes y despues); (3) el QR en el emulador o el telefono; (4) C2, C4, C5, C8 y C6.
+
+---
+
 ## 2026-12-20/21 (sesion 87): montaje A dos noches y la primera vuelta de la aceptacion de 5.000 (destruido, inventario en cero)
 
 - **Montaje A (1.000 a 2.000 activos):** pasa con 2 API, 2 web y 2 sockets de 4 vCPU y MySQL de 2 vCPU. Detalle e informes en

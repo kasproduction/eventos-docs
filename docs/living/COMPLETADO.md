@@ -8,6 +8,20 @@
 
 ---
 
+## 2026-12-21: trabajo por persona (fase 6 del roadmap de la migracion: M6.1.1 a M6.1.8, C1, C3 y C10)
+
+- Medicion de todas las pantallas (pedidos, consultas, procesador) y la tabla de despues (`infra/MEDICION-TRABAJO-POR-PERSONA.md`):
+  consultas de todas las pantallas 3.914 a 1.548; webapp por pantalla 111 a 30, app 30 a 9.
+- C1: la identidad de cada pedido guardada 5 min en la Api, borrada al instante por Valkey y vaciada al perder la conexion
+  (C# `d0ff97c`, `19e1491`); en un recorrido realista, identidad por pedido 2,25 a 0,61. Prueba guardiana de las escrituras (`96e8b09`).
+- Memoria de la webapp compartida en Valkey por la huella del token (web `40b6349`): la segunda pantalla saltando entre procesos, 5,8
+  pedidos (11,3 sin ella); deja de guardar sobre el 70 % de Valkey (`ddca39e`).
+- App: el QR solo con la pestana a la vista y nunca vencido; Social y Mi agenda solo lo vencido (app `37a8dac`, `e173820`).
+- Inicio y Sesion en vivo con menos pedidos; topes de consultas por ruta y de pedidos por pantalla en el runner (C# `19e1491`, web `167f3c7`).
+- C3 (BUG-666): votos sin deadlocks, 150 a la vez en 200 (C# `19e1491`). C10: entradas por red 6.000 por hora y configurable por
+  evento con su fila en Limites (C# `19e1491`, `456bd6f`; web `ddca39e`).
+- M5.1.3 cerrada: no se hace, fuera del roadmap.
+
 ## 2026-12-20: C# solo antes del servidor (M5.0, decisiones 2026-12-20)
 
 - [x] **El esquema lo crea C#** (M5.0.1): migracion base de EF Core con diferencia cero contra Laravel (`scripts/esquema-base.sh`),

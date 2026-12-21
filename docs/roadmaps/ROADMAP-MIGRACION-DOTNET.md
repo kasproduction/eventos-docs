@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 252/284
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 256/284
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -761,9 +761,9 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 ---
 
 <details>
-<summary><b>Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 15/19</b></summary>
+<summary><b>Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 16/19</b></summary>
 
-## Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 15/19
+## Fase 5: C# solo antes del servidor y fin de PHP (10 a 12 sesiones; plan 3 semanas) — 16/19
 
 > **Decision 2026-12-20 (Kamilo):** sin clientes ni trafico real no hay de que devolverse: PHP no llega al servidor. El servidor ve
 > solo C# desde el primer dia (montaje A para medir, montaje B el mes; `infra/GUION-SERVIDOR.md`). PHP queda en local y en el MSI
@@ -780,10 +780,10 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [x] M5.0.5 Pruebas, runner, torre y alertas: las cruzadas se retiran (protegian la convivencia); contratos, siembras y tokens de carga siguen en PHP como herramienta; `verificar.sh` sin las fases de PHP de produccion; la torre y el respaldo sin PHP (M5.2.4) **[local]** — **Hecha en local 2026-12-20** (C# `f91ccfd`): la torre sin PHP (BUG-648), `verificar.sh` sin los contratos y la suite de PHP ni las cruzadas. Queda sin uso el codigo de convivencia de C# (`CacheDePhp`, el suscriptor de `eventos:invalidate`): se quita despues, no bloquea. **Cerrada 2026-12-20:** runner 50599186762 verde.
 - [x] M5.0.6 Control de la fase: la e2e completa y el ensayo de roles con cero pedidos contestados por PHP en el log de Nginx **[local]** — **Ensayo de roles: hecho 2026-12-20** (cero `php` en `eventos-api.log`). **Cerrada 2026-12-20:** runner de C# 50599186762 verde y la CI y la Ayuda de la webapp verdes (50594355878, 50594355876).
 
-### 5.1 Esquema y datos — 4/5
+### 5.1 Esquema y datos — 5/5
 - [x] M5.1.1 EF Core toma el esquema: migracion inicial "baseline" que no cambia nada; la tabla `migrations` de Laravel queda como historia **[local]** — **Se hace en M5.0.1** (decisiones.md 2026-12-20). **Hecha 2026-12-20 en M5.0** (runner 50599186762).
 - [x] M5.1.2 Tablas que solo usaba Laravel y se van: `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks`, `sessions`, `telescope_*`, `pulse_*` (si se instalo) **[local]** — **Se resuelve en la migracion base (M5.0.1):** con el servidor limpio esas tablas no nacen; no hay respaldo que hacer. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
-- [ ] M5.1.3 `personal_access_tokens` sigue igual (es el contrato de los clientes). Decidir si algun dia se pasa a JWT: fuera de este roadmap **[local]**
+- [x] M5.1.3 `personal_access_tokens` sigue igual (es el contrato de los clientes). Decidir si algun dia se pasa a JWT: fuera de este roadmap **[local]** — **Cerrada 2026-12-21 (Kamilo): no se hace, fuera del roadmap** (los tokens de Sanctum se quedan, LO QUE NO ENTRA).
 - [x] M5.1.4 `encrypted` casts: re-cifrar `two_factor_secret` con DataProtection de .NET y retirar el descifrador de Laravel **[local]** — **Cerrada 2026-12-18 sin codigo (opcion A, la unica recomendada; decisiones.md 2026-12-18):** no se re-cifra. Las tres columnas cifradas (`users.two_factor_secret`, `organization_email_settings.password`, `staff_sessions.session_id`) siguen con el formato del cast `encrypted` (AES-256-CBC con HMAC y la `APP_KEY`, que pasa a ser solo `App:Key` de C#); C# ya lo lee y lo escribe desde M1.3.5 (`CifradoDeLaravel`, `CifradoDeLaravelTest`). Re-cifrar mientras PHP viva romperia el 2FA de Filament, y despues no da nada: es la misma fuerza de cifrado y DataProtection pediria un llavero respaldado nuevo. Al apagar PHP solo cambia el nombre de la clase (va con M5.3.1). Lo que no se puede perder: la `APP_KEY` en el respaldo de secretos.
 - [x] M5.1.5 Columnas huerfanas que nadie lee y se van: `events.silent_disco_enabled` (Silent Disco funciona por `event_sessions.silent_disco_group_id`; decision de Kamilo 2026-11-05). Revisar que ningun cliente la lea **[local]** — **Se resuelve en la migracion base (M5.0.1):** la columna no nace. **Hecha 2026-12-20 en M5.0** (runner 50599186762).
 
@@ -803,7 +803,7 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 
 ---
 
-## Fase 6: Capacidad y trabajo por persona — 12/38
+## Fase 6: Capacidad y trabajo por persona — 15/38
 
 > **Decision de Kamilo (2026-12-21):** el objetivo no es "que pase 5.000" sino bajar el trabajo por persona en todo el sistema
 > (el diseño de PHP no guardaba nada entre pedidos), para que el p50 y el p95 se sostengan con 1.000, 5.000 o mas. Agrandar las
@@ -821,7 +821,7 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [x] M6.1.7 Topes de consultas por ruta en el runner (referencia + 1) **[local]** — **Hecha** (C# `19e1491`, `TopesPorRutaTest`).
 - [x] M6.1.8 Topes de pedidos por pantalla contra C# (en frio y segunda pantalla, referencia + 2) en el runner de la Ayuda, con la identidad y la memoria compartida prendidas **[local]** — **Hecha** (web `40b6349`, `167f3c7`); runner de la Ayuda 50900590435 verde.
 
-### 6.2 Correcciones de producto (`CORRECCIONES-5000.md`) — 2/15
+### 6.2 Correcciones de producto (`CORRECCIONES-5000.md`) — 3/15
 - [x] M6.2.1 C1 Identidad de cada pedido guardada (5 min, borrado al instante por Valkey, vaciado al perder la conexion) **[local]** — **Hecha en local 2026-12-21** (C# `d0ff97c`, `19e1491`): identidad por pedido en un recorrido realista 2,25 a 0,61. La medida en el servidor es M6.6.1.
 - [ ] M6.2.2 C2 Ranking del Desafio guardado o mantenido al sumar puntos **[local]**
 - [x] M6.2.3 C3 Votos sin deadlocks (BUG-666) **[local]** — **Hecha en local 2026-12-21** (C# `19e1491`): 150 votos a la vez, 150 en 200 (con el codigo de antes 147 en 500).
@@ -831,10 +831,10 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [ ] M6.2.7 C7 La sesion abierta y el color escuchan el aviso (BUG-669) **[local]**
 - [ ] M6.2.8 C8 Avisos de votos agrupados y el ranking solo a Pulse (BUG-667) **[local]**
 - [ ] M6.2.9 C9 Mission Control sin "Socket.IO" (BUG-674) **[local]**
-- [ ] M6.2.10 C10 Tope por red de la entrada configurable por evento **[local]** — **API hecha 2026-12-21** (C# `19e1491`): 6.000 por hora por defecto y `rate_limits.entrada_por_red`; falta la pantalla del panel (M6.5.1).
+- [x] M6.2.10 C10 Tope por red de la entrada configurable por evento **[local]** — **Hecha en local 2026-12-21** (C# `19e1491`, `456bd6f`; web `ddca39e`): 6.000 por hora por defecto, `rate_limits.entrada_por_red` (minimo 600, no se apaga) y la fila "Entradas por red (por hora)" en Limites con la ayuda de 1,5 veces los asistentes. Cada accion de la entrada cuenta aparte. La prueba 4 de la segunda vuelta corre con 7.500 en el evento.
 - [ ] M6.2.11 C11 Las 2 de 5.000 conexiones que no entraron al tiempo real **[local]**
 - [ ] M6.2.12 C12 El staff de puerta (`staff_checkin`) escanea **[local]**
-- [ ] M6.2.13 C13 Chat de una sala grande: modo lento con aviso y mensajes agrupados (M6.5.2) **[local]**
+- [ ] M6.2.13 C13 Chat de una sala grande: agrupar los mensajes de cada sala cada 500 ms en el hub, la webapp, Mission Control y la app, todo junto (M6.5.2) **[local+medir]** — Listado lo que escucha el chat (webapp, app y Mission Control; scripts de carga). Antes de tocar los clientes, prototipo solo en el hub medido en el MSI.
 - [ ] M6.2.14 C14 Votar una pregunta y calificar con 5.000: medir otra vez despues de C1 **[servidor]**
 - [ ] M6.2.15 C15 Encuesta y trivia en 0 en la conjunta: aclarar si es la sobrecarga o el script **[servidor]**
 
@@ -844,17 +844,17 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [ ] M6.3.3 K3 Los nodos web llaman a la API por la red privada (`/etc/hosts` y `NODE_EXTRA_CA_CERTS`) **[local]**
 - [ ] M6.3.4 K4 Lo mismo en la API y los sockets para el tiempo real **[local]**
 - [ ] M6.3.5 K5 Los valores validos de `Correo__Seguridad` **[local]**
-- [x] M6.3.6 `WEB_CACHE_REDIS_URL` en los nodos web y `volatile-lru` en el Valkey administrado **[local]** — **Hecha** (docs `52fcd87` y este commit).
+- [x] M6.3.6 `WEB_CACHE_REDIS_URL` en los nodos web y Valkey en `noeviction` **[local]** — **Hecha** (docs `52fcd87`, `3747ea0`; web `ddca39e`): con `volatile-lru` Valkey botaria los topes, los pases y las fichas; con `noeviction` la webapp deja de guardar sobre el 70 % y la torre prende el ambar en el 70 % (C# `456bd6f`).
 
 ### 6.4 Lo que no es codigo (`CORRECCIONES-5000.md`, N) — 0/3
 - [ ] M6.4.1 N1 Ritmo de correo de Resend (hoy 2 por segundo: 5.000 enlaces en 42 min) **[Kamilo]**
 - [ ] M6.4.2 N2 Balanceador de Cloudflare con chequeo de salud en lugar del nginx unico **[Kamilo]**
 - [ ] M6.4.3 N3 La app en iPhone **[Kamilo]**
 
-### 6.5 Decisiones de Kamilo pendientes — 0/2
+### 6.5 Decisiones de Kamilo pendientes — 2/2
 > La hora de MySQL (`SYSTEM`, UTC) es M1.2.5 (fase 1): no se duplica aqui.
-- [ ] M6.5.1 Tope por red: el numero por defecto (propuesto 6.000 por hora) y como se ve en la pantalla de Limites del panel **[Kamilo]**
-- [ ] M6.5.2 Modo lento del chat: cada cuantos segundos escribe cada persona (N) y desde cuantas personas en la sala **[Kamilo]**
+- [x] M6.5.1 Tope por red: el numero por defecto y como se ve en Limites **[Kamilo]** — **Decidido 2026-12-21:** 6.000 por hora, fila sin interruptor, minimo 600, ayuda con 1,5 veces los asistentes.
+- [x] M6.5.2 Modo lento del chat **[Kamilo]** — **Decidido 2026-12-21:** el modo lento no se toca (ya existe y lo maneja el operador desde Mission Control); solo se agrupan los mensajes de cada sala cada 500 ms (C13), sin topes, avisos ni modo lento automatico; la app no esta publicada, asi que se cambia todo junto, sin doble camino.
 
 ### 6.6 Segunda vuelta y catalogo de niveles — 0/3
 - [ ] M6.6.1 Segunda vuelta de `ACEPTACION-5000.md` con el mismo comando, hasta que pase entera **[servidor]**
