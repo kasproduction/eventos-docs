@@ -263,6 +263,30 @@ o sockets → su pareja atiende y nadie lo nota (web y sockets MEDIDOS). Muere u
 (MEDIDO con 2 vCPU: lento). Muere la BD primaria → standby (garantia DO).
 Muere Redis → failover (garantia DO). Deploy sin corte (blue-green, por hacer).
 
+### 3.5 El Nivel 1 con C# (montaje A, 2026-12-20) — MEDIDO
+
+El mismo combo (2 API `s-4vcpu-8gb`, 2 web y 2 sockets `s-2vcpu-4gb`, MySQL 8.4 y Valkey 8 administrados de 1 vCPU / 2 GB con
+standby, nginx de balanceador `s-2vcpu-2gb`, carga desde la VPC sin pasar por Cloudflare), todo en C# (ni PHP ni Node). Registros en
+`infra/mediciones/montaje-a-2026-12-20/`. Un solo dia, destruido al final (~1,8 USD).
+
+| Prueba | Agosto (PHP) | Hoy (C#) |
+|---|---|---|
+| **300 por la webapp, 10 min, 3 apagones** (la de 3.1) | p50 300-420 ms, p95 0,7-2,2 s; con una API sola 8-10 s | **p50 150-240 ms, p95 0,24-0,55 s; con una API sola 170-190 ms**; web y sockets invisibles; 5.715 pantallas, 0 fallos |
+| **1.000 por la webapp, 5 min** | no se midio (700 rompia el droplet) | **p50 285 ms**, p95 0,7-1,6 s en marcha (7,6 s el primer medio minuto, todos entrando); 0 fallos; nodos web al 65-71% |
+| E1: 2.000 entrando en 2 min (API directa) | — | 2.000/2.000, 16.000 pedidos en 200, primera pantalla p95 1,2 s |
+| E4: 1.000 en una sala, 100 escribiendo (~47 msg/s) | 200 en sala, 40 escribiendo | canario p95 173 ms, 0 errores; sockets al ~46% |
+| E4: 300 o 1.000 escribiendo (117-340 msg/s) | — | el chat se encola (40 s a 4 min); sockets al 94%; **la navegacion sigue igual** |
+| E5: 90 fotos a R2 | — | 90/90 |
+| evento-en-vivo: 5.000 a la API, 10 min | — | 5.000 conectados, 77.579 pantallas, 0 errores, pero **MySQL de 1 vCPU satura** (prom. 4,5 s) |
+| auth-security | — | 5/5 |
+
+**Para cotizar:** este combo sostiene **~1.000 personas activas** por la webapp (agosto: 300) y un chat de hasta ~50 mensajes por
+segundo en una sala de 1.000. Los techos siguientes: los nodos web (70% con 1.000), los de sockets para chats masivos y MySQL de
+1 vCPU con mucho trafico directo a la API. **Correcciones de configuracion que esta cifra necesita** (BUG-652, 653, 658, 659, 661):
+la IP real detras del balanceador, la webapp compilada una vez y en 2 procesos por nodo, el Nginx del balanceador con 16.384
+conexiones y el tope de conexiones de MySQL repartido entre los procesos (30 por API, 12 por proceso en sockets) con
+`Connection Reset=false`. Pasarlas a `deploy.sh` antes del proximo montaje.
+
 ## 4. NIVEL 2 — hasta ~1.000 activas — DERIVADO
 
 Misma arquitectura; se engorda la API (es lo que escala) y la BD.

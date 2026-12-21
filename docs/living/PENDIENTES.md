@@ -102,6 +102,8 @@ primer paso el dia que se prenda el servidor.
       prueba); precalentar (`SocketAuthCache.php:45`, `infra/DIAGNOSTICO-2026-08-02.md:267`)
 - [ ] Sentry: DSN de produccion y validacion (W.12 Fase C)
 - [ ] HTTP connection pool (viejo "Fixes pre-stress", `DISPONIBILIDAD-HA.md` seccion 11)
+- [ ] **Montaje A (2026-12-20): pasar a `deploy.sh` y a la lista de despliegue** lo corregido a mano: IP real detras del balanceador (BUG-652), webapp compilada una vez y copiada (BUG-653), `NEXT_PUBLIC_DEFAULT_EVENT_SLUG` (BUG-654), un rol o paso para el Nginx del balanceador (BUG-658), tope de conexiones de MySQL por proceso y `Connection Reset=false` (BUG-659), la webapp en 2 procesos (BUG-661)
+- [ ] **App, del montaje A:** no mostrar pastillas ni cifras inventadas (BUG-655), salir al ingreso con un token rechazado (BUG-657), "Unirte ahora" y "Gracias por responder" con una sesion sin transmision (BUG-660)
 - [ ] El dominio del producto: se decide con el primer cliente o la publicacion real; hasta entonces todo (los dos montajes y la prueba cerrada de Google Play) va con `killjoy.pro`, que es de pruebas. No frena nada (Kamilo 2026-12-20)
 
 ---

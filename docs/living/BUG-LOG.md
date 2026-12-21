@@ -3,6 +3,71 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-20 — Montaje A en DigitalOcean (sesion 87)
+
+### BUG-661: La webapp corre en un solo proceso de Node por nodo y solo usa uno de sus nucleos (RESUELTO en el montaje; falta deploy.sh)
+- **Severidad propuesta:** ALTA (1.000 personas por la webapp: p50 3,5 s y p95 9,7 s con los nodos web al 40%)
+- **Arreglo:** `pm2 start node_modules/next/dist/bin/next --name eventos-web -i 2 -- start -p 3000` (modo cluster, un proceso por
+  nucleo): las mismas 1.000 dieron p50 285 ms. `deploy.sh` y la lista de despliegue todavia dicen `pm2 start "pnpm start"`.
+
+### BUG-660: En la app, la sesion en vivo no muestra "Unirte ahora" en la agenda y abre "Gracias por responder" (ABIERTO, visto por Kamilo)
+- **Severidad propuesta:** MEDIA
+- **Que pasa:** con una sesion `live` sin enlace de transmision, la agenda de la app no tiene "Unirte ahora" (el carrusel del inicio
+  si) y al abrirla sale "Gracias por responder / Tus respuestas han sido registradas" sin haber respondido nada. El chat si funciona.
+- **Pendiente:** reproducir en local con una sesion en vivo sin `stream_url`; ese estado deberia decir algo claro ("Sin transmision").
+
+### BUG-659: Las conexiones a MySQL de los 8 procesos de C# pasan el tope de la base administrada (RESUELTO en el montaje; falta deploy.sh)
+- **Severidad propuesta:** CRITICA (en E1, 2.000 entrando: "Too many connections" 138 veces, 500 en branding, puntos y anuncios)
+- **Que pasa:** MySqlConnector abre hasta 100 por proceso; hay 8 procesos (Api en 4 nodos, 2 Workers en cada nodo de sockets) contra
+  `max_connections` 151 del MySQL de 1 vCPU / 2 GB.
+- **Arreglo:** `Maximum Pool Size=30` en la cadena de los nodos api y `=12` en los de sockets (tope 132). Con eso E1 dio 2.000/2.000
+  y 16.000 pedidos en 200. Falta en `deploy.sh` y en la lista de despliegue (calcular el tope con el tamaño de la base).
+
+### BUG-658: El balanceador sale con el Nginx de fabrica (768 conexiones por proceso) (RESUELTO en el montaje; falta un rol lb)
+- **Severidad propuesta:** CRITICA (en E1, 1.250 de 2.000 conexiones de tiempo real fallaron y 10.533 pedidos con error de red; los
+  nodos al 10% de CPU)
+- **Arreglo:** `worker_connections 16384`, `worker_rlimit_nofile 65535` y los sysctl de red, como en los nodos. `deploy.sh` no tiene
+  rol para el balanceador: se instalo a mano. Falta un `ROL=lb` (o un paso escrito) con esos valores.
+
+### BUG-657: Con un token que el servidor rechaza, la app se queda en bucle conectando el tiempo real en vez de pedir iniciar sesion (ABIERTO)
+- **Severidad propuesta:** MEDIA
+- **Que pasa:** el emulador tenia guardada una sesion de las pruebas locales ("lolo"); contra killjoy.pro el hub respondia "Invalid or
+  expired token" cada 3 s y la app seguia mostrando ese usuario con los botones trabados. Deberia cerrar la sesion y volver al ingreso.
+
+### BUG-656: La app entra siempre con el evento del demo: con otro evento sale "el campo event slug no existe" (ARREGLADO EN LOCAL, sin commit)
+- **Severidad propuesta:** CRITICA (en cualquier evento que no sea `summit-empresarial-2026` nadie puede iniciar sesion en la app)
+- **Que pasa:** `components/onboarding/AuthStep.tsx:31` tenia `DEFAULT_EVENT_SLUG = 'summit-empresarial-2026'` fijo y lo manda en
+  el login y el registro.
+- **Arreglo (montaje A):** `process.env.EXPO_PUBLIC_EVENT_SLUG ?? 'summit-empresarial-2026'` y `EXPO_PUBLIC_EVENT_SLUG` en el `.env`.
+  Falta: commit, `.env.example` y decidir si la app deberia sacar el evento del servidor en vez de una variable por compilacion.
+
+### BUG-655: La app muestra pastillas y cifras inventadas en la bienvenida y el ingreso cuando el evento no las configuro (ABIERTO, visto por Kamilo en el montaje A)
+- **Severidad propuesta:** ALTA (un cliente ve datos falsos de su propio evento: "18 Speakers", "29 Sesiones", "3 dias innovacion")
+- **Que pasa:** `components/onboarding/WelcomeStep.tsx` tiene `DEFAULT_PILLS` ("Speakers internacionales", "3 dias innovacion",
+  "Networking inteligente", "Retos y premios", "Social y momentos") y el subtitulo "The Future of Creative Intelligence." como
+  respaldo cuando el evento no trae `steps_config.welcome`; `components/onboarding/AuthStep.tsx:361` tiene fijos "18 Speakers" y
+  "29 Sesiones". Un evento recien creado en el panel los muestra.
+- **Arreglo pedido (Kamilo 2026-12-20):** sin configuracion, **no mostrar nada** (ni pastillas, ni cifras, ni subtitulo inventado).
+  Revisar si la webapp tiene el mismo respaldo.
+
+### BUG-654: `NEXT_PUBLIC_DEFAULT_EVENT_SLUG` no esta en el `.env.example` de la webapp (RESUELTO en el montaje; falta el ejemplo)
+- **Severidad propuesta:** MEDIA (en un servidor nuevo la pagina publica y el registro buscan `summit-empresarial-2026`, el del demo: 404)
+- **Arreglo:** en el montaje se puso `NEXT_PUBLIC_DEFAULT_EVENT_SLUG=summit-kasproduction` y se recompilo. Falta agregarla a
+  `.env.example` y a la lista de despliegue.
+
+### BUG-653: Compilar la webapp en cada nodo web rompe la pagina detras del balanceador (RESUELTO en el montaje; falta el procedimiento)
+- **Severidad propuesta:** ALTA (el panel daba "Algo salio mal": ChunkLoadError)
+- **Que pasa:** cada `pnpm build` nombra sus archivos distinto; el balanceador reparte y un nodo pide un archivo que solo tiene el
+  otro. El ensayo de roles no lo vio porque compilaba una vez y copiaba.
+- **Arreglo:** compilar UNA vez y copiar `.next` a todos los nodos web (en el montaje: de web-1 a web-2 por la red privada; mismo
+  BUILD_ID). Falta escribirlo en `deploy.sh` y la lista de despliegue.
+
+### BUG-652: Los nodos detras del balanceador veian a todos los visitantes con la IP del balanceador (RESUELTO en el montaje; falta deploy.sh)
+- **Severidad propuesta:** ALTA (los limites por IP serian de todos juntos: un evento entero bloqueado por el login)
+- **Que pasa:** `deploy.sh` solo confia en los rangos de Cloudflare para `real_ip_header CF-Connecting-IP`; con el balanceador en
+  medio el pedido llega desde la red privada y nginx deja la IP del balanceador.
+- **Arreglo:** `set_real_ip_from 10.116.0.0/20;` (la VPC) en `cloudflare-realip.conf` de cada nodo. Falta en `deploy.sh`.
+
 ## 2026-12-20 — C# solo antes del servidor (sesion 86)
 
 ### BUG-651: Los contratos contra C# salian rojos en el runner porque la suite de C# con base ensuciaba la base de referencia (RESUELTO 2026-12-20, visto en el runner 50603764982)

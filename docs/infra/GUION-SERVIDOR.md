@@ -171,6 +171,8 @@ sirve desde el servidor algun dia, una tercera igual.
 
 ## Montaje A: medicion en el combo (un solo dia, despues se destruye)
 
+> **Hecho el 2026-12-20 (sesion 87), de 7:30 p. m. a 10:40 p. m., destruido al final.** Cifras en `STACK-PRODUCCION.md` §3.5; registros en `mediciones/montaje-a-2026-12-20/`; lo corregido a mano, en BUG-652 a BUG-661 y en PENDIENTES §1. Faltaron e3, e7, stress-full y ban-security (M5.2.5).
+
 Para que: las cifras para cotizar salen del montaje que se vende (STACK-PRODUCCION §0: un droplet solo es demo y no se cotiza). Es el
 Nivel 1 medido el 2026-08-17 y 18, pasado a C#: ni Node ni PHP. Es tambien la medicion unica del sistema final (M2.10.1, M3.5.2,
 M4f.1 y M5.2.5, decisiones.md 2026-12-20).
