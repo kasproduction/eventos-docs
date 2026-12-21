@@ -373,7 +373,7 @@ como en agosto, porque la pagina no lo publica):
 | Fase | Maquinas | Por hora | Por dia | Por mes |
 |---|---|---|---|---|
 | Registro (semanas antes) | 1 droplet `s-2vcpu-4gb` (web, API, Workers) + MySQL 1 vCPU/2 GB + Valkey 1 GB, sin standby | ~0,10 USD | ~2,40 USD | **~70 USD** |
-| Evento de 1.000 activos (el combo de esta noche) | 2 API y 2 web `s-4vcpu-8gb`, 2 sockets `s-2vcpu-4gb`, balanceador `s-2vcpu-2gb`, MySQL 2 vCPU/4 GB y Valkey 1 vCPU/2 GB, ambos con standby | ~0,65 USD | **~15,70 USD** | ~470 USD si queda prendido |
+| Evento de 1.000 activos (el combo de esta noche) | 2 API y 2 web `s-4vcpu-8gb`, 2 sockets `s-2vcpu-4gb`, balanceador `s-2vcpu-2gb`, MySQL 2 vCPU/4 GB y Valkey 1 vCPU/2 GB, ambos con standby | ~0,65 USD | **~15,70 USD** | ~440 USD si queda prendido |
 | 1.500 activos con apagones | el de arriba + 1 web | ~0,72 USD | ~17,40 USD | — |
 | 2.000 activos sin apagones | el de 1.000 (web al 73%) | ~0,65 USD | ~15,70 USD | — |
 | 3.000 activos | rompe en la webapp: hace falta medir con mas web | — | — | — |
