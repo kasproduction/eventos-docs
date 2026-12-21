@@ -5,6 +5,18 @@
 
 ## 2026-12-20 — Montaje A en DigitalOcean (sesion 87)
 
+### BUG-671: El balanceador descartaba conexiones nuevas en rafagas: la fila de nginx es 511 (RESUELTO en el montaje y en lb-nginx.conf)
+- **Severidad propuesta:** ALTA (con 2.500 pedidos nuevos a la vez, ~30% cortados con ECONNRESET; `TcpExtListenOverflows` 18.261)
+- **Arreglo:** `listen 443 ssl http2 backlog=65535;` en el primer `server` del puerto. Despues: 2.500 a la vez, 2.500 en 200 (desde 5
+  procesos; un solo proceso de Node no alcanza a abrir 2.500 conexiones TLS a la vez: eso es del generador).
+
+### BUG-670: Aprobar en bloque 500 posts del muro tarda 102 s y los publica de a uno (ABIERTO)
+- **Severidad propuesta:** MEDIA (el moderador espera minuto y medio; el muro de los 1.000 se llena de a uno durante ese tiempo)
+- **Que pasa:** `POST /api/admin/v1/events/1/wall-posts/publish` con 498 ids: HTTP 200 en 101,9 s, `wall:post` llego a los 999
+  conectados repartido en 60 s. Probablemente procesa y avisa post por post (puntos, aviso, auto-post).
+- **Ademas, Social con carga:** 498 posts a la vez en 2,4 s; 498 comentarios a un post (p95 6,3 s); likes exactos con los que
+  entraron; el muro leido por 1.000 a la vez p50 2,7 s.
+
 ### BUG-669: La pantalla de una sesion abierta en la webapp no cambia el nombre ni la hora cuando el panel los edita (ABIERTO)
 - **Severidad propuesta:** MEDIA
 - **Que pasa:** con 1.000 conectados, `PUT /api/admin/v1/events/1/sessions/1` (nombre y hora): las 1.000 recibieron `data:sync`
