@@ -10,6 +10,24 @@
 
 ---
 
+## 2026-12-20/21 (sesion 87): montaje A dos noches y la primera vuelta de la aceptacion de 5.000 (destruido, inventario en cero)
+
+- **Montaje A (1.000 a 2.000 activos):** pasa con 2 API, 2 web y 2 sockets de 4 vCPU y MySQL de 2 vCPU. Detalle e informes en
+  `docs/infra/STACK-PRODUCCION.md` 3.5 a 3.9, `docs/infra/INFORME-MONTAJE-A.html` y `INFORME-EVENTO-5000.html`.
+- **Aceptacion de 5.000, primera vuelta (2026-12-21):** criterios en `docs/infra/ACEPTACION-5000.md`; bateria de un comando
+  `bash docs/infra/aceptacion/aceptacion-5000.sh` (corre desde este equipo; scripts de carga en `aceptacion/carga/`); tabla en
+  `docs/infra/mediciones/aceptacion-5000-2026-12-21/aceptacion.md`; datos crudos (1,9 GB) fuera del repo en
+  `C:\Users\Kasproduction\eventos-mediciones-crudas\`. **Pasan:** 2 (avisos a 4.998 en 0,3 s), 3 (caida de sockets, de vuelta en 4 s),
+  9 (push a 4.998 en 78 s), 10 (check-in 4 puertas, p95 151 ms), 11 (por Cloudflare), 4 solo sin el limite por red. **No pasan:** 1
+  (webapp 5.000: base al 99 %; con MySQL de 8 vCPU la base baja al 53 % y el cuello pasa a API 98 % y web 100 %), 5, 6, 12, 13.
+- **Sigue (Kamilo, 2026-12-21):** corregir en local `docs/infra/aceptacion/CORRECCIONES-5000.md` por prioridad: C1 (identidad del
+  token en memoria, hoy ~5 consultas por pedido), C2 (ranking), C3 (votos sin deadlocks), C10 (limite por red del enlace), C4 y C5
+  (registro y landing), C13 (chat masivo), C12 (staff de puerta no escanea), K1 a K5 a `deploy.sh`. Despues, segunda vuelta con el
+  mismo comando hasta que pase entera. Sin codigo, para Kamilo: plan de Resend (2 por s), balanceador de Cloudflare, iPhone.
+- **Ojo en la segunda vuelta:** ver "Lo que se aprendio" en ACEPTACION-5000.md (errores de la medicion ya corregidos en los scripts).
+
+---
+
 ## 2026-12-20 (sesion 86): C# solo antes del servidor (M5.0) hecho en local, ensayo de roles sin PHP verde
 
 - **Decisiones (Kamilo, decisiones.md 2026-12-19 y 2026-12-20):** el servidor en dos montajes (el combo del Nivel 1 con C# para medir 2 o 3
