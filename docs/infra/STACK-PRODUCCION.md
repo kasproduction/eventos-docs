@@ -337,6 +337,16 @@ Los avisos discretos llegan a todos en menos de 1 s aun con el chat a tope. Lo l
 mismo (votos, respuestas, calificaciones: p95 5-9 s) y lo que se repite por cada accion (`poll:updated`, contador de respuestas,
 ranking: BUG-667, la tarjeta parpadea).
 
+### 3.8 Cambios desde el panel con 1.000 conectados escribiendo (2026-12-21) — MEDIDO
+
+| Cambio en el panel | Llego a | De la primera a la ultima | Lo que ve la gente |
+|---|---|---|---|
+| Nombre y hora de una sesion (dos veces) | 1.000/1.000 con el dato nuevo | 0,6-0,9 s desde el guardado | agenda abierta se actualiza sola en 3 s; 1.000 lecturas de la agenda con el dato nuevo (cero cache vieja); la pantalla de la sesion abierta no (BUG-669) |
+| Publicar un anuncio | 1.000/1.000 | 0,32 s | — |
+| Apagar y prender un modulo | 1.000/1.000 | 0,21 s | 403 con el modulo apagado, 200 al prenderlo |
+| Banear a alguien que escribe | solo a esa persona | — | su conexion se corta, 0 mensajes despues |
+| Color principal del evento | 999/1.000 (la baneada no) | 0,21 s | la API da el color nuevo; la pagina abierta no cambia hasta navegar (BUG-669) |
+
 ## 4. NIVEL 2 — hasta ~1.000 activas — DERIVADO
 
 Misma arquitectura; se engorda la API (es lo que escala) y la BD.

@@ -1,0 +1,72 @@
+{
+ "hora": "2026-12-21T06:47:02.768Z",
+ "conectados": 999,
+ "chat_enviados": 5713,
+ "chat_que_vio_uno": 5492,
+ "rebotados": 0,
+ "avisos": [
+  {
+   "aviso": "chat:pinned",
+   "hora": "06:44:32",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 10474
+  },
+  {
+   "aviso": "data:invalidate gamification",
+   "hora": "06:44:32",
+   "recibieron": 100,
+   "de": 1000,
+   "llego_a_todos_en_ms": 150609
+  },
+  {
+   "aviso": "display:project",
+   "hora": "06:44:32",
+   "recibieron": 999,
+   "de": 1000,
+   "llego_a_todos_en_ms": 10457
+  },
+  {
+   "aviso": "data:invalidate leaderboard",
+   "hora": "06:44:32",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 150265
+  },
+  {
+   "aviso": "data:invalidate announcements",
+   "hora": "06:45:22",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 324
+  },
+  {
+   "aviso": "data:invalidate modules",
+   "hora": "06:45:46",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 217
+  },
+  {
+   "aviso": "data:invalidate modules",
+   "hora": "06:45:58",
+   "recibieron": 1000,
+   "de": 1000,
+   "llego_a_todos_en_ms": 209
+  },
+  {
+   "aviso": "ban:enforced",
+   "hora": "06:46:11",
+   "recibieron": 1,
+   "de": 1000,
+   "llego_a_todos_en_ms": 0
+  },
+  {
+   "aviso": "data:invalidate branding",
+   "hora": "06:46:38",
+   "recibieron": 999,
+   "de": 1000,
+   "llego_a_todos_en_ms": 209
+  }
+ ]
+}

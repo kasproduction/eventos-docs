@@ -5,6 +5,13 @@
 
 ## 2026-12-20 — Montaje A en DigitalOcean (sesion 87)
 
+### BUG-669: La pantalla de una sesion abierta en la webapp no cambia el nombre ni la hora cuando el panel los edita (ABIERTO)
+- **Severidad propuesta:** MEDIA
+- **Que pasa:** con 1.000 conectados, `PUT /api/admin/v1/events/1/sessions/1` (nombre y hora): las 1.000 recibieron `data:sync`
+  `session.updated` con el dato nuevo en menos de 1 s y la agenda abierta se actualizo sola en 3 s; pero `/es/session-stream/1`, ya
+  abierta, siguio mostrando "Sesion de prueba en vivo" y "10:48 p. m. - 5:03 a. m." hasta recargar.
+- **Arreglo propuesto:** que la pantalla de la sesion escuche el mismo `data:sync` (o refresque al recibirlo). Lo mismo con la marca: al cambiar el color principal, las 1.000 recibieron `data:invalidate branding` en 0,21 s y la API ya daba el color nuevo, pero la agenda abierta siguio con el color viejo hasta navegar.
+
 ### BUG-668: Custom de Mission Control acepta la direccion normal de YouTube y a todos les sale un recuadro roto (ABIERTO)
 - **Severidad propuesta:** MEDIA
 - **Que pasa:** con `https://www.youtube.com/watch?v=...` la vista previa y la webapp de los 1.000 muestran un iframe roto (YouTube no
