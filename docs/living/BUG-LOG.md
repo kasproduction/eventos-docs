@@ -5,6 +5,12 @@
 
 ## 2026-12-20 — Montaje A en DigitalOcean (sesion 87)
 
+### BUG-674: Mission Control dice "Socket.IO" en la barra de abajo, pero la conexion es SignalR (ABIERTO)
+- **Severidad propuesta:** BAJA (solo el texto)
+- **Que pasa:** `eventos-api-dotnet/src/Api/Paginas/mission-control.html` linea 507 quedo con la etiqueta de antes de M3.4.3;
+  `wwwroot/js/realtime/motor.js` ya es el cliente de SignalR. Lo vio Kamilo en el montaje A.
+- **Arreglo propuesto:** cambiar la etiqueta por "Tiempo real" (y revisar Event Pulse, que tiene el mismo comentario).
+
 ### BUG-673: La landing del evento se arma en cada visita: 2 web de 4 vCPU aguantan ~100 por segundo (ABIERTO)
 - **Severidad propuesta:** MEDIA (techo de la fase de registro si un correo masivo manda a todos a la vez)
 - **Que pasa:** `/es/e/{slug}` 50/s p50 106 ms; 100/s p50 261 ms con las web al 97%; 200/s p50 17 s; 400/s 29% en 502. La API casi

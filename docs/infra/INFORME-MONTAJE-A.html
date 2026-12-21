@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe del montaje A</title>
+<meta name="claude:search" content="Informe de las pruebas de carga de EventOS en C# sobre DigitalOcean: capacidad por cantidad de asistentes, tiempo real con 1.000 conectados, fase de registro y costo por hora, dia y mes. Pagina oscura con barras comparativas y tablas, tipo informe tecnico o reporte de capacidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;700&family=Urbanist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0b;--bg2:#141416;--line:#26262a;--ink:#f4f4f5;--mute:#a1a1aa;--red:#ff2b2b;--red2:#ff2b2b33;--php:#52525b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Urbanist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+h1,h2,h3{font-family:"Plus Jakarta Sans",sans-serif;line-height:1.05;margin:0}
+h1{font-weight:300;font-size:clamp(34px,5vw,56px);max-width:18ch}
+h2{font-weight:500;font-size:clamp(26px,3.2vw,38px);margin-bottom:12px;max-width:26ch}
+h3{font-weight:500;font-size:20px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:70ch}
+.mute{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--red);outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:28px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;color:var(--mute);margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin-top:28px}
+.fig b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;font-size:clamp(30px,4vw,44px);line-height:1}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.r b{color:var(--red)}
+.chart{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.chart h3{margin-bottom:18px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}
+.row label{font-size:14px;color:var(--mute)}
+.bar{height:30px;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.bar.php{background:var(--php)}
+.bar.cs{background:var(--red)}
+.bar.soft{background:var(--red2);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{white-space:nowrap;font-weight:600}
+tr.hl td{background:#ff2b2b14}
+.ok{color:#f4f4f5}.bad{color:var(--red);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:12px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card b{display:block;margin-bottom:4px}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-bottom:8px}
+.tag.r{border-color:var(--red);color:var(--red)}
+.tag.g{border-color:#3f3f46;color:var(--ink)}
+.total{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.total b{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(34px,5vw,52px);font-weight:700;color:var(--red);line-height:1}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.row{grid-template-columns:7em minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+<div class="in">
+<nav class="scroll" aria-label="Secciones">
+<a href="#capacidad">Capacidad</a><a href="#tiempo-real">Tiempo real</a><a href="#registro">Fase de registro</a><a href="#costo">Costo</a><a href="#pendiente">Lo que falta arreglar</a><a href="#supuestos">Supuestos</a>
+</nav>
+<div class="hero">
+<div>
+<p class="small">EventOS en C# sobre DigitalOcean, dos noches de pruebas, 20 y 21 de diciembre de 2026</p>
+<h1>El mismo combo pasa de 300 a 1.000 personas activas, y la fase de registro cabe en 70 USD al mes</h1>
+<p class="lead">La migracion de PHP a C# cumplio: responde en la mitad del tiempo, aguanta tres veces mas gente y todo lo que se lanza en vivo llega a 1.000 conectados en menos de un segundo. Lo que queda son tres arreglos cortos que suben el techo del registro y las votaciones.</p>
+<div class="figs">
+<div class="fig r"><b>1.000</b><span>activos por la webapp con el combo de 4 vCPU (PHP: 300)</span></div>
+<div class="fig"><b>&lt; 1 s</b><span>en llegar cualquier cambio del panel a 1.000 conectados</span></div>
+<div class="fig"><b>15,70 USD</b><span>por dia con el combo del evento prendido</span></div>
+<div class="fig"><b>187 USD</b><span>dos meses de registro mas un evento de tres dias</span></div>
+</div>
+</div>
+<div class="chart" aria-label="Comparacion PHP contra C#">
+<h3>PHP en agosto contra C# hoy</h3>
+<p class="small">Personas activas navegando la webapp sin que se caiga</p>
+<div class="row"><label>PHP</label><div class="bar php" style="width:30%">300</div></div>
+<div class="row"><label>C#</label><div class="bar cs" style="width:100%">1.000 (2.000 sin apagones)</div></div>
+<p class="small" style="margin-top:22px">Tiempo de respuesta normal (p50) con 300 personas</p>
+<div class="row"><label>PHP</label><div class="bar php" style="width:100%">300 a 420 ms</div></div>
+<div class="row"><label>C#</label><div class="bar cs" style="width:57%">150 a 240 ms</div></div>
+<p class="small" style="margin-top:22px">Lo que espera la gente si se cae un nodo de la API</p>
+<div class="row"><label>PHP</label><div class="bar php" style="width:100%">8 a 10 s</div></div>
+<div class="row"><label>C#</label><div class="bar cs" style="width:4%;min-width:6.5em">0,2 s</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="capacidad">
+<div class="in">
+<h2>Cuantas personas aguanta cada combo</h2>
+<p class="mute">Medido desde una maquina dentro de la red privada, directo al balanceador, sin pasar por Cloudflare. "Activo" es alguien navegando la webapp, no solo con la pagina abierta.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Personas activas</th><th>Maquinas</th><th>Resultado</th><th>Veredicto</th></tr></thead>
+<tbody>
+<tr><td class="n">300 con 3 apagones</td><td>2 API, 2 web y 2 sockets</td><td>p50 150 a 240 ms, 0 fallos; con una API caida 170 a 190 ms</td><td class="ok">Holgado</td></tr>
+<tr class="hl"><td class="n">1.000 con 3 apagones</td><td>2 API y 2 web de 4 vCPU, 2 sockets</td><td>p50 191 ms; con una web caida, 190 a 280 ms</td><td class="ok">El combo para cotizar</td></tr>
+<tr><td class="n">1.500</td><td>el mismo</td><td>p50 160 a 180 ms; con apagones pide una tercera web</td><td class="ok">Bien, con una web mas si se quieren apagones</td></tr>
+<tr><td class="n">2.000</td><td>el mismo</td><td>funciona, las web al 73 %</td><td class="ok">Techo sin apagones</td></tr>
+<tr><td class="n">3.000</td><td>el mismo</td><td>las web al 87 %, unas 70 pantallas por segundo</td><td class="bad">Se rompe en la webapp</td></tr>
+<tr><td class="n">5.000 directo a la API</td><td>MySQL de 2 vCPU</td><td>p50 del servidor 21 ms (con 1 vCPU la base se saturaba)</td><td class="ok">La API sobra; la base de 2 vCPU es necesaria</td></tr>
+</tbody>
+</table>
+</div>
+<div class="cards">
+<div class="card"><b>Chat</b>100 escribiendo a la vez en una sala de 1.000: el canario responde en 224 ms. Con 300 o 1.000 escribiendo, los mensajes hacen fila, pero la navegacion sigue igual.</div>
+<div class="card"><b>Reconexion</b>2.000 conectados y se apaga un nodo de sockets: los 1.000 afectados vuelven solos en unos 4,5 s.</div>
+<div class="card"><b>Check-in y push</b>El primer escaneo de la puerta tarda 2,8 s; el push de la webapp llega.</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="tiempo-real">
+<div class="in">
+<h2>Todo lo que se lanza en vivo llega a 1.000 conectados en menos de un segundo</h2>
+<p class="mute">1.000 personas conectadas al tiempo real y 100 escribiendo en el chat sin parar mientras el panel y Mission Control lanzaban cada funcion. Tiempo desde la primera hasta la ultima persona que lo recibio.</p>
+<div class="grid2">
+<div class="chart" id="rt"><h3>Cambios del panel</h3></div>
+<div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Funcion</th><th>Llego a</th><th>Comprobado</th></tr></thead>
+<tbody>
+<tr><td>Encuesta: abrir y cerrar</td><td class="n">1.000 de 1.000</td><td>casi todo en menos de 1 s</td></tr>
+<tr><td>Trivia</td><td class="n">1.000 de 1.000</td><td>999 respuestas por ronda</td></tr>
+<tr><td>Ruleta y sorteo</td><td class="n">1.002 con puntos</td><td>el ganador sale entre los 1.001</td></tr>
+<tr><td>Preguntas al speaker</td><td class="n">299 preguntas</td><td>999 votos, exactos</td></tr>
+<tr><td>Calificar la sesion</td><td class="n">999</td><td>todas guardadas</td></tr>
+<tr><td>Fijar y borrar en el chat</td><td class="n">1.000 de 1.000</td><td>en menos de 1 s</td></tr>
+<tr><td>Golden Ticket</td><td class="n">1 persona</td><td>push entregado y premio visible en Desafio</td></tr>
+<tr><td>Baneo</td><td class="n">solo al baneado</td><td>se corta y no entra ni un mensaje mas</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p class="small" style="margin-top:16px">Ademas, al cambiar el nombre y la hora de la sesion, las 1.000 pidieron la agenda despues y todas recibieron el dato nuevo: nada viejo en cache.</p>
+</div>
+</section>
+
+<section class="band alt" id="registro">
+<div class="in">
+<h2>La fase de registro no necesita el combo grande</h2>
+<p class="mute">Semanas antes del evento solo trabajan la landing y el formulario. Medido con 2 web y 2 API de 4 vCPU, subiendo el ritmo hasta que se cae.</p>
+<div class="grid2">
+<div class="chart">
+<h3>Ver la landing</h3>
+<p class="small">Visitas por segundo y tiempo de respuesta (p50)</p>
+<div class="row"><label>50 por s</label><div class="bar cs" style="width:8%;min-width:6em">0,1 s</div></div>
+<div class="row"><label>100 por s</label><div class="bar cs" style="width:12%;min-width:6em">0,26 s</div></div>
+<div class="row"><label>200 por s</label><div class="bar soft" style="width:60%">17 s, lenta</div></div>
+<div class="row"><label>400 por s</label><div class="bar soft" style="width:100%">53 s y 29 % de errores</div></div>
+<p class="small" style="margin-top:14px">Aguanta unas 100 por segundo, 360.000 por hora.</p>
+</div>
+<div class="chart">
+<h3>Registrarse</h3>
+<p class="small">Registros por segundo y cuantos salen bien</p>
+<div class="row"><label>5 por s</label><div class="bar cs" style="width:100%">100 % bien, 0,8 s</div></div>
+<div class="row"><label>10 por s</label><div class="bar cs" style="width:93%">93 % bien</div></div>
+<div class="row"><label>20 por s</label><div class="bar soft" style="width:71%">71 % bien</div></div>
+<div class="row"><label>40 por s</label><div class="bar soft" style="width:31%;min-width:6em">31 % bien</div></div>
+<p class="small" style="margin-top:14px">Aguanta unos 5 por segundo, 18.000 por hora.</p>
+</div>
+</div>
+<div class="cards">
+<div class="card"><span class="tag r">Respuesta</span><b>Basta un droplet de 2 vCPU y la base</b>Haciendo la cuenta por vCPU, un solo droplet con web, API y Workers da unas 20 visitas por segundo (70.000 por hora) o 1 registro por segundo (3.600 por hora). Para inscribir 5.000 personas en semanas, sobra.</div>
+<div class="card"><span class="tag">Riesgo</span><b>Un correo masivo al mismo minuto</b>Si miles abren la landing a la vez, ese droplet se queda corto. Lo cubren dos arreglos cortos: guardar la landing 60 s y sacar el calculo de la contrasena de la transaccion.</div>
+<div class="card"><span class="tag">Sin medir aun</span><b>El droplet solo</b>La cifra sale de lo medido por vCPU, no de un droplet de 2 vCPU con todo adentro. Se confirma en el proximo montaje con el rol "todo".</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="costo">
+<div class="in">
+<h2>Cuanto cuesta: 70 USD al mes en registro y 15,70 USD por dia de evento</h2>
+<p class="mute">Precios de lista de DigitalOcean consultados el 21 de diciembre de 2026. Los droplets se cobran por segundo, con tope mensual. Los datos viven en la base administrada: el combo grande se prende el dia antes con el script de despliegue y se destruye al terminar.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Fase</th><th>Maquinas</th><th>Por hora</th><th>Por dia</th><th>Por mes</th></tr></thead>
+<tbody>
+<tr><td><b>Registro</b></td><td>1 droplet de 2 vCPU con web, API y Workers, MySQL 1 vCPU, Valkey 1 GB, sin respaldo</td><td class="n">0,10 USD</td><td class="n">2,40 USD</td><td class="n">70 USD</td></tr>
+<tr class="hl"><td><b>Evento de 1.000 a 2.000 activos</b></td><td>2 API y 2 web de 4 vCPU, 2 sockets de 2 vCPU, balanceador, MySQL 2 vCPU y Valkey 1 vCPU con respaldo</td><td class="n">0,65 USD</td><td class="n">15,70 USD</td><td class="n">440 USD si queda prendido</td></tr>
+<tr><td><b>1.500 activos con apagones</b></td><td>el de arriba y una web mas</td><td class="n">0,72 USD</td><td class="n">17,40 USD</td><td class="n">—</td></tr>
+</tbody>
+</table>
+</div>
+<div class="grid2" style="margin-top:28px">
+<div class="chart">
+<h3>Del combo del evento, a donde va la plata</h3>
+<p class="small">Por mes, si quedara prendido</p>
+<div class="row"><label>2 API</label><div class="bar soft" style="width:79%">96 USD</div></div>
+<div class="row"><label>2 web</label><div class="bar soft" style="width:79%">96 USD</div></div>
+<div class="row"><label>MySQL y respaldo</label><div class="bar cs" style="width:100%">122 USD</div></div>
+<div class="row"><label>Valkey y respaldo</label><div class="bar soft" style="width:49%">60 USD</div></div>
+<div class="row"><label>2 sockets</label><div class="bar soft" style="width:39%">48 USD</div></div>
+<div class="row"><label>Balanceador</label><div class="bar soft" style="width:15%;min-width:5em">18 USD</div></div>
+</div>
+<div class="chart">
+<h3>Ejemplo: un evento completo</h3>
+<div class="row"><label>2 meses de registro</label><div class="bar soft" style="width:75%">140 USD</div></div>
+<div class="row"><label>3 dias de evento</label><div class="bar cs" style="width:25%;min-width:5em">47 USD</div></div>
+<div class="total"><b>187 USD</b><span class="mute">de DigitalOcean, mas 10 a 30 USD al mes de almacenamiento de fotos, correo y dominio</span></div>
+<p class="small" style="margin-top:14px">Lo cobrado en diciembre, con las dos noches de pruebas: 38,09 USD.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="pendiente">
+<div class="in">
+<h2>Lo que falta arreglar antes de un evento real</h2>
+<p class="mute">Encontrado con carga real. El primero ya quedo arreglado; los demas tienen arreglo propuesto y van con su prueba.</p>
+<div class="cards" id="bugs"></div>
+</div>
+</section>
+
+<section class="band" id="supuestos">
+<div class="in">
+<h2>Supuestos y lo que no se midio</h2>
+<div class="cards">
+<div class="card"><b>Precio del respaldo de las bases</b>DigitalOcean no publica el precio del nodo de respaldo. Se conto al mismo precio que el principal, como en agosto.</div>
+<div class="card"><b>3.000 activos</b>Con 2 web se rompe. Falta medir con mas nodos web para dar la cifra y el costo.</div>
+<div class="card"><b>Droplet unico del registro</b>Sale de la cuenta por vCPU. Se confirma en el proximo montaje.</div>
+<div class="card"><b>Sin Cloudflare en la carga</b>La carga entro directo al balanceador, para medir el servidor y no la red. En la vida real Cloudflare suma su propia cache delante.</div>
+</div>
+<footer style="margin-top:32px">Registros completos de cada prueba en docs/infra/mediciones/montaje-a-2026-12-20 y montaje-a-2026-12-20-noche. Detalle en docs/infra/STACK-PRODUCCION.md, secciones 3.5 a 3.9, y en docs/living/BUG-LOG.md.</footer>
+</div>
+</section>
+
+<script>
+{
+const rt=[["Fases del evento",400,"0,1 a 0,4 s"],["Anuncio",320,"0,32 s"],["Modulo apagado y prendido",210,"0,21 s"],["Color del evento",210,"0,21 s"],["Agenda (2.000 conectados)",140,"0,14 s"],["Nombre y hora de sesion",900,"0,6 a 0,9 s"]];
+document.getElementById('rt').insertAdjacentHTML('beforeend','<p class="small">De la primera a la ultima de las 1.000 personas</p>'+rt.map(([n,ms,t])=>`<div class="row"><label>${n}</label><div class="bar cs" style="width:${Math.max(ms/10,8)}%;min-width:5.5em">${t}</div></div>`).join('')+'<p class="small" style="margin-top:14px">La barra llena equivale a 1 segundo.</p>');
+const bugs=[
+["Arreglado","g","Balanceador que cortaba rafagas","Con 2.500 pedidos nuevos a la vez, cerca de un 30 % se cortaba. Arreglado en el montaje y en la configuracion del repo."],
+["Alta","r","Votos de encuesta con 1.000 a la vez","503 de cada 1.000 votos simultaneos fallaban por bloqueos en la base."],
+["Alta","r","Registro lento por la contrasena","0,8 s de procesador por registro, y con la transaccion abierta. Es el techo del registro."],
+["Media","","Landing que se arma en cada visita","Guardarla 60 s la deja casi gratis."],
+["Media","","Aprobar posts en bloque","500 posts tardan 102 s y se publican de a uno."],
+["Media","","Pantallas abiertas que no se repintan","La de la sesion y el color del evento reciben el aviso, pero no cambian hasta navegar."],
+["Baja","","Parpadeo en Mission Control","La tarjeta de la encuesta parpadea con cada voto."]];
+document.getElementById('bugs').innerHTML=bugs.map(([s,c,t,d])=>`<div class="card"><span class="tag ${c}">${s}</span><b>${t}</b>${d}</div>`).join('');
+}
+</script>
+</body>
+</html>
