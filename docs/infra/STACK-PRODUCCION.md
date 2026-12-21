@@ -347,6 +347,45 @@ ranking: BUG-667, la tarjeta parpadea).
 | Banear a alguien que escribe | solo a esa persona | — | su conexion se corta, 0 mensajes despues |
 | Color principal del evento | 999/1.000 (la baneada no) | 0,21 s | la API da el color nuevo; la pagina abierta no cambia hasta navegar (BUG-669) |
 
+### 3.9 Lo que queda claro tras las dos noches: capacidad, fase de registro y costo (2026-12-21) — MEDIDO
+
+**Tiempo real con 1.000 conectados y 100 escribiendo:** todo lo que lanza el panel o Mission Control llega a todos en menos de 1 s:
+encuestas, juegos, preguntas, fijar y borrar en el chat, cambiar nombre u hora de una sesion, anuncios, modulos, marca, fases del evento
+(registro, publicado, terminado, en vivo: 999/1.000 en 0,1-0,4 s), baneo (solo al baneado) y Golden Ticket (push entregado y premio en
+Desafio). Social: 500 posts a la vez en 2,4 s, 500 comentarios a un post sin perder ninguno; aprobar 500 en bloque tarda 102 s (BUG-670).
+
+**Fase de registro (la landing y el formulario), con 2 web y 2 API de 4 vCPU:**
+
+| Que | Aguanta | Se cae en | Por que |
+|---|---|---|---|
+| Ver la landing | ~100 por s (p50 0,26 s) = ~360.000 por hora | 200 por s lenta, 400 por s 502 | la pagina se arma en cada visita (BUG-673) |
+| Registrarse | ~5 por s (p50 0,8 s) = ~18.000 por hora | 10 por s al 100% de CPU, 20 por s 30% de error | ~0,8 s de CPU por registro en la contraseña (BUG-672) |
+
+Por vCPU: ~12 visitas a la landing por s o ~0,6 registros por s. **Un solo droplet de 2 vCPU con web, API y Workers** da, por cuenta, unas
+20 visitas por s (~70.000 por hora) o ~1 registro por s (~3.600 por hora): alcanza para la fase de registro de un evento de 5.000
+(se inscriben en semanas, no en una hora). Riesgo: un correo masivo que mande miles a la landing en el mismo minuto. Con BUG-672 y
+BUG-673 arreglados (clave fuera de la transaccion y en cola, landing guardada 60 s) el mismo droplet aguanta muchas veces mas. Cuenta
+por vCPU, no medida en un droplet solo: se confirma en el proximo montaje con `ROL=todo`.
+
+**Lo que necesita cada fase** (precios de lista de DigitalOcean consultados el 2026-12-21; el standby al mismo precio que el primario,
+como en agosto, porque la pagina no lo publica):
+
+| Fase | Maquinas | Por hora | Por dia | Por mes |
+|---|---|---|---|---|
+| Registro (semanas antes) | 1 droplet `s-2vcpu-4gb` (web, API, Workers) + MySQL 1 vCPU/2 GB + Valkey 1 GB, sin standby | ~0,10 USD | ~2,40 USD | **~70 USD** |
+| Evento de 1.000 activos (el combo de esta noche) | 2 API y 2 web `s-4vcpu-8gb`, 2 sockets `s-2vcpu-4gb`, balanceador `s-2vcpu-2gb`, MySQL 2 vCPU/4 GB y Valkey 1 vCPU/2 GB, ambos con standby | ~0,65 USD | **~15,70 USD** | ~470 USD si queda prendido |
+| 1.500 activos con apagones | el de arriba + 1 web | ~0,72 USD | ~17,40 USD | — |
+| 2.000 activos sin apagones | el de 1.000 (web al 73%) | ~0,65 USD | ~15,70 USD | — |
+| 3.000 activos | rompe en la webapp: hace falta medir con mas web | — | — | — |
+
+Ejemplo: un evento de 3 dias con 2 meses de registro = 2 x 70 + 3 x 15,70 = **~187 USD** de DigitalOcean, mas R2, Resend y el dominio
+(~10-30 USD al mes). El combo grande se prende el dia antes desde `deploy.sh` (~1 h) y se destruye al terminar: los datos viven en la
+base administrada, que se agranda para el evento y se achica despues.
+
+**Contra PHP (agosto):** el mismo tamaño de combo pasa de **300 a 1.000 activos** por la webapp con la mitad de tiempo de respuesta
+(p50 150-240 ms contra 300-420), con una API caida pasa de 8-10 s a 170-190 ms, y el tiempo real llega a 1.000-2.000 en menos de 1 s.
+Lo cobrado en DigitalOcean en diciembre, con las dos noches: 38,09 USD a las 3:30 UTC del 21.
+
 ## 4. NIVEL 2 — hasta ~1.000 activas — DERIVADO
 
 Misma arquitectura; se engorda la API (es lo que escala) y la BD.

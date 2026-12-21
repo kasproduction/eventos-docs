@@ -5,6 +5,22 @@
 
 ## 2026-12-20 — Montaje A en DigitalOcean (sesion 87)
 
+### BUG-673: La landing del evento se arma en cada visita: 2 web de 4 vCPU aguantan ~100 por segundo (ABIERTO)
+- **Severidad propuesta:** MEDIA (techo de la fase de registro si un correo masivo manda a todos a la vez)
+- **Que pasa:** `/es/e/{slug}` 50/s p50 106 ms; 100/s p50 261 ms con las web al 97%; 200/s p50 17 s; 400/s 29% en 502. La API casi
+  no trabaja (7-11%): el costo es el render de Next, igual para todos.
+- **Arreglo propuesto:** guardar la pagina 60 s (ISR o cache de Cloudflare para el HTML de la landing), como ya hace la API con sus datos.
+
+### BUG-672: El registro de la landing gasta ~0,8 s de procesador por persona y lo hace con la transaccion abierta (ABIERTO)
+- **Severidad propuesta:** ALTA (es el techo de la fase de registro)
+- **Que pasa:** `RegistroDelAsistente.CrearAsync` calcula `ClaveDeLaravel.Crear` (argon2id 64 MB, t=4) de una contrasena al azar
+  DESPUES de `BeginTransactionAsync`. Con 2 API de 4 vCPU: 5 registros/s = 150/150 en 0,8 s; 10/s = CPU al 100% y 7% de 500;
+  20/s y 40/s se caen ("All pooled connections are in use", Redis de Hangfire con timeout). 500 a la vez: 143 bien y 357 en 500.
+  Medido: ~0,8 s de CPU por registro (el comentario del codigo dice 340 ms; la libreria administrada es mas lenta que la nativa de PHP).
+- **Arreglo propuesto:** calcular la clave antes de abrir la transaccion; un tope de cuantas a la vez (cola, no error); y
+  medir la libreria nativa (libsodium) que da el mismo formato `$argon2id$`. Con eso, el techo sube y una rafaga espera en vez de fallar.
+- **Registro:** `docs/infra/mediciones/montaje-a-2026-12-20-noche/registro.log` y `registro-cpu.log`.
+
 ### BUG-671: El balanceador descartaba conexiones nuevas en rafagas: la fila de nginx es 511 (RESUELTO en el montaje y en lb-nginx.conf)
 - **Severidad propuesta:** ALTA (con 2.500 pedidos nuevos a la vez, ~30% cortados con ECONNRESET; `TcpExtListenOverflows` 18.261)
 - **Arreglo:** `listen 443 ssl http2 backlog=65535;` en el primer `server` del puerto. Despues: 2.500 a la vez, 2.500 en 200 (desde 5
