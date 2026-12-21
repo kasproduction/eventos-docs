@@ -26,7 +26,8 @@ Se reusa (listo; comprobar el dia del montaje que sigue vivo):
       `api.`, `app.` y `socket.` **ya existen** y apuntan a los droplets de agosto, que ya no son nuestros: el token de Cloudflare los
       **cambia** (no los crea) a la IP del balanceador nuevo. Comprobar: `nslookup -type=NS killjoy.pro 1.1.1.1`.
 - [x] **Resend con el dominio verificado.** Visto el 2026-12-20: el registro DKIM (`resend._domainkey`) y el MX de `send.killjoy.pro`
-      siguen publicados. Falta la llave de API (no esta en el PC ni en el MSI): **la del gestor de claves si esta**; si no, una nueva en
+      siguen publicados. La llave de API: **comprobada el 2026-12-20** (en `.eventos-cloudflare.env` como `RESEND`; `killjoy.pro` dice `verified`). Es de acceso
+      completo (ve tambien el dominio de Masterlub): para un servidor que dure mas que un dia, una nueva de solo envio. Antes: si no, una nueva en
       Resend, API Keys (1 minuto, "Sending access" solo para `killjoy.pro`). Comprobar sin mostrarla, con la llave en un archivo de una linea:
       `curl -s -H "Authorization: Bearer $(cat ~/resend.key)" https://api.resend.com/domains | grep -o '"name":"killjoy.pro","status":"[a-z]*"'`
       (debe decir `verified`).
@@ -51,7 +52,8 @@ Falta crear o renovar (solo Kamilo):
       Kamilo lo pega en `! doctl auth init`, nunca en el chat. Comprobar: `doctl account get` responde. **Viejos para borrar:** los dos
       contextos de `doctl` de este PC (`default` y `web-evento`) tienen tokens que DigitalOcean ya rechaza (401, visto el 2026-12-20):
       `doctl auth remove --context web-evento`; y en el panel (API, Tokens) borrar los tokens de agosto que sigan listados.
-- [ ] **El token temporal de Cloudflare:** My Profile, API Tokens, Custom token, con **Zone, DNS, Edit** y **Zone, Zone, Read**,
+- [x] **El token temporal de Cloudflare** (creado el 2026-12-20: `montaje-eventos-dns`, vence el 27 de diciembre; comprobado `active`, ve la
+      zona y los registros `api.`, `app.` y `socket.`; en `C:\Users\Kasproduction\.eventos-cloudflare.env`, fuera de los repos). Lo que se pidio: My Profile, API Tokens, Custom token, con **Zone, DNS, Edit** y **Zone, Zone, Read**,
       Zone Resources solo `killjoy.pro`, que venza el dia despues del montaje (y si se puede, filtrado a la IP del PC). Va en
       `$HOME\.eventos-cloudflare.env` como `CLOUDFLARE_API_TOKEN=...`. Comprobar sin mostrarlo:
       `curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | grep -o '"status":"[a-z]*"'`
