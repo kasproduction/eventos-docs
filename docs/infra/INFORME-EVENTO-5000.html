@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evento de 5.000 personas</title>
+<meta name="claude:search" content="Informe de preparacion para un evento de 5.000 personas en EventOS: que esta medido, que falta probar antes de montarlo, el combo de servidores recomendado y su costo. Pagina oscura con listas por prioridad y tablas, tipo checklist de salida o plan de capacidad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;700&family=Urbanist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0b;--bg2:#141416;--line:#26262a;--ink:#f4f4f5;--mute:#a1a1aa;--red:#ff2b2b;--red2:#ff2b2b33;--php:#52525b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Urbanist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2);border-block:1px solid var(--line)}
+h1,h2,h3{font-family:"Plus Jakarta Sans",sans-serif;line-height:1.05;margin:0}
+h1{font-weight:300;font-size:clamp(34px,5vw,56px);max-width:18ch}
+h2{font-weight:500;font-size:clamp(26px,3.2vw,38px);margin-bottom:12px;max-width:26ch}
+h3{font-weight:500;font-size:20px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:70ch}
+.mute{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--red);outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:28px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;color:var(--mute);margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin-top:28px}
+.fig b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-weight:700;font-size:clamp(30px,4vw,44px);line-height:1}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.r b{color:var(--red)}
+.chart{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.chart h3{margin-bottom:18px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}
+.row label{font-size:14px;color:var(--mute)}
+.bar{height:30px;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.bar.php{background:var(--php)}
+.bar.cs{background:var(--red)}
+.bar.soft{background:var(--red2);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.n{white-space:nowrap;font-weight:600}
+tr.hl td{background:#ff2b2b14}
+.ok{color:#f4f4f5}.bad{color:var(--red);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:12px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card b{display:block;margin-bottom:4px}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-bottom:8px}
+.tag.r{border-color:var(--red);color:var(--red)}
+.tag.g{border-color:#3f3f46;color:var(--ink)}
+.total{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.total b{font-family:"Plus Jakarta Sans",sans-serif;font-size:clamp(34px,5vw,52px);font-weight:700;color:var(--red);line-height:1}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.row{grid-template-columns:7em minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+<div class="in">
+<nav class="scroll" aria-label="Secciones"><a href="#respuesta">La respuesta</a><a href="#medido">Medido</a><a href="#falta">Lo que falta probar</a><a href="#combo">Combo y costo</a><a href="#ahora">Que probar hoy</a></nav>
+<div class="hero">
+<div>
+<p class="small">Preparacion de EventOS para un evento grande, 21 de diciembre de 2026</p>
+<h1 id="respuesta">Un evento de 5.000 se puede hacer, pero tres cosas no estan medidas y pueden tumbarlo</h1>
+<p class="lead">La API, la base y el tiempo real aguantan lo que se midio. Lo que nunca se probo es la webapp con 5.000 personas a la vez, el ingreso de la manana con correo de verdad para miles y todo pasando por Cloudflare. Esas tres se pueden medir hoy, con el montaje prendido, por menos de 1 USD.</p>
+<div class="figs">
+<div class="fig r"><b>2.000</b><span>activos por la webapp, lo maximo medido (3.000 rompe con 2 web)</span></div>
+<div class="fig"><b>5.000</b><span>directo a la API, como la app: p50 21 ms en el servidor</span></div>
+<div class="fig"><b>2.000</b><span>conectados al tiempo real a la vez, lo maximo medido</span></div>
+<div class="fig"><b>25 USD</b><span>por dia, el combo estimado para 5.000</span></div>
+</div>
+</div>
+<div class="chart">
+<h3>Cuanto de 5.000 esta medido, por pieza</h3>
+<p class="small">La barra llena son 5.000 personas</p>
+<div id="cob"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="medido">
+<div class="in">
+<h2>5.000 inscritos no son 5.000 navegando a la vez, y la app pesa menos que la webapp</h2>
+<p class="mute">Lo que define el combo es cuantos usan la webapp al mismo tiempo. La app pide datos a la API, que ya aguanto 5.000; la webapp arma cada pantalla en sus nodos web, que con 2 nodos llegan a 2.000.</p>
+<div class="cards" id="med"></div>
+</div>
+</section>
+
+<section class="band" id="falta">
+<div class="in">
+<h2>Lo que falta probar, en orden de riesgo</h2>
+<p class="mute">Sin contar los bugs ya anotados. Las primeras cinco pueden tumbar un evento de 5.000; las demas lo afectan pero no lo tumban.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Riesgo</th><th>Que falta</th><th>Por que importa</th><th>Se puede hoy</th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="combo">
+<div class="in">
+<h2>El combo para 5.000 cuesta unos 25 USD por dia</h2>
+<p class="mute">Estimado desde lo medido, no medido con 5.000 en la webapp. Supone hasta 5.000 activos con margen para que se caiga un nodo. Si la mayoria usa la app, sobran nodos web.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Pieza</th><th>Para 1.000 (medido)</th><th>Para 5.000 (estimado)</th><th>Por que</th></tr></thead>
+<tbody>
+<tr><td>Web</td><td>2 de 4 vCPU</td><td class="n">6 de 4 vCPU</td><td>2 nodos llegan a 2.000; con 6, 5.000 y uno caido</td></tr>
+<tr><td>API</td><td>2 de 4 vCPU</td><td class="n">2 de 4 vCPU</td><td>ya aguanto 5.000 a p50 21 ms</td></tr>
+<tr><td>Tiempo real</td><td>2 de 2 vCPU</td><td class="n">2 de 4 vCPU</td><td>2.000 medidos al 46 %; el chat masivo los llena</td></tr>
+<tr><td>Balanceador</td><td>1 de 2 vCPU</td><td class="n">1 de 2 vCPU</td><td>2.500 conexiones nuevas de golpe sin problema</td></tr>
+<tr><td>MySQL</td><td>2 vCPU con respaldo</td><td class="n">2 vCPU con respaldo</td><td>medida con 5.000</td></tr>
+<tr><td>Valkey</td><td>1 vCPU con respaldo</td><td class="n">1 vCPU con respaldo</td><td>se paso de tiempo con 500 registros de golpe: vigilar</td></tr>
+</tbody>
+</table>
+</div>
+<div class="total"><b>~1 USD por hora</b><span class="mute">unos 25 USD por dia de evento, 75 USD por tres dias, mas el registro de las semanas antes (70 USD al mes)</span></div>
+</div>
+</section>
+
+<section class="band" id="ahora">
+<div class="in">
+<h2>Si se miden hoy las cuatro primeras, no hace falta volver a montar antes del evento</h2>
+<p class="mute">El montaje sigue prendido. Agregar cuatro nodos web cuesta unos 0,30 USD por hora. Lo demas se cubre sin montar: con el equipo del evento, en local o el dia antes.</p>
+<div class="grid2">
+<div class="chart">
+<h3>Hoy, con el montaje prendido</h3>
+<div id="hoy"></div>
+</div>
+<div class="chart">
+<h3>Sin montar otra vez</h3>
+<div id="luego"></div>
+</div>
+</div>
+<footer style="margin-top:32px">Detalle de cada medicion en docs/infra/STACK-PRODUCCION.md, secciones 3.5 a 3.9, y el primer informe en INFORME-MONTAJE-A.html.</footer>
+</div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cob=[["API (la app)",5000],["Base MySQL",5000],["Balanceador",2500],["Tiempo real",2000],["Webapp",2000],["Ingreso con correo",0]];
+document.getElementById('cob').innerHTML=cob.map(([n,v])=>`<div class="row"><label>${esc(n)}</label><div class="bar ${v>=5000?'cs':'soft'}" style="width:${Math.max(v/50,1)}%;min-width:4.5em">${v?v.toLocaleString('es-CO'):'sin medir'}</div></div>`).join('');
+const med=[["La API y la base","5.000 navegando por la API durante 10 min: 104.446 pantallas, p50 21 ms, ninguna de mas de 2 s, con MySQL de 2 vCPU."],["La webapp","1.000 con apagones, 1.500 y 2.000 bien; 3.000 rompe con 2 nodos web de 4 vCPU."],["El tiempo real","2.000 conectados: la agenda nueva les llega en 0,14 s; si se cae un nodo, vuelven solos en 4,5 s. Con 1.000, todo el panel y Mission Control en menos de 1 s."],["Registro y landing","100 visitas por segundo y 5 registros por segundo con el combo de 1.000."]];
+document.getElementById('med').innerHTML=med.map(([t,d])=>`<div class="card"><b>${esc(t)}</b>${esc(d)}</div>`).join('');
+const tb=[
+["Alto","5.000 por la webapp a la vez","Lo maximo medido son 2.000. Si la mayoria entra por la webapp y no por la app, es el primer techo.","Si: sumar 4 nodos web y medir 3.000, 4.000 y 5.000"],
+["Alto","5.000 conectados al tiempo real","Medido con 2.000. Cada persona con la app o la webapp abierta es una conexion permanente.","Si: la maquina de carga abre 5.000"],
+["Alto","El ingreso de la manana","En las pruebas las sesiones venian sembradas. Nunca se midio a miles pidiendo su enlace o codigo por correo a la vez, ni cuantos correos por segundo deja mandar Resend con el plan actual.","En parte: medir la API con el correo desviado; el ritmo de Resend se consulta en su plan"],
+["Alto","Mucha gente detras de la misma red","El Wi-Fi del lugar suele salir a internet por una sola IP. Los limites por red (600 enlaces y 600 registros por hora) podrian frenar a todo un auditorio.","Si: todas las pruebas ya salen de una IP; medir el ingreso desde una sola red"],
+["Alto","Todo pasando por Cloudflare","La carga entro directo al balanceador. Nunca se probo el tiempo real ni miles de pedidos a traves de Cloudflare, ni si su proteccion contra bots marca la IP del lugar.","Si, con una carga moderada a traves de Cloudflare"],
+["Medio","Push a 5.000","Se probo un push a una persona. Un aviso a todo el evento son 5.000 envios por la cola.","Si, con suscripciones de prueba"],
+["Medio","Un dia entero prendido","Las pruebas duraron 10 a 30 minutos. Un evento son 8 a 10 horas: memoria, disco con registros y la cola de trabajos.","No en esta noche; se vigila el dia del evento"],
+["Medio","Que falle la base o Valkey","Se apagaron nodos de la API, web y tiempo real. No se probo que la base administrada pase a su respaldo en pleno evento.","No: DigitalOcean lo hace solo; se ensaya en un montaje corto"],
+["Medio","La puerta con varios escaneres","Se midio el primer escaneo (2,8 s). No 5.000 entrando por varias puertas en una hora.","Si, con la maquina de carga"],
+["Medio","La app en iPhone","La app se probo solo en Android. En iPhone nunca.","No: se prueba con el telefono, sin montaje"],
+["Bajo","Pantallas del lugar","Display de sala, Event Pulse y kiosko con el evento cargado.","Si, abriendolas mientras corre la carga"],
+["Bajo","Correo masivo de recordatorio","Mandar a 5.000 por Resend antes del evento.","No hace falta montaje: depende de Resend"]];
+document.getElementById('tb').innerHTML=tb.map(([r,q,p,h])=>`<tr${r==='Alto'?' class="hl"':''}><td class="n${r==='Alto'?' bad':''}">${esc(r)}</td><td><b>${esc(q)}</b></td><td>${esc(p)}</td><td>${esc(h)}</td></tr>`).join('');
+const hoy=["5.000 por la webapp con 6 nodos web","5.000 conectados al tiempo real","El ingreso: miles pidiendo enlace, con el correo desviado","Todo desde una sola red, como el Wi-Fi del lugar","Una carga moderada a traves de Cloudflare"];
+const luego=["La app en iPhone, con el telefono","El ritmo de Resend, en su plan","Un dia entero: se vigila en el evento","Que la base pase a su respaldo: en un montaje corto, solo si se pide"];
+const li=a=>a.map(t=>`<div class="row" style="grid-template-columns:1fr"><div class="bar soft" style="width:100%;white-space:normal;height:auto;padding:10px 12px">${esc(t)}</div></div>`).join('');
+document.getElementById('hoy').innerHTML=li(hoy);document.getElementById('luego').innerHTML=li(luego);
+}
+</script>
+</body>
+</html>
