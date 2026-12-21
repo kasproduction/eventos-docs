@@ -311,11 +311,11 @@ Montado otra vez con el `deploy.sh` que ya trae los seis arreglos (salio a la pr
 | Hasta | Combo | Caida de un nodo |
 |---|---|---|
 | **1.000** | 2 API 4 vCPU · **2 web 4 vCPU** · 2 sockets 2 vCPU · **MySQL 2 vCPU** con standby · Valkey 1 vCPU | **medida, no se nota** |
-| 1.500 | el mismo | probable (web al ~53%); medir |
+| 1.500 | el mismo + **un tercer web** | **medida: con 2 web, no** (p50 12-19 s con uno caido) |
 | 2.000 | el mismo + un tercer web | sin el tercero, no |
 | chat de mas de ~50 msg/s en una sala de 1.000 | sockets mas grandes o mas nodos de sockets | — |
 
-El primer medio minuto (todos entrando a la vez, en frio) sigue lento en todas las corridas (p50 6-9 s): a revisar.
+**1.500 con los tres apagones (web 4 vCPU):** API caida no se nota; **web-1 caida, p50 12-19 s** durante ~3 min (web-2 sola al 98%): para 1.500 con margen hacen falta **3 nodos web**. **El primer medio minuto lento era el script:** repartiendo la primera pantalla en 60 s en vez de 20, 1.000 personas dan p50 150 ms y p95 246 ms desde el inicio. **Check-in en la puerta:** ingreso registrado, segundo escaneo `QR_ALREADY_USED` (el primero tardo 2,8 s: revisar); el staff de puerta (`staff_checkin`) solo escanea en salas asignadas. **Push de la webapp:** de la push programada a la notificacion en el navegador en menos de 1 minuto. **Navegando como asistente** durante las pruebas: todas las pantallas en 0,2-0,5 s salvo con un web caido y 1.500 personas.
 
 ## 4. NIVEL 2 — hasta ~1.000 activas — DERIVADO
 
