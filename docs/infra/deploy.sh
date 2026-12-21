@@ -11,6 +11,7 @@
 #   ssh root@IP "DOMINIO=midominio.com ROL=api bash /root/deploy.sh"      # Nivel 1, un rol por maquina
 #   ssh root@IP "DOMINIO=midominio.com ROL=web bash /root/deploy.sh"
 #   ssh root@IP "DOMINIO=midominio.com ROL=sockets bash /root/deploy.sh"
+#   ssh root@IP "DOMINIO=midominio.com ROL=lb bash /root/deploy.sh"       # el balanceador (BUG-658); pide /root/lb-nginx.conf
 #
 # Variables (todas opcionales salvo DOMINIO):
 #   DOMINIO           midominio.com          (obligatorio)
@@ -48,12 +49,13 @@ API="api.$DOMINIO"
 APP="app.$DOMINIO"
 SOCKET="socket.$DOMINIO"
 
-case "$ROL" in todo|api|web|sockets) ;; *) echo "ROL invalido: $ROL (todo|api|web|sockets)"; exit 1;; esac
+case "$ROL" in todo|api|web|sockets|lb) ;; *) echo "ROL invalido: $ROL (todo|api|web|sockets|lb)"; exit 1;; esac
 # `es api,sockets` → verdadero si ROL es uno de esos
 es() { case ",$1," in *",$ROL,"*) return 0;; *) return 1;; esac; }
 
 if [ "$ROL" != todo ]; then
-  for f in origin.pem origin.key do-ca.crt; do
+  REQ="origin.pem origin.key do-ca.crt"; [ "$ROL" = lb ] && REQ="origin.pem origin.key lb-nginx.conf"
+  for f in $REQ; do
     [ -f /root/$f ] || { echo "Falta /root/$f (ver cabecera del script)"; exit 1; }
   done
 fi
@@ -90,7 +92,9 @@ else
   # El nodo web recibe la invalidacion del marco desde los nodos API por la red privada.
   es web && ufw allow from 10.0.0.0/8 to any port 3000 proto tcp >/dev/null
   # nginx registra la IP real del visitante, no la del borde de Cloudflare.
-  { for r in $CF_RANGES; do echo "set_real_ip_from $r;"; done; echo "real_ip_header CF-Connecting-IP;"; } > /root/cloudflare-realip.conf
+  # BUG-652 (montaje A): con el balanceador en medio el pedido llega desde la red privada; sin confiar en ella todos los visitantes
+  # serian la IP del balanceador y los limites por IP serian de todos juntos.
+  { for r in $CF_RANGES; do echo "set_real_ip_from $r;"; done; echo "set_real_ip_from 10.0.0.0/8;"; echo "real_ip_header CF-Connecting-IP;"; } > /root/cloudflare-realip.conf
 fi
 ufw --force enable >/dev/null
 
@@ -259,6 +263,12 @@ server {
 }
 EOF
 
+# BUG-658 (montaje A): el balanceador con los mismos limites que los nodos (el Nginx de fabrica trae 768 conexiones por proceso y
+# con 2.000 personas fallaron 1.250 conexiones). Su configuracion es lb-nginx.conf con las IPs privadas de los nodos.
+if [ "$ROL" = lb ]; then
+  rm -f /etc/nginx/sites-available/$API /etc/nginx/sites-available/$APP /etc/nginx/sites-available/$SOCKET /etc/nginx/conf.d/cloudflare-realip.conf
+  cp /root/lb-nginx.conf /etc/nginx/conf.d/eventos-lb.conf
+fi
 rm -f /etc/nginx/sites-enabled/default
 for s in "$API" "$APP" "$SOCKET"; do
   [ -f /etc/nginx/sites-available/$s ] && ln -sf /etc/nginx/sites-available/$s /etc/nginx/sites-enabled/$s
@@ -352,7 +362,9 @@ En el servidor (api, sockets y todo):
 
   /etc/eventos/csharp.env (600) con las variables de la lista de despliegue (tabla en docs/contratos/variables.md). Las que
   cuestan una hora si faltan:
-    ConnectionStrings__MySql      ...;SslMode=VerifyCA;SslCa=/etc/ssl/eventos/do-ca.crt con la base administrada
+    ConnectionStrings__MySql      ...;SslMode=VerifyCA;SslCa=/etc/ssl/eventos/do-ca.crt;Maximum Pool Size=N;Connection Reset=false
+                                  BUG-659: la suma de N de todos los procesos (Api en cada nodo api y sockets, y los dos Workers
+                                  en sockets) debajo de max_connections de la base (151 en 1 vCPU / 2 GB): 30 en api, 12 en sockets
                                   (VerifyFull fallo en el ensayo de roles: revisarlo con la CA real antes de usarlo)
     ConnectionStrings__Redis      <host privado>:25061,ssl=true,user=default,password=...,abortConnect=false (administrado)
     App__Key, App__QrSecret       nuevos (openssl rand); App__Key es base64:... como la de Laravel
@@ -390,9 +402,13 @@ En el servidor (api, sockets y todo):
 
 En los nodos web y el todo, la webapp:
 
+  .env.production con NEXT_PUBLIC_DEFAULT_EVENT_SLUG=<slug del evento> (BUG-654: sin ella busca el evento del demo)
+  COMPILAR UNA SOLA VEZ (en el primer nodo web) y copiar .next a los demas (BUG-653: cada compilacion nombra sus archivos
+  distinto y detras del balanceador la pagina pide archivos que solo tiene el otro nodo; mismo .next/BUILD_ID en todos):
   cd /var/www/web && CI=true pnpm install --frozen-lockfile       # CI=true: por ssh pnpm no se detiene (ensayo 2026-12-18)
-  NODE_OPTIONS="--max-old-space-size=3072" pnpm build
-  pm2 start "pnpm start" --name eventos-web --time && pm2 save && pm2 startup systemd -u root --hp /root
+  NODE_OPTIONS="--max-old-space-size=3072" pnpm build              # solo en el primer nodo web
+  # BUG-661: un proceso por nucleo (con "pnpm start" la webapp usaba 1 de 2 nucleos: 1.000 personas a 3,5 s)
+  pm2 start node_modules/next/dist/bin/next --name eventos-web -i max --time -- start -p 3000 && pm2 save && pm2 startup systemd -u root --hp /root
   # pm2 startup es lo que hace que vuelva sola si el nodo se reinicia (ensayo de roles 2026-12-19)
 
 Credenciales generadas (solo todo): /root/CREDENCIALES.txt
