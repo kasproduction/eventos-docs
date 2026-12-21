@@ -1,0 +1,2 @@
+Maximum Pool Size=30
+Servicios__Turnstile__Secreto=(llave de prueba de Cloudflare, solo para el montaje)

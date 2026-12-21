@@ -1,0 +1,7 @@
+[
+{"nombre":"Encuesta nueva","evento":"poll:new","desde_ms":1797846781373,"respuesta":"5"},
+{"nombre":"Encuesta cerrada","evento":"poll:closed","desde_ms":1797846838194,"respuesta":"200"},
+{"nombre":"Pregunta de trivia","evento":"game:question","desde_ms":1797846913340,"respuesta":"502"},
+{"nombre":"Resultado de la trivia","evento":"game:round-result","desde_ms":1797846945978,"respuesta":"502"},
+{"nombre":"Anuncio con nodos caidos","evento":"data:invalidate announcements","desde_ms":1797847174991,"respuesta":"200"}
+]

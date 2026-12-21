@@ -4,3 +4,8 @@ design/system/gsap-skills/
 
 # Plantillas de terceros compradas (ThemeForest): referencia local, con licencia, no van al repo
 New folder/
+# Datos crudos de las baterias de aceptacion: viven fuera del repo (C:\Users\Kasproduction\eventos-mediciones-crudas\)
+docs/infra/mediciones/aceptacion-5000-*/**/t-*.jsonl
+docs/infra/mediciones/aceptacion-5000-*/**/t-*.log
+docs/infra/mediciones/aceptacion-5000-*/**/cpu-*.log
+docs/infra/mediciones/aceptacion-5000-*/**/enviados.jsonl

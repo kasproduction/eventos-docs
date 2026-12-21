@@ -1,0 +1,6 @@
+[{"nombre":"ya en marcha (sin apagones)","desde_ms":1797850993473,"hasta_ms":1797851173537},
+ {"nombre":"minuto con web-1 apagado","desde_ms":1797851173537,"hasta_ms":1797851233537},
+ {"nombre":"entre apagones","desde_ms":1797851293537,"hasta_ms":1797851362673},
+ {"nombre":"minuto con api-1 apagada","desde_ms":1797851362673,"hasta_ms":1797851422673},
+ {"nombre":"final","desde_ms":1797851482673,"hasta_ms":1797851547414},
+ {"nombre":"primer minuto (entrada, no cuenta)","desde_ms":1797850933473,"hasta_ms":1797850993473}]

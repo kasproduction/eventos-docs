@@ -1,0 +1,1 @@
+[{"ventana": "25 msg/s", "mensajes_vistos": 5517, "p50": 1969, "p95": 35998, "max": 50168}, {"ventana": "50 msg/s", "mensajes_vistos": 10589, "p50": 22514, "p95": 72275, "max": 106835}, {"ventana": "100 msg/s", "mensajes_vistos": 18820, "p50": 134254, "p95": 208619, "max": 221778}, {"ventana": "200 msg/s", "mensajes_vistos": 1438, "p50": 201033, "p95": 216440, "max": 217792}]

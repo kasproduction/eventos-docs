@@ -1,0 +1,8 @@
+encuesta|{"pedidos": 5000, "aceptados": 1760, "codigos": {"403": 1, "500": 267, "200": 1760, "502": 2971, "red": 1}, "p50": 446, "p95": 8766}|1761
+encuesta a la vez (dato)|{"pedidos": 5000, "aceptados": 2700, "codigos": {"500": 363, "502": 1925, "200": 2700, "504": 1, "red": 10, "403": 1}, "p50": 8446, "p95": 20344}|2702
+trivia|{"pedidos": 5000, "aceptados": 4929, "codigos": {"502": 70, "200": 4929, "403": 1}, "p50": 1944, "p95": 3077}|4929
+trivia a la vez (dato)|{"pedidos": 5000, "aceptados": 4964, "codigos": {"200": 4964, "403": 2, "502": 32, "504": 2}, "p50": 12517, "p95": 16057}|4964
+votar una pregunta|{"pedidos": 5000, "aceptados": 3507, "codigos": {"502": 1492, "200": 3507, "403": 1}, "p50": 1114, "p95": 3861}|3507
+votar una pregunta a la vez (dato)|{"pedidos": 5000, "aceptados": 2771, "codigos": {"200": 2771, "502": 2222, "403": 2, "red": 5}, "p50": 7545, "p95": 11433}|2772
+calificar|{"pedidos": 5000, "aceptados": 2509, "codigos": {"502": 734, "201": 2509, "red": 1755, "403": 1, "500": 1}, "p50": 19413, "p95": 30002}|2509
+calificar a la vez (dato)|{"pedidos": 5000, "aceptados": 2509, "codigos": {"502": 734, "201": 2509, "red": 1755, "403": 1, "500": 1}, "p50": 19413, "p95": 30002}|

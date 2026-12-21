@@ -1,0 +1,9 @@
+Redis__BaseSocket=2
+Servicios__Socket__Url=https://socket.killjoy.pro
+Servicios__Webapp__UrlsInternas=http://10.116.0.16:3000,http://10.116.0.17:3000
+Correo__Host=127.0.0.1
+Correo__Puerto=2599
+Correo__Seguridad=none
+Correo__EnviosPorSegundo=50
+Maximum Pool Size=12
+10.116.0.21 push-prueba.killjoy.pro

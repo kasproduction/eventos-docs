@@ -1,0 +1,13 @@
+[
+{"nombre":"Cambio de la sesion (agenda)","evento":"data:sync session","desde_ms":1797840672672,"respuesta":""}
+,
+{"nombre":"Anuncio","evento":"data:invalidate announcements","desde_ms":1797840689546,"respuesta":""}
+,
+{"nombre":"Encuesta nueva","evento":"poll:new","desde_ms":1797840705973,"respuesta":""}
+,
+{"nombre":"Modulo apagado","evento":"data:invalidate modules","desde_ms":1797840722403,"respuesta":""}
+,
+{"nombre":"Fase del evento","evento":"data:invalidate branding","desde_ms":1797840738812,"respuesta":""}
+,
+{"nombre":"Encuesta cerrada","evento":"poll:closed","desde_ms":1797840757051,"respuesta":""}
+]

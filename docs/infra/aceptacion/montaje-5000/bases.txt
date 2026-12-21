@@ -1,0 +1,3 @@
+eventos-n1-mysql          mysql     8.4    db-amd-8vcpu-32gb    2
+eventos-n1-mysql-chica    mysql     8.4    db-amd-1vcpu-2gb     1
+eventos-n1-valkey         valkey    8      db-amd-1vcpu-2gb     2

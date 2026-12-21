@@ -1,0 +1,15 @@
+eventos-n1-api-1        <nil>    4    8192     10.116.0.14
+eventos-n1-api-2        <nil>    4    8192     10.116.0.15
+eventos-n1-carga        <nil>    8    16384    10.116.0.21
+eventos-n1-carga-2      <nil>    8    16384    10.116.0.8
+eventos-n1-carga-3      <nil>    8    16384    10.116.0.9
+eventos-n1-lb           <nil>    4    8192     10.116.0.20
+eventos-n1-sockets-1    <nil>    4    8192     10.116.0.18
+eventos-n1-sockets-2    <nil>    4    8192     10.116.0.19
+eventos-n1-todo         <nil>    2    4096     10.116.0.11
+eventos-n1-web-1        <nil>    4    8192     10.116.0.16
+eventos-n1-web-2        <nil>    4    8192     10.116.0.17
+eventos-n1-web-3        <nil>    4    8192     10.116.0.4
+eventos-n1-web-4        <nil>    4    8192     10.116.0.5
+eventos-n1-web-5        <nil>    4    8192     10.116.0.6
+eventos-n1-web-6        <nil>    4    8192     10.116.0.7

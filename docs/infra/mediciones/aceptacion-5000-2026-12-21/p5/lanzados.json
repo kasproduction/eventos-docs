@@ -1,0 +1,5 @@
+[
+{"nombre":"Encuesta cerrada","evento":"poll:closed","desde_ms":1797843430823,"respuesta":"200"},
+{"nombre":"Resultado de la ronda","evento":"game:round-result","desde_ms":1797843537850,"respuesta":"200"},
+{"nombre":"Anuncio de control","evento":"data:invalidate announcements","desde_ms":1797843775576,"respuesta":"200"}
+]
