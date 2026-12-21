@@ -1,0 +1,25 @@
+[
+ {
+  "ruta": "/es/e/summit-empresarial-2026",
+  "final": "/es/e/summit-empresarial-2026",
+  "estado": 200,
+  "carga": 267,
+  "pedidos": 2,
+  "msApi": 115,
+  "porRuta": {
+   "GET /api/v1/events/by-slug/summit-empresarial-2026": 1,
+   "GET /api/v1/public/events/summit-empresarial-2026/landing": 1
+  }
+ },
+ {
+  "ruta": "/es/login",
+  "final": "/es/login",
+  "estado": 200,
+  "carga": 575,
+  "pedidos": 1,
+  "msApi": 30,
+  "porRuta": {
+   "GET /api/v1/events/summit-empresarial-2026/login-slides": 1
+  }
+ }
+]

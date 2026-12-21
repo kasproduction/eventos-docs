@@ -1,0 +1,127 @@
+{
+ "reposo": {
+  "consultasPorS": 0.06582845105654664,
+  "cpuMsPorS": 0
+ },
+ "N": 10,
+ "resultados": [
+  {
+   "nombre": "POST votar encuesta",
+   "ruta": "/api/v1/events/polls/8/vote",
+   "estado": 200,
+   "consultas": 32,
+   "msBase": 10.6,
+   "cpuMs": 45.3,
+   "p50": 19,
+   "detalle": [
+    {
+     "veces": 3,
+     "sql": "SELECT CAST ( `l` . `event_id` AS SIGNED ) FROM `live_polls` AS `l` WHERE `l` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 2,
+     "sql": "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ\r"
+    },
+    {
+     "veces": 2,
+     "sql": "START TRANSACTION\r"
+    },
+    {
+     "veces": 2,
+     "sql": "SELECT `id` AS VALUE FROM `attendees` WHERE `id` = ? FOR UPDATE\r"
+    },
+    {
+     "veces": 2,
+     "sql": "SAVEPOINT `__EFSavePoint`\r"
+    },
+    {
+     "veces": 2,
+     "sql": "RELEASE SAVEPOINT `__EFSavePoint`\r"
+    },
+    {
+     "veces": 2,
+     "sql": "COMMIT\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    }
+   ]
+  },
+  {
+   "nombre": "POST registro en la landing",
+   "ruta": "/api/v1/public/events/summit-empresarial-2026/register",
+   "estado": 201,
+   "consultas": 31,
+   "msBase": 11.08,
+   "cpuMs": 279.7,
+   "p50": 226,
+   "detalle": [
+    {
+     "veces": 4,
+     "sql": "SAVEPOINT `__EFSavePoint`\r"
+    },
+    {
+     "veces": 4,
+     "sql": "RELEASE SAVEPOINT `__EFSavePoint`\r"
+    },
+    {
+     "veces": 2,
+     "sql": "SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ\r"
+    },
+    {
+     "veces": 2,
+     "sql": "START TRANSACTION\r"
+    },
+    {
+     "veces": 2,
+     "sql": "COMMIT\r"
+    },
+    {
+     "veces": 2,
+     "sql": "SELECT COUNT ( * ) FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `event_id` = ? )\r"
+    },
+    {
+     "veces": 2,
+     "sql": "SELECT `a` . `id` , `a` . `code` , `a` . `created_at` , `a` . `event_id` , `a` . `expires_at` , `a` . `is_active` , `a` . `max_uses` , `a` . `notes` , `a` . `us\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `name` AS `Name` , `u` . `email` AS `Email` , `u` . `phone` AS `Phone` , `u` . `company` AS `Company` , `u` . `job_title` AS `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `slug` , `s` . `registration_requires_approval` , `s` . `role` , `s` . `tags` , `s` . `stand_name` , `s` . `token` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `about_enabled` , `e` . `about_image_url` , `e` . `about_links` , `e` . `about_text` , `e` . `activation_verify_field` , `e` . `activa\r"
+    },
+    {
+     "veces": 1,
+     "sql": "INSERT INTO `personal_access_tokens` ( `abilities` , `created_at` , `expires_at` , `last_used_at` , `name` , `token` , `tokenable_id` , `tokenable_type` , `upda\r"
+    }
+   ]
+  }
+ ]
+}

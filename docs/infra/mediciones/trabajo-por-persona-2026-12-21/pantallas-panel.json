@@ -1,0 +1,230 @@
+[
+ {
+  "ruta": "/admin",
+  "final": "/admin/eventos/1",
+  "estado": 200,
+  "carga": 475,
+  "pedidos": 7,
+  "msApi": 99,
+  "porRuta": {
+   "GET /api/admin/v1/me": 2,
+   "GET /api/admin/v1/events": 2,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/desk": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1",
+  "final": "/admin/eventos/1",
+  "estado": 200,
+  "carga": 272,
+  "pedidos": 5,
+  "msApi": 59,
+  "porRuta": {
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/desk": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/agenda",
+  "final": "/admin/eventos/1/agenda",
+  "estado": 200,
+  "carga": 303,
+  "pedidos": 6,
+  "msApi": 58,
+  "porRuta": {
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/sessions": 1,
+   "GET /api/admin/v1/events/1/sessions/options": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/asistentes",
+  "final": "/admin/eventos/1/asistentes",
+  "estado": 200,
+  "carga": 330,
+  "pedidos": 6,
+  "msApi": 62,
+  "porRuta": {
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/attendees/filters": 1,
+   "GET /api/admin/v1/events/1/attendees": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/anuncios",
+  "final": "/admin/eventos/1/anuncios",
+  "estado": 200,
+  "carga": 312,
+  "pedidos": 5,
+  "msApi": 47,
+  "porRuta": {
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/announcements": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/modulos",
+  "final": "/admin/eventos/1/modulos",
+  "estado": 200,
+  "carga": 385,
+  "pedidos": 5,
+  "msApi": 52,
+  "porRuta": {
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/modules": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/social",
+  "final": "/admin/eventos/1/social",
+  "estado": 200,
+  "carga": 345,
+  "pedidos": 5,
+  "msApi": 60,
+  "porRuta": {
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/wall-posts": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/gamificacion",
+  "final": "/admin/eventos/1/gamificacion",
+  "estado": 200,
+  "carga": 572,
+  "pedidos": 5,
+  "msApi": 245,
+  "porRuta": {
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/events/1/gamification": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/speakers",
+  "final": "/admin/eventos/1/speakers",
+  "estado": 200,
+  "carga": 481,
+  "pedidos": 5,
+  "msApi": 28,
+  "porRuta": {
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/speakers": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/sponsors",
+  "final": "/admin/eventos/1/sponsors",
+  "estado": 200,
+  "carga": 282,
+  "pedidos": 6,
+  "msApi": 45,
+  "porRuta": {
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/sponsors": 1,
+   "GET /api/admin/v1/events/1/sponsors/team-settings": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/entrada",
+  "final": "/admin/eventos/1/entrada",
+  "estado": 200,
+  "carga": 286,
+  "pedidos": 5,
+  "msApi": 47,
+  "porRuta": {
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/registration-settings": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/identidad",
+  "final": "/admin/eventos/1/identidad",
+  "estado": 200,
+  "carga": 301,
+  "pedidos": 6,
+  "msApi": 51,
+  "porRuta": {
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/branding": 1,
+   "GET /api/admin/v1/events/options": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/encuestas",
+  "final": "/admin/eventos/1/encuestas",
+  "estado": 200,
+  "carga": 327,
+  "pedidos": 5,
+  "msApi": 41,
+  "porRuta": {
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/events/1/surveys": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/soporte",
+  "final": "/admin/eventos/1/soporte",
+  "estado": 200,
+  "carga": 315,
+  "pedidos": 5,
+  "msApi": 27,
+  "porRuta": {
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events/1/support-requests": 2,
+   "GET /api/admin/v1/events/1/event-photos": 1
+  }
+ },
+ {
+  "ruta": "/admin/eventos/1/staff",
+  "final": "/admin/eventos/1/staff",
+  "estado": 200,
+  "carga": 334,
+  "pedidos": 5,
+  "msApi": 56,
+  "porRuta": {
+   "GET /api/admin/v1/events": 1,
+   "GET /api/admin/v1/events/1/event-photos": 1,
+   "GET /api/admin/v1/me": 1,
+   "GET /api/admin/v1/events/1/support-requests": 1,
+   "GET /api/admin/v1/staff": 1
+  }
+ }
+]

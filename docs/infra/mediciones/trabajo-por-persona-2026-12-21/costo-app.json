@@ -1,0 +1,2015 @@
+{
+ "reposo": {
+  "consultasPorS": 0.0658544616397761,
+  "cpuMsPorS": 7.202831741850511
+ },
+ "N": 30,
+ "resultados": [
+  {
+   "nombre": "/api/v1/auth/me",
+   "ruta": "/api/v1/auth/me",
+   "estado": 200,
+   "consultas": 6,
+   "msBase": 0.95,
+   "cpuMs": 4.1,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `name` AS `Name` , `u` . `email` AS `Email` , `u` . `phone` AS `Phone` , `u` . `company` AS `Company` , `u` . `job_title` AS `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `slug` , `s` . `registration_requires_approval` , `s` . `role` , `s` . `tags` , `s` . `stand_name` , `s` . `token` \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/branding",
+   "ruta": "/api/v1/events/1/branding",
+   "estado": 200,
+   "consultas": 11,
+   "msBase": 1.39,
+   "cpuMs": 7.7,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `about_enabled` , `e` . `about_image_url` , `e` . `about_links` , `e` . `about_text` , `e` . `activation_verify_field` , `e` . `activa\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `attendees` AS `a` WHERE `a` . `event_id` = ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `event_sessions` AS `e` WHERE ( `e` . `event_id` = ? ) AND `e` . `deleted_at` IS NULL\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `event_photos` AS `e` WHERE ( `e` . `event_id` = ? ) AND ( `e` . `status` = ? )\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/pending-invitations?event_id=1",
+   "ruta": "/api/v1/me/pending-invitations?event_id=1",
+   "estado": 200,
+   "consultas": 8,
+   "msBase": 1.05,
+   "cpuMs": 8.3,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `user_id` , `a` . `event_id` , `u` . `email` , `a` . `role` , `a` . `has_vendor_access` , `a` . `sponsor_id` FROM `attendees` AS `a` I\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `email_verified_at` IS NOT NULL FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` AS `Id` , `s` . `token` AS `Token` , `s1` . `name` AS `Name` , `s1` . `logo_url` AS `LogoUrl` , `s1` . `tier` AS `Tier` , `u` . `name` AS `Inv\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/contact-requests?event_id=1",
+   "ruta": "/api/v1/me/contact-requests?event_id=1",
+   "estado": 200,
+   "consultas": 8,
+   "msBase": 1,
+   "cpuMs": 5.1,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `user_id` , `u` . `name` FROM `attendees` AS `a` INNER JOIN `users` AS `u` ON `a` . `user_id` = `u` . `id` WHERE ( `a` . `event_id` = \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c` . `id` AS `Id` , `c` . `message` AS `Message` , `c` . `created_at` AS `CreatedAt` , `u` . `name` AS `Name` , `u` . `company` AS `Company` , `u` . `jo\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/modules",
+   "ruta": "/api/v1/events/1/modules",
+   "estado": 200,
+   "consultas": 8.1,
+   "msBase": 0.93,
+   "cpuMs": 5.7,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` AS `Id` , `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` , `a` . `has_vendor_access` AS `HasVendorAc\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/announcements",
+   "ruta": "/api/v1/events/1/announcements",
+   "estado": 200,
+   "consultas": 11,
+   "msBase": 1.77,
+   "cpuMs": 6.7,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` AS `Id` , `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` , `a` . `has_vendor_access` AS `HasVendorAc\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `action_url` , `a` . `body` , `a` . `created_at` , `a` . `event_id` , `a` . `image_url` , `a` . `published_at` , `a` . `push_sent` , `\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/agenda",
+   "ruta": "/api/v1/events/1/agenda",
+   "estado": 200,
+   "consultas": 12,
+   "msBase": 2.83,
+   "cpuMs": 14.5,
+   "p50": 6,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `in_person` AS `InPerson` FROM `session_favorites` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `event_id` FRO\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `title` , `e` . `description` , `e` . `start_datetime` , `e` . `end_datetime` , `e` . `adjusted_end_at` , `e` . `location` , `e` . `st\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/agenda?favorites=true",
+   "ruta": "/api/v1/events/1/agenda?favorites=true",
+   "estado": 200,
+   "consultas": 12,
+   "msBase": 2.9,
+   "cpuMs": 11.4,
+   "p50": 6,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `SessionId` , `s` . `in_person` AS `InPerson` FROM `session_favorites` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `event_id` FRO\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `title` , `e` . `description` , `e` . `start_datetime` , `e` . `end_datetime` , `e` . `adjusted_end_at` , `e` . `location` , `e` . `st\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/leaderboard",
+   "ruta": "/api/v1/events/1/leaderboard",
+   "estado": 200,
+   "consultas": 10.1,
+   "msBase": 3.11,
+   "cpuMs": 11.3,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `attendee_id` AS `AttendeeId` , `u` . `name` AS `Name` , `u` . `photo_url` AS `PhotoUrl` , COALESCE ( SUM ( CAST ( `p` . `points` AS SIGNED ) ) , ?\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/points?event_id=1",
+   "ruta": "/api/v1/me/points?event_id=1",
+   "estado": 200,
+   "consultas": 8,
+   "msBase": 1.15,
+   "cpuMs": 8.2,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `gamification_config` FROM `events` AS `e` WHERE `e` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `action` AS `Accion` , COALESCE ( SUM ( CAST ( `p` . `points` AS SIGNED ) ) , ? ) AS `Puntos` FROM `points_log` AS `p` WHERE ( `p` . `event_id` = ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COALESCE ( SUM ( CAST ( `p` . `points` AS SIGNED ) ) , ? ) FROM `points_log` AS `p` WHERE ( `p` . `event_id` = ? ) AND ( ( `p` . `event_id` = ? ) AND ( `\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/my-passport",
+   "ruta": "/api/v1/events/1/my-passport",
+   "estado": 200,
+   "consultas": 11,
+   "msBase": 1.44,
+   "cpuMs": 9.8,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) ORDER BY `a` . `id` LIMIT \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `passport_enabled` AS `PassportEnabled` , `e` . `passport_required_stamps` AS `PassportRequiredStamps` , `e` . `passport_prize` AS `PassportPrize` \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/highlights",
+   "ruta": "/api/v1/events/1/highlights",
+   "estado": 200,
+   "consultas": 7,
+   "msBase": 1.42,
+   "cpuMs": 17.1,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `image_url` , `e` . `title` , `e` . `link_url` FROM `event_highlights` AS `e` WHERE ( `e` . `event_id` = ? ) AND ( ( `e` . `enabled` A\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/post-event-survey",
+   "ruta": "/api/v1/events/1/post-event-survey",
+   "estado": 200,
+   "consultas": 13,
+   "msBase": 2.08,
+   "cpuMs": 9.2,
+   "p50": 6,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `l` . `id` FROM `live_polls` AS `l` WHERE ( `l` . `event_id` = ? ) AND ( ( ( `l` . `event_id` = ? ) AND ( `l` . `scope` = ? ) ) AND `l` . `status` IN (..\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `l7` . `id` , `l7` . `activated_at` , `l7` . `closed_at` , `l7` . `created_at` , `l7` . `event_id` , `l7` . `scope` , `l7` . `session_id` , `l7` . `statu\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `l` . `id` , `l` . `answer_text` , `l` . `attendee_id` , `l` . `created_at` , `l` . `is_approved` , `l` . `option_id` , `l` . `poll_id` , `l` . `question\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/attendance-checks/pending?event_id=1",
+   "ruta": "/api/v1/events/attendance-checks/pending?event_id=1",
+   "estado": 200,
+   "consultas": 6.8,
+   "msBase": 1.46,
+   "cpuMs": 5.6,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) ORDER BY `a` . `id` LIMIT \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `r` . `room_id` FROM `room_attendee_states` AS `r` INNER JOIN ( SELECT `e` . `id` , `e` . `event_id` FROM `event_rooms` AS `e` WHERE `e` . `event_id` = ?\r"
+    },
+    {
+     "veces": 0.8,
+     "sql": "SELECT `a` . `id` , `a` . `created_at` , `a` . `event_id` , `a` . `expires_at` , `a` . `room_id` , `a` . `session_ids` , `a` . `triggered_by` , `a` . `ttl_secon\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/my-ratings",
+   "ruta": "/api/v1/events/1/my-ratings",
+   "estado": 200,
+   "consultas": 8,
+   "msBase": 1.56,
+   "cpuMs": 2.5,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `session_id` AS `Id` , `s` . `rating` AS `Rating` FROM `session_ratings` AS `s` INNER JOIN ( SELECT `e` . `id` , `e` . `event_id` FROM `event_sessi\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/qr?event_id=1",
+   "ruta": "/api/v1/me/qr?event_id=1",
+   "estado": 200,
+   "consultas": 7,
+   "msBase": 1.83,
+   "cpuMs": 7.2,
+   "p50": 6,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `access_code_used` , `a` . `badge_printed_at` , `a` . `checked_in_at` , `a` . `created_at` , `a` . `event_id` , `a` . `expo_push_token\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `slug` , `s` . `registration_requires_approval` , `s` . `role` , `s` . `tags` , `s` . `stand_name` , `s` . `token` \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/profile",
+   "ruta": "/api/v1/me/profile",
+   "estado": 200,
+   "consultas": 5,
+   "msBase": 1.19,
+   "cpuMs": 2,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` , `u` . `activated_at` , `u` . `company` , `u` . `consent_accepted_at` , `u` . `created_at` , `u` . `email` , `u` . `email_verified_at` , `u` \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/badge",
+   "ruta": "/api/v1/events/1/badge",
+   "estado": 200,
+   "consultas": 7,
+   "msBase": 1.3,
+   "cpuMs": 4.6,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `tags` AS `Tags` , `e` . `badge_tags` AS `BadgeTags` FROM `attendees` AS `a` INNER JOIN `events` AS `e` ON `a` . `event_id` = `e` . `id` WHERE ( `a\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/attendees?page=1&q=",
+   "ruta": "/api/v1/events/1/attendees?page=1&q=",
+   "estado": 200,
+   "consultas": 12,
+   "msBase": 2.64,
+   "cpuMs": 7.7,
+   "p50": 7,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `user_id` , `u` . `name` FROM `attendees` AS `a` INNER JOIN `users` AS `u` ON `a` . `user_id` = `u` . `id` WHERE ( `a` . `event_id` = \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT CASE WHEN `c` . `blocker_attendee_id` = ? THEN `c` . `blocked_attendee_id` ELSE `c` . `blocker_attendee_id` END FROM `contact_blocks` AS `c` WHERE ( `c` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( ( `a` . `event_id` = ? ) AND `a` . `networking_visible` ) AND ( `a` . `id` != \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` AS `Id` , `u` . `name` AS `Name` , `u` . `company` AS `Company` , `u` . `job_title` AS `JobTitle` , `u` . `photo_url` AS `PhotoUrl` , `u` . `l\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c` . `id` , `c` . `created_at` , `c` . `event_id` , `c` . `message` , `c` . `receiver_attendee_id` , `c` . `sender_attendee_id` , `c` . `status` , `c` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c` . `id` , `c` . `created_at` , `c` . `event_id` , `c` . `message` , `c` . `receiver_attendee_id` , `c` . `sender_attendee_id` , `c` . `status` , `c` .\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/suggested-contacts",
+   "ruta": "/api/v1/events/1/suggested-contacts",
+   "estado": 200,
+   "consultas": 8,
+   "msBase": 1.53,
+   "cpuMs": 2,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `user_id` , `u` . `name` FROM `attendees` AS `a` INNER JOIN `users` AS `u` ON `a` . `user_id` = `u` . `id` WHERE ( `a` . `event_id` = \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `option_id` FROM `attendee_interests` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/contacts?event_id=1",
+   "ruta": "/api/v1/me/contacts?event_id=1",
+   "estado": 200,
+   "consultas": 8,
+   "msBase": 1.71,
+   "cpuMs": 4.5,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `user_id` , `u` . `name` FROM `attendees` AS `a` INNER JOIN `users` AS `u` ON `a` . `user_id` = `u` . `id` WHERE ( `a` . `event_id` = \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c` . `sender_attendee_id` = ? , `c` . `receiver_attendee_id` , `u` . `name` , `u` . `company` , `u` . `job_title` , `u` . `photo_url` , `u` . `linkedin_"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/blocked?event_id=1",
+   "ruta": "/api/v1/me/blocked?event_id=1",
+   "estado": 200,
+   "consultas": 6,
+   "msBase": 0.87,
+   "cpuMs": 2.5,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `user_id` , `u` . `name` FROM `attendees` AS `a` INNER JOIN `users` AS `u` ON `a` . `user_id` = `u` . `id` WHERE ( `a` . `event_id` = \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `c` . `blocked_attendee_id` AS `BlockedAttendeeId` , `u` . `name` AS `Name` , `u` . `company` AS `Company` , `u` . `job_title` AS `JobTitle` , `u` . `pho"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/pages",
+   "ruta": "/api/v1/events/1/pages",
+   "estado": 200,
+   "consultas": 8,
+   "msBase": 1.06,
+   "cpuMs": 3.5,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` AS `Id` , `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` , `a` . `has_vendor_access` AS `HasVendorAc\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/my-interests",
+   "ruta": "/api/v1/events/1/my-interests",
+   "estado": 200,
+   "consultas": 10,
+   "msBase": 1.37,
+   "cpuMs": 5.1,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `option_id` FROM `attendee_interests` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) ORDER BY `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `o` . `id` AS `Id` , `o` . `label` AS `Label` , `o` . `emoji` AS `Emoji` FROM `onboarding_survey_options` AS `o` WHERE ( `o` . `event_id` = ? ) AND ( ( `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `onboarding_survey_question` FROM `events` AS `e` WHERE `e` . `id` = ? LIMIT ?"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/sessions/83/live-config",
+   "ruta": "/api/v1/events/1/sessions/83/live-config",
+   "estado": 404,
+   "consultas": 6,
+   "msBase": 0.87,
+   "cpuMs": 1.5,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `event_id` FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/sessions/83/chat/messages",
+   "ruta": "/api/v1/sessions/83/chat/messages",
+   "estado": 404,
+   "consultas": 6,
+   "msBase": 0.86,
+   "cpuMs": 1.4,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT CAST ( `e` . `event_id` AS SIGNED ) FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `event_id` FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/sessions/83/poll/active",
+   "ruta": "/api/v1/events/sessions/83/poll/active",
+   "estado": 404,
+   "consultas": 6,
+   "msBase": 0.88,
+   "cpuMs": 1.5,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT CAST ( `e` . `event_id` AS SIGNED ) FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `event_id` FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/sessions/83/questions",
+   "ruta": "/api/v1/events/1/sessions/83/questions",
+   "estado": 404,
+   "consultas": 6,
+   "msBase": 0.74,
+   "cpuMs": 2,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `event_id` FROM `event_sessions` AS `e` WHERE ( `e` . `id` = ? ) AND `e` . `deleted_at` IS NULL LIMIT ?"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/speakers",
+   "ruta": "/api/v1/events/1/speakers",
+   "estado": 200,
+   "consultas": 9,
+   "msBase": 1.15,
+   "cpuMs": 7.7,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/speakers/19",
+   "ruta": "/api/v1/events/1/speakers/19",
+   "estado": 200,
+   "consultas": 10,
+   "msBase": 5.4,
+   "cpuMs": 4,
+   "p50": 7,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `name` , `s` . `bio` , `s` . `company` , `s` . `job_title` , `s` . `photo_url` , `s` . `linkedin_url` , ( SELECT AVG ( CAST ( `s0` . `"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/my-speaker-ratings",
+   "ruta": "/api/v1/events/1/my-speaker-ratings",
+   "estado": 200,
+   "consultas": 8,
+   "msBase": 0.93,
+   "cpuMs": 1.5,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `speaker_id` AS `Id` , `s` . `rating` AS `Rating` FROM `speaker_ratings` AS `s` INNER JOIN ( SELECT `s0` . `id` , `s0` . `event_id` FROM `speakers`"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/sponsors",
+   "ruta": "/api/v1/events/1/sponsors",
+   "estado": 200,
+   "consultas": 11,
+   "msBase": 1.76,
+   "cpuMs": 5.6,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` AS `Id` , `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` , `a` . `has_vendor_access` AS `HasVendorAc\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `sponsor_id` FROM `sponsor_favorites` AS `s` INNER JOIN ( SELECT `s0` . `id` , `s0` . `event_id` FROM `sponsors` AS `s0` WHERE `s0` . `event_id` = \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `name` , `s` . `tier` , `s` . `logo_url` , `s` . `banner_url` , `s` . `description` , `s` . `website_url` , `s` . `contact_email` , `s"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/documents",
+   "ruta": "/api/v1/events/1/documents",
+   "estado": 200,
+   "consultas": 9,
+   "msBase": 1.2,
+   "cpuMs": 6.1,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/faqs",
+   "ruta": "/api/v1/events/1/faqs",
+   "estado": 200,
+   "consultas": 6,
+   "msBase": 0.8,
+   "cpuMs": 0.9,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/support/mine?event_id=1",
+   "ruta": "/api/v1/events/support/mine?event_id=1",
+   "estado": 200,
+   "consultas": 7,
+   "msBase": 1.25,
+   "cpuMs": 0.9,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) ORDER BY `a` . `id` LIMIT \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `admin_response` , `s` . `attendee_id` , `s` . `created_at` , `s` . `event_id` , `s` . `message` , `s` . `responded_at` , `s` . `statu"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/surveys",
+   "ruta": "/api/v1/events/1/surveys",
+   "estado": 200,
+   "consultas": 13,
+   "msBase": 2.1,
+   "cpuMs": 6.1,
+   "p50": 6,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `l7` . `id` , `l7` . `activated_at` , `l7` . `closed_at` , `l7` . `created_at` , `l7` . `event_id` , `l7` . `scope` , `l7` . `session_id` , `l7` . `statu\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `l` . `id` , `l` . `answer_text` , `l` . `attendee_id` , `l` . `created_at` , `l` . `is_approved` , `l` . `option_id` , `l` . `poll_id` , `l` . `question\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `l` . `id` AS `Id` , `l` . `status` AS `Status` FROM `live_polls` AS `l` WHERE ( `l` . `event_id` = ? ) AND ( ( ( `l` . `event_id` = ? ) AND `l` . `scope"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/rewards",
+   "ruta": "/api/v1/events/1/rewards",
+   "estado": 200,
+   "consultas": 7,
+   "msBase": 1.03,
+   "cpuMs": 4.1,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `rewards_enabled` AS `RewardsEnabled` FROM `events` AS `e` WHERE `e` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) ORDER BY `a` . `id` LIMI\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `r` . `id` , `r` . `name` , `r` . `description` , `r` . `image_url` , `r` . `points_cost` , `r` . `stock` , `r` . `redeemed_count` , `r` . `roles` , `s0`"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/redemptions?event_id=1",
+   "ruta": "/api/v1/me/redemptions?event_id=1",
+   "estado": 200,
+   "consultas": 6,
+   "msBase": 0.82,
+   "cpuMs": 2.5,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) ORDER BY `a` . `id` LIMIT \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `r` . `id` AS `Id` , `r` . `status` AS `Status` , `r` . `token` AS `Token` , `r` . `expires_at` AS `ExpiresAt` , `r` . `created_at` AS `CreatedAt` , `r1`"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/me/prizes?event_id=1",
+   "ruta": "/api/v1/me/prizes?event_id=1",
+   "estado": 200,
+   "consultas": 6,
+   "msBase": 1.36,
+   "cpuMs": 1.9,
+   "p50": 6,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) ORDER BY `a` . `id` LIMIT \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `r` . `id` , `r` . `claim_code` , `r` . `token` , `r` . `status` , `r` . `confirmed_at` , `r` . `created_at` , `r1` . `name` , `r1` . `description` , `r1"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/wall",
+   "ruta": "/api/v1/events/1/wall",
+   "estado": 200,
+   "consultas": 12,
+   "msBase": 1.85,
+   "cpuMs": 3.5,
+   "p50": 5,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w0` . `id` , `w0` . `attendee_id` , `w0` . `body` , `w0` . `comments_count` , `w0` . `created_at` , `w0` . `event_id` , `w0` . `likes_count` , `w0` . `p\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `w` . `wall_post_id` FROM `wall_post_likes` AS `w` INNER JOIN ( SELECT `w0` . `id` , `w0` . `event_id` FROM `wall_posts` AS `w0` WHERE `w0` . `event_id`"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/photos",
+   "ruta": "/api/v1/events/1/photos",
+   "estado": 200,
+   "consultas": 13,
+   "msBase": 1.76,
+   "cpuMs": 3.6,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT COUNT ( * ) FROM `event_photos` AS `e` WHERE ( `e` . `event_id` = ? ) AND ( ( `e` . `event_id` = ? ) AND ( `e` . `status` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e0` . `id` , `e0` . `attendee_id` , `e0` . `caption` , `e0` . `contest_rank` , `e0` . `created_at` , `e0` . `event_id` , `e0` . `is_contest_entry` , `e0\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `event_photo_id` FROM `event_photo_likes` AS `e` INNER JOIN ( SELECT `e0` . `id` , `e0` . `event_id` FROM `event_photos` AS `e0` WHERE `e0` . `even"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/photos/contest",
+   "ruta": "/api/v1/events/1/photos/contest",
+   "estado": 404,
+   "consultas": 11,
+   "msBase": 1.3,
+   "cpuMs": 3.1,
+   "p50": 3,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `about_enabled` , `e` . `about_image_url` , `e` . `about_links` , `e` . `about_text` , `e` . `activation_verify_field` , `e` . `activa\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/stories",
+   "ruta": "/api/v1/events/1/stories",
+   "estado": 200,
+   "consultas": 12,
+   "msBase": 1.53,
+   "cpuMs": 5.7,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `events` AS `e` WHERE `e` . `id` = ? )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `m` . `enabled` AS `Enabled` , `m` . `visibility_presence` AS `VisibilityPresence` , `m` . `visibility_tags` AS `VisibilityTags` FROM `modules` AS `m` WH\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `role` AS `Role` , `a` . `checked_in_at` AS `CheckedInAt` , `a` . `tags` AS `Tags` FROM `attendees` AS `a` WHERE ( `a` . `user_id` = ? ) AND ( `a` \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` FROM `attendees` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( `a` . `user_id` = ? ) ORDER BY `a` . `id` LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT CASE WHEN `c` . `sender_attendee_id` = ? THEN `c` . `receiver_attendee_id` ELSE `c` . `sender_attendee_id` END FROM `contact_requests` AS `c` WHERE ( `c`\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `attendee_id` , `a` . `created_at` , `a` . `event_id` , `a` . `expires_at` , `a` . `photo_url` , `a1` . `id` , `a1` . `access_code_use"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/attendees/1/profile",
+   "ruta": "/api/v1/attendees/1/profile",
+   "estado": 200,
+   "consultas": 13,
+   "msBase": 1.71,
+   "cpuMs": 2,
+   "p50": 4,
+   "detalle": [
+    {
+     "veces": 2,
+     "sql": "SELECT `c` . `status` FROM `contact_requests` AS `c` WHERE ( `c` . `event_id` = ? ) AND ( ( ( `c` . `sender_attendee_id` = ? ) AND ( `c` . `receiver_attendee_id\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `p` . `id` , `p` . `abilities` , `p` . `created_at` , `p` . `expires_at` , `p` . `last_used_at` , `p` . `name` , `p` . `token` , `p` . `tokenable_id` , `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `u` . `id` AS `Id` , `u` . `is_active` AS `IsActive` FROM `users` AS `u` WHERE `u` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `name` FROM ( SELECT DISTINCTROW `r` . `name` FROM `model_has_roles` AS `m` INNER JOIN `roles` AS `r` ON `m` . `role_id` = `r` . `id` WHERE ( `m` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s` . `id` , `s` . `event_id` , `s` . `role` , `s` . `registration_requires_approval` , `s` . `registration_approved_at` , `a2` . `reason` , `a2` . `expi\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` , `a` . `user_id` , `u` . `name` FROM `attendees` AS `a` INNER JOIN `users` AS `u` ON `a` . `user_id` = `u` . `id` WHERE ( `a` . `event_id` = \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `option_id` FROM `attendee_interests` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) )\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `option_id` FROM `attendee_interests` AS `a` WHERE ( `a` . `event_id` = ? ) AND ( ( `a` . `user_id` = ? ) AND ( `a` . `event_id` = ? ) ) ORDER BY `\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `event_id` FROM `attendees` AS `a` WHERE `a` . `id` = ? LIMIT ?\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `a` . `id` AS `Id` , `a` . `user_id` AS `UserId` , `a` . `networking_visible` AS `NetworkingVisible` , `u` . `name` AS `Name` , `u` . `company` AS `Compa\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT EXISTS ( SELECT ? FROM `contact_blocks` AS `c` WHERE ( `c` . `event_id` = ? ) AND ( ( `c` . `event_id` = ? ) AND ( ( ( `c` . `blocker_attendee_id` = ? ) \r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `s1` . `id` , `s1` . `title` , `s1` . `start_datetime` , `s1` . `end_datetime` , `s1` . `location` , `s2` . `id` IS NULL , `s2` . `name` , `s2` . `color`"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/onboarding",
+   "ruta": "/api/v1/events/1/onboarding",
+   "estado": 200,
+   "consultas": 3,
+   "msBase": 0.48,
+   "cpuMs": 4.1,
+   "p50": 2,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `about_enabled` , `e` . `about_image_url` , `e` . `about_links` , `e` . `about_text` , `e` . `activation_verify_field` , `e` . `activa\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `o` . `id` , CAST ( `o` . `order` AS SIGNED ) , `o` . `media_url` , `o` . `media_type` , `o` . `title` , `o` . `subtitle` , `o` . `bg_color_from` , `o` .\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `o` . `id` , `o` . `label` , `o` . `emoji` FROM `onboarding_survey_options` AS `o` WHERE ( `o` . `event_id` = ? ) AND `o` . `active` ORDER BY `o` . `orde\r"
+    }
+   ]
+  },
+  {
+   "nombre": "/api/v1/events/1/registration-fields",
+   "ruta": "/api/v1/events/1/registration-fields",
+   "estado": 200,
+   "consultas": 2,
+   "msBase": 0.34,
+   "cpuMs": 1.5,
+   "p50": 1,
+   "detalle": [
+    {
+     "veces": 1,
+     "sql": "SELECT `e` . `id` , `e` . `about_enabled` , `e` . `about_image_url` , `e` . `about_links` , `e` . `about_text` , `e` . `activation_verify_field` , `e` . `activa\r"
+    },
+    {
+     "veces": 1,
+     "sql": "SELECT `r` . `id` , `r` . `created_at` , `r` . `depends_on` , `r` . `editable_after` , `r` . `event_id` , `r` . `field_type` , `r` . `label` , `r` . `options` ,\r"
+    }
+   ]
+  }
+ ]
+}

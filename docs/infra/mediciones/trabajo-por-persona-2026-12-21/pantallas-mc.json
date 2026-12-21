@@ -1,0 +1,36 @@
+{
+ "pedidos": 16,
+ "por": {
+  "GET /monitor/240": 1,
+  "GET /js/realtime/realtime.js": 1,
+  "GET /mission-control/styles.css": 1,
+  "GET /mission-control/app.js": 1,
+  "GET /js/realtime/motor.js": 1,
+  "GET /api/v1/events/1/sessions/240/live-config": 1,
+  "GET /api/v1/events/1/sponsors": 1,
+  "GET /api/v1/events/1/agenda": 1,
+  "GET /api/v1/events/1/sessions/240/questions": 2,
+  "GET /api/v1/events/1/sessions/240/questions/pending": 2,
+  "GET /api/v1/admin/sessions/240/games": 2,
+  "GET /api/v1/admin/polls": 1,
+  "GET /api/v1/admin/polls/8/results": 1
+ },
+ "lista": [
+  "GET /monitor/240?token=0fe48d7d4c72bc42a3094749182c900d754727ca17662439f607213406f8d46b",
+  "GET /js/realtime/realtime.js?v=1",
+  "GET /mission-control/styles.css?v=11",
+  "GET /mission-control/app.js?v=13",
+  "GET /js/realtime/motor.js?v=1",
+  "GET /api/v1/events/1/sessions/240/live-config",
+  "GET /api/v1/events/1/sponsors",
+  "GET /api/v1/events/1/agenda",
+  "GET /api/v1/events/1/sessions/240/questions",
+  "GET /api/v1/events/1/sessions/240/questions",
+  "GET /api/v1/events/1/sessions/240/questions/pending",
+  "GET /api/v1/admin/sessions/240/games",
+  "GET /api/v1/events/1/sessions/240/questions/pending",
+  "GET /api/v1/admin/sessions/240/games",
+  "GET /api/v1/admin/polls?event_id=1",
+  "GET /api/v1/admin/polls/8/results"
+ ]
+}

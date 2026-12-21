@@ -1,0 +1,88 @@
+[
+ {
+  "ruta": "/es/home",
+  "final": "/es/home",
+  "estado": 200,
+  "carga": 351,
+  "pedidos": 22,
+  "msApi": 236,
+  "porRuta": {
+   "GET /api/v1/auth/me": 1,
+   "GET /api/v1/events/by-slug/summit-empresarial-2026": 1,
+   "GET /api/v1/events/1/pages": 1,
+   "GET /api/v1/events/1/happening-now": 1,
+   "GET /api/v1/events/1/highlights": 1,
+   "GET /api/v1/events/1/modules": 1,
+   "GET /api/v1/me/prizes": 1,
+   "GET /api/v1/events/1/rewards": 1,
+   "GET /api/v1/events/1/announcements": 1,
+   "GET /api/v1/me/contact-requests": 1,
+   "GET /api/v1/events/1/documents": 1,
+   "GET /api/v1/events/1/my-passport": 1,
+   "GET /api/v1/events/1/mine": 3,
+   "GET /api/v1/events/1/leaderboard/shared": 1,
+   "GET /api/v1/events/1/branding": 1,
+   "GET /api/v1/events/1/agenda/shared": 1,
+   "GET /api/v1/me/pending-invitations": 1,
+   "GET /api/v1/events/1/stories": 1,
+   "GET /api/v1/events/1/wall/shared": 1,
+   "GET /api/v1/events/1/speakers": 1
+  }
+ },
+ {
+  "ruta": "/es/agenda",
+  "final": "/es/agenda",
+  "estado": 200,
+  "carga": 428,
+  "pedidos": 5,
+  "msApi": 33,
+  "porRuta": {
+   "GET /api/v1/events/1/mine": 3,
+   "GET /api/v1/me/pending-invitations": 1,
+   "GET /api/v1/events/1/stories": 1
+  }
+ },
+ {
+  "ruta": "/es/speakers",
+  "final": "/es/speakers",
+  "estado": 200,
+  "carga": 96,
+  "pedidos": 4,
+  "msApi": 26,
+  "porRuta": {
+   "GET /api/v1/events/1/mine": 2,
+   "GET /api/v1/me/pending-invitations": 1,
+   "GET /api/v1/events/1/stories": 1
+  }
+ },
+ {
+  "ruta": "/es/social",
+  "final": "/es/social",
+  "estado": 200,
+  "carga": 1058,
+  "pedidos": 5,
+  "msApi": 29,
+  "porRuta": {
+   "GET /api/v1/events/1/mine": 2,
+   "GET /api/v1/events/1/wall/shared": 1,
+   "GET /api/v1/events/1/stories": 1,
+   "GET /api/v1/me/pending-invitations": 1
+  }
+ },
+ {
+  "ruta": "/es/perfil",
+  "final": "/es/perfil",
+  "estado": 200,
+  "carga": 326,
+  "pedidos": 6,
+  "msApi": 42,
+  "porRuta": {
+   "GET /api/v1/me/profile": 1,
+   "GET /api/v1/me/points": 1,
+   "GET /api/v1/events/1/my-interests": 1,
+   "GET /api/v1/me/pending-invitations": 1,
+   "GET /api/v1/events/1/stories": 1,
+   "GET /api/v1/events/1/mine": 1
+  }
+ }
+]

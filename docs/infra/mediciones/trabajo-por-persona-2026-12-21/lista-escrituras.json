@@ -1,0 +1,4 @@
+[
+{"nombre":"POST votar encuesta","metodo":"POST","ruta":"/api/v1/events/polls/8/vote","cuerpo":{"question_id":9,"option_ids":[15]}},
+{"nombre":"POST registro en la landing","metodo":"POST","ruta":"/api/v1/public/events/summit-empresarial-2026/register","cuerpo":{"name":"Medicion {n}","email":"medicion-{n}@loadtest.local","consent_accepted":true,"access_code":"PRUEBALANDING"}}
+]
