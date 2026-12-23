@@ -1,0 +1,8 @@
+456bd6f feat: entradas por red en los limites del evento (minimo 600, no se apaga), la torre en ambar al 70 % de Valkey y la prueba del limite api en 300
+evento 1, sesion 2, encuesta 1 (pregunta 1, opciones 1 y 3), tokens 1100
+RAM del MSI: 17Gi
+conectadas al empezar: 1000
+1-sin-votos: 1000 votos, codigos {'200': 1000}, p50 4391 ms, p95 4524 ms, max 4572 ms; guardados 1000 filas de 1000 personas; 'deadlock' en el registro de la Api: 0 lineas
+2-cambian-el-voto: 1000 votos, codigos {'200': 1000}, p50 3962 ms, p95 4090 ms, max 4128 ms; guardados 1000 filas de 1000 personas; 'deadlock' en el registro de la Api: 0 lineas
+3-sin-votos: 1000 votos, codigos {'200': 1000}, p50 3644 ms, p95 3725 ms, max 3771 ms; guardados 1000 filas de 1000 personas; 'deadlock' en el registro de la Api: 0 lineas
+conectadas al terminar: 1000

@@ -1,4 +1,4 @@
-# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 256/284
+# ROADMAP — MIGRACION A .NET (dos sistemas conviviendo) — 257/284
 
 > **Ventana operativa de la migracion.** Analisis base: `docs/migracion-dotnet.md` (inventario, riesgos, equivalentes).
 > **Reglas:** `docs/BUENAS-PRACTICAS-MIGRACION.md` (version para Claude: `docs/plantillas/CLAUDE-dotnet.md`).
@@ -803,7 +803,7 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 
 ---
 
-## Fase 6: Capacidad y trabajo por persona — 15/38
+## Fase 6: Capacidad y trabajo por persona — 16/38
 
 > **Decision de Kamilo (2026-12-21):** el objetivo no es "que pase 5.000" sino bajar el trabajo por persona en todo el sistema
 > (el diseño de PHP no guardaba nada entre pedidos), para que el p50 y el p95 se sostengan con 1.000, 5.000 o mas. Agrandar las
@@ -821,10 +821,10 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [x] M6.1.7 Topes de consultas por ruta en el runner (referencia + 1) **[local]** — **Hecha** (C# `19e1491`, `TopesPorRutaTest`).
 - [x] M6.1.8 Topes de pedidos por pantalla contra C# (en frio y segunda pantalla, referencia + 2) en el runner de la Ayuda, con la identidad y la memoria compartida prendidas **[local]** — **Hecha** (web `40b6349`, `167f3c7`); runner de la Ayuda 50900590435 verde.
 
-### 6.2 Correcciones de producto (`CORRECCIONES-5000.md`) — 3/15
+### 6.2 Correcciones de producto (`CORRECCIONES-5000.md`) — 4/15
 - [x] M6.2.1 C1 Identidad de cada pedido guardada (5 min, borrado al instante por Valkey, vaciado al perder la conexion) **[local]** — **Hecha en local 2026-12-21** (C# `d0ff97c`, `19e1491`): identidad por pedido en un recorrido realista 2,25 a 0,61. La medida en el servidor es M6.6.1.
 - [ ] M6.2.2 C2 Ranking del Desafio guardado o mantenido al sumar puntos **[local]**
-- [x] M6.2.3 C3 Votos sin deadlocks (BUG-666) **[local]** — **Hecha en local 2026-12-21** (C# `19e1491`): 150 votos a la vez, 150 en 200 (con el codigo de antes 147 en 500).
+- [x] M6.2.3 C3 Votos sin deadlocks (BUG-666) **[local]** — **Hecha en local 2026-12-21** (C# `19e1491`): 150 votos a la vez, 150 en 200 (con el codigo de antes 147 en 500). **Medida en el MSI 2026-12-22:** 1.000 votos a la vez con 1.000 conectados, tres rafagas: antes 448, 898 y 191 guardados; despues 1.000, 1.000 y 1.000, cero errores (`infra/mediciones/trabajo-por-persona-2026-12-22/`).
 - [ ] M6.2.4 C4 Registro: libreria nativa para la contraseña y el calculo fuera de la transaccion (BUG-672); medir antes y despues en el MSI, y PHP con la misma prueba **[local+medir]**
 - [ ] M6.2.5 C5 Landing guardada 60 s (BUG-673) **[local]**
 - [ ] M6.2.6 C6 Aprobar en bloque sin publicar de a uno (BUG-670) **[local]**
@@ -832,9 +832,9 @@ Al cerrar la fase 4: decidir cuáles de las 14 faltas del panel frente a Filamen
 - [ ] M6.2.8 C8 Avisos de votos agrupados y el ranking solo a Pulse (BUG-667) **[local]**
 - [ ] M6.2.9 C9 Mission Control sin "Socket.IO" (BUG-674) **[local]**
 - [x] M6.2.10 C10 Tope por red de la entrada configurable por evento **[local]** — **Hecha en local 2026-12-21** (C# `19e1491`, `456bd6f`; web `ddca39e`): 6.000 por hora por defecto, `rate_limits.entrada_por_red` (minimo 600, no se apaga) y la fila "Entradas por red (por hora)" en Limites con la ayuda de 1,5 veces los asistentes. Cada accion de la entrada cuenta aparte. La prueba 4 de la segunda vuelta corre con 7.500 en el evento.
-- [ ] M6.2.11 C11 Las 2 de 5.000 conexiones que no entraron al tiempo real **[local]**
+- [x] M6.2.11 C11 Las 2 de 5.000 conexiones que no entraron al tiempo real **[local]** — **Hecha 2026-12-22** (C# `a8e0146`, BUG-675): el aviso de audiencia fallaba al cancelar una espera ya cerrada cuando muchas entraban a la vez (7 de 5.000 en el MSI); prueba roja sin el arreglo.
 - [ ] M6.2.12 C12 El staff de puerta (`staff_checkin`) escanea **[local]**
-- [ ] M6.2.13 C13 Chat de una sala grande: agrupar los mensajes de cada sala cada 500 ms en el hub, la webapp, Mission Control y la app, todo junto (M6.5.2) **[local+medir]** — Listado lo que escucha el chat (webapp, app y Mission Control; scripts de carga). Antes de tocar los clientes, prototipo solo en el hub medido en el MSI.
+- [ ] M6.2.13 C13 Chat de una sala grande: agrupar los mensajes de cada sala cada 500 ms en el hub, la webapp, Mission Control y la app, todo junto (M6.5.2) **[local+medir]** — Listado lo que escucha el chat (webapp, app y Mission Control; scripts de carga). Antes de tocar los clientes, prototipo solo en el hub medido en el MSI. **Prototipo medido 2026-12-22** (C# `a8e0146`, `Chat:AgruparMs`, apagado por defecto; sala de 5.000 en el MSI): atraso p95 a 25, 50 y 100 mensajes por segundo de 8,3 s, 65 s y 95 s (con el 81 % sin llegar) a 0,55 s, 0,57 s y 0,6 s; envios del hub de ~89.000 a ~8.400 por segundo; procesador de la Api de 2,9 a 1,2 nucleos. La causa del atraso es el freno de 20 mensajes por segundo por sala heredado de Node. La mejora justifica tocar los clientes: falta webapp, Mission Control y app.
 - [ ] M6.2.14 C14 Votar una pregunta y calificar con 5.000: medir otra vez despues de C1 **[servidor]**
 - [ ] M6.2.15 C15 Encuesta y trivia en 0 en la conjunta: aclarar si es la sobrecarga o el script **[servidor]**
 

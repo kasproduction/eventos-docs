@@ -1,0 +1,9 @@
+agrupar cada 500 ms (0 = como hoy); evento 1, sesion 2; oyentes 4400, escritores 600, ritmos 25,50,100 (mensajes por segundo), 45 s cada uno
+tokens 5100; RAM del MSI: 17Gi; 8 hilos
+oyentes conectados al empezar:  de 4400
+oyentes conectados al terminar:  de 4400
+guardados en la base: 7430 mensajes; rebotes de limite: 0
+25 msg/s: mandados 1109, le llegaron a la primera persona 1109 (0 sin llegar al corte); atraso p50 316 ms, p95 553 ms, max 627 ms; envios del hub a los oyentes 8,124 por segundo; procesador de la Api 79 % de un nucleo
+50 msg/s: mandados 2171, le llegaron a la primera persona 2171 (0 sin llegar al corte); atraso p50 331 ms, p95 572 ms, max 651 ms; envios del hub a los oyentes 8,411 por segundo; procesador de la Api 85 % de un nucleo
+100 msg/s: mandados 4150, le llegaron a la primera persona 4150 (0 sin llegar al corte); atraso p50 359 ms, p95 604 ms, max 739 ms; envios del hub a los oyentes 8,408 por segundo; procesador de la Api 116 % de un nucleo
+lineas con error en el registro de la Api: 3

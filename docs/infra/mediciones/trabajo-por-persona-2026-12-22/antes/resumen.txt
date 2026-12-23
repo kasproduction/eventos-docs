@@ -1,0 +1,8 @@
+96e8b09 test(identidad): prueba guardiana de las escrituras de la identidad sin aviso (correccion 1, ajuste a)
+evento 1, sesion 2, encuesta 1 (pregunta 1, opciones 1 y 3), tokens 1100
+RAM del MSI: 17Gi
+conectadas al empezar: 1000
+1-sin-votos: 1000 votos, codigos {'200': 448, '500': 552}, p50 4339 ms, p95 5155 ms, max 5205 ms; guardados 448 filas de 448 personas; 'deadlock' en el registro de la Api: 1104 lineas
+2-cambian-el-voto: 1000 votos, codigos {'200': 898, '500': 102}, p50 5002 ms, p95 5090 ms, max 5131 ms; guardados 898 filas de 898 personas; 'deadlock' en el registro de la Api: 204 lineas
+3-sin-votos: 1000 votos, codigos {'200': 191, '500': 809}, p50 3247 ms, p95 4029 ms, max 4086 ms; guardados 191 filas de 191 personas; 'deadlock' en el registro de la Api: 1618 lineas
+conectadas al terminar: 1000

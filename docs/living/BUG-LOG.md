@@ -3,6 +3,40 @@
 > Registro completo de bugs encontrados y corregidos. Ordenado por fecha, mas reciente primero.
 > Severidades: CRITICA (seguridad/crash/data) | ALTA (feature roto) | MEDIA (visual/UX) | BAJA (cosmetic/warning)
 
+## 2026-12-22 — Trabajo por persona: medidas en el MSI (sesion 89)
+
+### BUG-677: DosWorkersTest, "el pesado no corrio lo suyo" en el runner (ABIERTO, pruebas, intermitente, conteo 1)
+- **Severidad propuesta:** BAJA (solo pruebas)
+- **Que pasa:** runner 50927748864 (C# `456bd6f`): el Worker pesado no tomo sus tres trabajos en 20 s; el liviano si corrio los suyos.
+  No es BUG-649 (aquel era un ObjectDisposedException al armar el servidor). En local pasa 6 de 6. Descartado: que otra prueba
+  vacie Redis (el reinicio de contratos vacia la base 15 y esta prueba usa la 14).
+- **Que se hizo:** la prueba guarda lo que anota Hangfire y lo pone en el mensaje de la falla (C# `a8e0146`); control: con el
+  pesado cambiado por otro liviano, la falla trae el registro. Regla de las intermitentes: a la tercera se investiga con ese registro.
+
+### BUG-676: Los topes de pedidos por pantalla salian rojos segun el instante (RESUELTO 2026-12-22, prueba)
+- **Severidad propuesta:** BAJA (solo pruebas; tenia la Ayuda en rojo)
+- **Que pasa:** Ayuda 50927755369: "/es/home: 17 pedidos en frio, el tope es 14 (+2)". En local la misma prueba dio para Inicio
+  14, 15 y 18, y rojo en Patrocinadores (15 con tope 11) y Preguntas frecuentes (15 con tope 12). La prueba contaba TODOS los
+  pedidos que llegan con el token de Ana, y ahi entra lo que es igual para todos: la webapp lo guarda por evento entre 5 y 60 s
+  y lo pide quien llega cuando vencio. La cifra dependia del reloj, no del codigo.
+- **Arreglo:** el tope cuenta solo lo de la persona (`/auth/me`, `/me/...`, "lo mio", su pasaporte): en cuatro corridas sale
+  identico en las 17 pantallas (Inicio 8 o 9 por como se junta "lo mio"). De lo del evento se revisa que ninguna pantalla pida una
+  ruta que no se conocia. La falla ahora lista los pedidos (C# `a8e0146` devuelve las rutas en `/__contratos/pedidos`; web `d9b8925`).
+- **Control:** con el tope de Inicio bajado a proposito la prueba sale roja y lista los pedidos.
+- **Para despues (no es de la prueba):** "lo mio" de Inicio sale en 3 o 4 pedidos (`piezas=agenda` se pide tres veces: la pagina
+  y cada precarga en reposo). Juntarlos baja el trabajo por persona; va con las correcciones de la fase 6.
+
+### BUG-675: Con miles entrando a la misma sesion a la vez, a unos pocos el hub les falla la entrada (RESUELTO 2026-12-22, C# `a8e0146`)
+- **Severidad propuesta:** MEDIA (esa persona queda sin chat ni avisos de la sesion hasta que reintenta; es C11 de la aceptacion:
+  "2 de 5.000 conexiones nunca entraron al tiempo real")
+- **Que pasa:** al medir el chat en el MSI con 5.000 entrando a la sesion, 7 `join:session` fallaron con
+  `ObjectDisposedException: The CancellationTokenSource has been disposed` en `AudienciaDelHub.Avisar`. Cada entrada cancela la
+  espera anterior del aviso de audiencia de la sesion; con muchas a la vez, dos entradas cancelan la misma y la segunda la
+  encuentra ya cerrada.
+- **Arreglo:** cancelar una espera ya cerrada no es un error. **Prueba** `AudienciaDelHubTest` (300.000 avisos a la vez, sin
+  base): roja 2 de 3 sin el arreglo con el mismo error del MSI, verde 6 de 6 con el. Con el arreglo, la corrida siguiente del
+  MSI (5.000 entrando) dejo 3 lineas de error en vez de 2.435 (falta mirar cuales son esas 3).
+
 ## 2026-12-20 — Montaje A en DigitalOcean (sesion 87)
 
 ### BUG-674: Mission Control dice "Socket.IO" en la barra de abajo, pero la conexion es SignalR (ABIERTO)
@@ -68,7 +102,7 @@
 - **Arreglo propuesto:** agrupar `poll:updated` (como mucho 1-2 por segundo con el conteo final) y mandar el aviso del ranking solo a
   la sala de Pulse; en Mission Control, repintar la tarjeta como mucho cada 500 ms.
 
-### BUG-666: Con muchos votos a la vez la encuesta en vivo pierde la mitad por deadlocks de MySQL (RESUELTO EN LOCAL 2026-12-21, C# `19e1491`; falta la medida de 1.000 en el MSI)
+### BUG-666: Con muchos votos a la vez la encuesta en vivo pierde la mitad por deadlocks de MySQL (RESUELTO 2026-12-22: C# `19e1491` y la medida de 1.000 en el MSI)
 - **Severidad propuesta:** CRITICA (la encuesta de una plenaria es justo este caso: la persona ve un error y su voto no cuenta)
 - **Que pasa:** 1.000 votos a la vez a `POST /events/polls/{poll}/vote` (con 1.000 conectados y 100 escribiendo en el chat): 496
   en 200, **503 en 500**, p50 7,1 s. En el registro: `DbUpdateException` → `MySqlException: Deadlock found when trying to get lock;
@@ -82,6 +116,10 @@
 - **Arreglo (2026-12-21, C3):** el voto lee si la persona ya voto y borra solo por id (el borrado por persona y pregunta bloqueaba un
   rango del indice unico aunque no hubiera nada), la transaccion va en READ COMMITTED y un deadlock se reintenta hasta 3 veces.
   Prueba `VotosAlMismoTiempoTest`: 150 votos a la vez, 150 en 200; control con el codigo de antes: 147 en 500.
+- **Medida en el MSI (2026-12-22, 20 GB, 1.000 conectados y 100 en el chat, tres rafagas de 1.000 votos a la vez):** antes
+  (`96e8b09`) 448, 898 y 191 guardados, el resto en 500 por deadlock; despues (`456bd6f`) 1.000, 1.000 y 1.000 en 200, cero
+  deadlocks en el registro. p50 ~4 s en los dos (la carga sale del mismo MSI: no es cifra de capacidad). Como repetirla:
+  `infra/mediciones/trabajo-por-persona-2026-12-22/votos-msi.sh`.
 
 ### BUG-665: Mission Control no abre en un evento sin un asistente con rol admin (ABIERTO)
 - **Severidad propuesta:** MEDIA
