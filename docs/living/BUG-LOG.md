@@ -5,6 +5,36 @@
 
 ## 2026-12-22 — Trabajo por persona: medidas en el MSI (sesion 89)
 
+### BUG-680: La pantalla de chat suelta de la app no tiene contador de modo lento ni "solo emojis" (ABIERTO, visto al leer el codigo)
+- **Severidad propuesta:** BAJA
+- **Que pasa:** `app/(app)/session-chat/[id].tsx` (se abre desde "Pasando ahora") tiene su propia lista y su propio campo, sin el
+  contador del modo lento ni el modo de solo emojis que si tiene el chat de la sesion en vivo. Fuera de C13 (Kamilo 2026-12-22).
+
+### BUG-679: El QR de la app a veces pide dos veces seguidas (ABIERTO, menor, visto en el emulador el 2026-12-22)
+- **Severidad propuesta:** BAJA (un pedido de mas por minuto por persona con la pestaña abierta; nunca se ve un QR vencido)
+- **Que pasa:** la app renueva a los 50 s, pero el QR del servidor vale hasta el final de SU minuto: si se pide tarde llega con
+  pocos segundos de vida y se pide otro enseguida (visto: dos pedidos con 4 s y con 10 s de diferencia). Al volver a la pestaña
+  cerca del final del minuto se ve "Actualizando tu QR" dos veces en 5 s.
+- **Lo que si esta bien (visto):** se renueva solo en la pestaña; 75 s en otra pestaña, cero pedidos; al volver, "Actualizando tu
+  QR" y el nuevo, nunca el viejo; en pantalla completa se renueva sin pasar por "Actualizando". La puerta acepta el QR de la
+  ventana actual, la anterior y la de hace dos (contratos `CheckinTest`: hace dos minutos entra, hace tres da 422).
+- **Arreglo propuesto:** renovar contra el reloj del servidor (`expires_in`) y no cada 50 s fijos.
+
+### BUG-678: El tiempo real reintentaba cada segundo sin fin cuando el hub rechazaba la conexion (RESUELTO 2026-12-22)
+- **Severidad propuesta:** ALTA (con muchas personas en ese estado es una tormenta de conexiones contra el hub)
+- **Que pasa:** visto en el emulador: la app en la bienvenida, con un token guardado que ya no servia, se conecto y se cayo unas
+  33 veces en 35 s. El hub acepta la conexion y la rechaza en el saludo (token invalido, o la sexta conexion de una persona);
+  para el cliente el arranque "salio bien", la cuenta de intentos volvia a cero y el siguiente intento era al segundo, siempre.
+  El mismo codigo estaba en la webapp y en el kiosko. Sin sesion guardada no hay conexion: el caso es el token que ya no sirve
+  (sesion cerrada o vencida) y la sexta pestaña. Con 5.000 personas asi: 5.000 intentos por segundo (300.000 por minuto), cada
+  uno con su saludo y su consulta de identidad.
+- **Arreglo:** una conexion cuenta como buena cuando dura 10 s (los reintentos se espacian 1, 2, 4 y 5 s); con el token
+  rechazado, un intento por minuto; y la app le pregunta a la API por su sesion: si ya no sirve, el 401 la cierra y deja de
+  conectarse. Web `e42c7c6`, app `3dc33d7`, kiosko `cb6cfdd`.
+- **Prueba y control:** webapp, `tests/lib/realtime.test.ts` (rojas antes: 12 arranques en 12 s en vez de 4; un intento al
+  segundo con el token rechazado en vez de al minuto). App, en el emulador con un token inventado: 1 conexion en 45 s y la
+  sesion cerrada (antes, una por segundo). El kiosko no tiene pruebas: mismo cambio, compila.
+
 ### BUG-677: DosWorkersTest, "el pesado no corrio lo suyo" en el runner (ABIERTO, pruebas, intermitente, conteo 1)
 - **Severidad propuesta:** BAJA (solo pruebas)
 - **Que pasa:** runner 50927748864 (C# `456bd6f`): el Worker pesado no tomo sus tres trabajos en 20 s; el liviano si corrio los suyos.

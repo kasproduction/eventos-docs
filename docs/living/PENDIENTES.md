@@ -435,6 +435,11 @@ Multi-stream simultaneo (dos salas a la vez) → Fase 2.
 - [ ] Tab Bar polish con `@callstack/liquid-glass` cuando la libreria soporte Expo (actualmente solo iOS 26 nativo)
 
 ### Tiendas y build
+- [ ] **La primera publicacion de la app sale con C13 completo** (Kamilo 2026-12-22): el chat agrupado (`chat:messages`), el tope de
+      300 mensajes en pantalla con los anteriores al subir, "Nuevos mensajes" si la persona esta leyendo arriba, el aviso del modo
+      lento con el tiempo que falta y sin perder el texto, el modo lento por evento con su contador, y el borrado que quita tambien
+      lo cargado del historial. Y con BUG-678 (no reintentar cada segundo ni conectarse sin sesion; app `3dc33d7`). No se publica
+      un build anterior a eso: el hub deja de mandar `chat:message`.
 - [ ] **M3.4.2b** La app con el hub de C# en iPhone (Kamilo 2026-11-24): los pasos 5 a 11 de "PRUEBA DE M3.4.2" (NEXT-SESSION) en un
       iPhone, con el build de desarrollo o de tiendas por EAS (cuenta de Apple Developer); Expo Go de iOS no abre el SDK 55. Es la primera
       vez de la app en iOS: lo que falle y no sea del tiempo real va como BUG aparte. En Android quedo en verde (emulador, sesion 42).
