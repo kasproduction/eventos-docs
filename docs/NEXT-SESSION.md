@@ -29,12 +29,12 @@
     equipo contra el MSI).
 - **Pruebas:** C# sin base 610 (488 se saltan); con base, tiempo real y los dos Workers 80 de 80 (el chat tres veces, 14 de 14).
   Webapp: la e2e del recorrido contra C# 3 de 3 con los topes nuevos, y su control rojo. Vitest no se corrio (solo cambio la
-  e2e). **Runners al cerrar: C# 51247219561 corriendo (minuto 56, ya paso las pruebas con base); Ayuda 51253831570 corriendo y
+  e2e). **Runners al cerrar: C# 51247219561 VERDE; Ayuda 51253831570 corriendo y
   CI 51253831582 en fila.**
 - **Despliegue:** nada nuevo (`Chat:AgruparMs` no se prende en ningun servidor: es un prototipo). Sigue lo de la sesion 88.
 - **No se hizo:** el QR en el emulador o el telefono; C2, C4, C5, C8 y C6. Quedaron 3 lineas de error sin mirar en el registro
   de la Api de la corrida del chat agrupado en el MSI.
-- **Sigue:** (1) el resultado de los tres runners; (2) C13 completo: proponer a Kamilo el cambio en webapp, Mission Control y
+- **Sigue:** (1) el resultado de los dos runners de la webapp; (2) C13 completo: proponer a Kamilo el cambio en webapp, Mission Control y
   app (toca lo que ve la persona), y quitar el freno de 50 ms; (3) C2; (4) el QR; (5) C4, C5, C8 y C6. Anotado para la fase 6:
   "lo mio" de Inicio sale en 3 o 4 pedidos (BUG-676).
 
