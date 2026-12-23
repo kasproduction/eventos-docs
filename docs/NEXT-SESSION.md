@@ -10,6 +10,44 @@
 
 ---
 
+## 2026-12-23 (sesion 90): el QR visto en el emulador, BUG-678 (reintentos del tiempo real) y C13 aprobada con ajustes
+
+- **Decisiones (Kamilo, en `decisiones.md`):** sesion 89 aprobada. QR aprobado. C13: tope de 300 mensajes en pantalla en webapp y
+  app (los anteriores al subir) y "Nuevos mensajes" si la persona lee arriba; el monitor de chat NO se quita y se actualiza junto
+  con los demas; entran en C13 tres fallos viejos (rechazo del modo lento sin perder el texto y con el tiempo que falta, modo lento
+  por evento con su contador, borrado que quita tambien lo del historial); la app sale con todo en su primera publicacion; regla:
+  ninguna funcion que exista hoy se quita ni queda rota. BUG-677: si falla otra vez se arregla, no se anota de nuevo. La prueba
+  de memoria del MSI no hace falta.
+- **PREGUNTA ABIERTA (bloquea el monitor de chat, no el resto de C13):** el monitor de chat hoy no existe en lo que se despliega
+  (era `public/chat-monitor.html` de PHP, la version vieja de Mission Control, sin ruta ni enlace en C#), y abrir el enlace de
+  Mission Control por segunda vez le borra el token al operador. Propuesto: la misma pagina de Mission Control en una direccion
+  propia de moderador, con enlace firmado y token aparte, boton en el panel y todo lo del archivo viejo (chat, preguntas y
+  encuestas). Y segunda pregunta: sin modo lento el servidor exige 2 s entre mensajes; ¿la persona ve ese contador de 2 s?
+- **Hecho:** C# `943a575` (prueba del ambar de la torre en el 70 %, con control); web `e42c7c6`; app `3dc33d7`, `2b45a99`; kiosko
+  `cb6cfdd`.
+  - QR en el emulador (pendiente desde la sesion 88): se renueva solo, 75 s en otra pestaña sin pedidos, al volver "Actualizando tu
+    QR" y el nuevo, pantalla completa bien. La puerta acepta el QR de su minuto y de los dos anteriores (contratos). Dos pedidos
+    seguidos a veces: BUG-679, menor.
+  - BUG-678 (nuevo, resuelto): cuando el hub rechazaba la conexion en el saludo (token que ya no sirve, sexta conexion), app,
+    webapp y kiosko reintentaban cada segundo sin fin. Ahora 1, 2, 4 y 5 s; con el token rechazado, uno por minuto, y la app
+    cierra la sesion si la API confirma que no sirve.
+  - La fila "Entradas por red" de Limites vista en pantalla; subtitulo de la pagina corregido.
+  - Inventario de lo que escucha el chat y costos de los tres fallos: en la conversacion; lo esencial esta en la pregunta abierta
+    y en `living/PENDIENTES.md` ("La primera publicacion de la app sale con C13 completo").
+- **Pruebas:** webapp vitest 931 (con 3 nuevas del reintento, rojas antes); C# la prueba de la torre con su control; app y kiosko
+  sin suite: tipos en verde y la app confirmada en el emulador (1 conexion en 45 s con un token inventado). **Runners al cerrar:
+  C# 51268900455 corriendo (minuto 13); Ayuda 51270059386 corriendo y CI 51270059205 en fila (webapp `e42c7c6`).** Los tres de la
+  sesion 89 terminaron verdes.
+- **Despliegue:** nada nuevo.
+- **Error mio:** `npx expo lint` agrego `eslint.config.js` y un script a `package.json` de la app y entraron en el commit
+  (`git add -A`); sacados en `2b45a99`.
+- **Sigue:** (1) los runners en una linea; (2) la respuesta de Kamilo a las dos preguntas; (3) C13 por el hub (siempre
+  `chat:messages` cada 500 ms, fuera el freno de 50 ms, el eco propio al instante, el borrado dentro de la ventana, el aviso de
+  borrado con los dos ids, el rechazo con los segundos que faltan), luego webapp, app, Mission Control y el monitor, cada cliente
+  probado contra el hub real, los scripts de carga y la medida en el MSI; (4) C2, C4, C5, C8 y C6 con informe de diez lineas.
+
+---
+
 ## 2026-12-22 (sesion 89): C3 medida en el MSI, C11 cerrada, prototipo de C13 medido y los dos runners rojos
 
 - **Decisiones (Kamilo):** ninguna nueva del proyecto. El MSI quedo con 20 GB (un modulo de 16 mas el de 4; Ubuntu ve 17, los dos
