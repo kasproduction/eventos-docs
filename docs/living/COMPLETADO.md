@@ -8,6 +8,15 @@
 
 ---
 
+## 2026-12-22: C3 medida en el MSI, C11 y el prototipo de C13 (fase 6: M6.2.3, M6.2.11, M6.2.13 en parte)
+
+- C3 (BUG-666) medida en el MSI: 1.000 votos a la vez, 1.000 guardados y cero errores en tres rafagas (antes 448, 898 y 191).
+- C11 (M6.2.11, BUG-675): la entrada a la sesion ya no le falla a nadie con miles entrando a la vez (C# `a8e0146`).
+- Prototipo de C13 medido (sala de 5.000 en el MSI): atraso p95 a 100 mensajes por segundo de 95 s a 0,6 s; falta llevarlo a los
+  clientes (M6.2.13 sigue abierta).
+- La prueba de topes por pantalla cuenta solo lo de la persona (BUG-676; web `d9b8925`).
+- Scripts y resultados: `infra/mediciones/trabajo-por-persona-2026-12-22/`.
+
 ## 2026-12-21: trabajo por persona (fase 6 del roadmap de la migracion: M6.1.1 a M6.1.8, C1, C3 y C10)
 
 - Medicion de todas las pantallas (pedidos, consultas, procesador) y la tabla de despues (`infra/MEDICION-TRABAJO-POR-PERSONA.md`):

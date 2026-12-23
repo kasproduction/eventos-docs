@@ -21,7 +21,7 @@ evento de 5.000. Se llena con cada prueba de la bateria. Las de configuracion ya
 | C10 | Todo un auditorio en el mismo Wi-Fi: despues de las primeras 600 personas, nadie mas recibe su enlace de entrada ("429"). Medido: de 3.161, entraron 599 y 2.562 quedaron afuera (prueba 4) | limite de 600 enlaces por hora por red (`magic_link` en `Limitador.cs`, copiado de PHP); igual para registro (600) y verificacion (600) | corta: limitar por correo y subir mucho el de red, o una lista de redes del evento sin limite | si |
 | C12 | El staff de puerta (rol `staff_checkin`) no puede escanear: la API le responde 403 | `/api/v1/checkin` solo deja a `admin`, `admin_content` y `vendedor` (`IngresoEndpoints.Operadores`); la noche del 20 el staff de prueba tampoco pudo hasta pasarlo a admin | corta (confirmar contra PHP y la app) | si, si la puerta la manejan personas con ese rol |
 | C15 | En la conjunta, encuesta y trivia dieron 0 aceptados (en la 5 la trivia si entraba) | sin aclarar: la sobrecarga o el lanzamiento de la trivia en el script | corta (investigar en la segunda vuelta) | a confirmar |
-| C11 | 2 de 5.000 conexiones al tiempo real nunca entraron (pruebas 2 y 3) | sin investigar: puede ser del generador | corta (investigar) | no |
+| C11 | 2 de 5.000 conexiones al tiempo real nunca entraron (pruebas 2 y 3) | **resuelto 2026-12-22 (BUG-675, C# `a8e0146`):** el aviso de audiencia fallaba al cancelar una espera ya cerrada cuando muchas entraban a la vez; en el MSI fueron 7 de 5.000 | corta (investigar) | no |
 
 ## Configuracion (hecha en el montaje; pasar a `deploy.sh`)
 

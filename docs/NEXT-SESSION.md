@@ -10,6 +10,36 @@
 
 ---
 
+## 2026-12-22 (sesion 89): C3 medida en el MSI, C11 cerrada, prototipo de C13 medido y los dos runners rojos
+
+- **Decisiones (Kamilo):** ninguna nueva del proyecto. El MSI quedo con 20 GB (un modulo de 16 mas el de 4; Ubuntu ve 17, los dos
+  a 2667); el Ryzen 7 5700G queda para mas adelante. Todas las cifras del MSI anteriores a hoy son con 4 GB: no se comparan.
+- **Hecho:** C# `a8e0146`; web `d9b8925`. Fase 6 en 257/284.
+  - C3 (BUG-666, cerrado): 1.000 votos a la vez en el MSI con 1.000 conectados, tres rafagas: antes 448, 898 y 191 guardados;
+    despues 1.000, 1.000 y 1.000, cero errores.
+  - C11 (BUG-675, nuevo y resuelto): con miles entrando a la misma sesion a la vez, a unos pocos el hub les fallaba la entrada
+    (7 de 5.000 en el MSI). Prueba roja sin el arreglo.
+  - C13, prototipo solo en el hub y apagado (`Chat:AgruparMs`): sala de 5.000 en el MSI, atraso p95 a 25, 50 y 100 mensajes por
+    segundo de 8,3 s, 65 s y 95 s a 0,55 s, 0,57 s y 0,6 s; envios de ~89.000 a ~8.400 por segundo. La causa del atraso es el freno
+    de 20 mensajes por segundo por sala heredado de Node. **La mejora justifica tocar webapp, Mission Control y app.**
+  - Runners rojos de la sesion 88: la Ayuda era la prueba de topes, que contaba lo del evento segun el instante (BUG-676,
+    resuelto: ahora cuenta solo lo de la persona); `DosWorkersTest` no se repite en local, conteo 1 (BUG-677, abierto) y la
+    prueba ya dice que anoto Hangfire.
+  - Como repetir las medidas: `infra/mediciones/trabajo-por-persona-2026-12-22/` (`votos-msi.sh` y `chat-msi.sh`, desde este
+    equipo contra el MSI).
+- **Pruebas:** C# sin base 610 (488 se saltan); con base, tiempo real y los dos Workers 80 de 80 (el chat tres veces, 14 de 14).
+  Webapp: la e2e del recorrido contra C# 3 de 3 con los topes nuevos, y su control rojo. Vitest no se corrio (solo cambio la
+  e2e). **Runners al cerrar: C# 51247219561 corriendo (minuto 56, ya paso las pruebas con base); Ayuda 51253831570 corriendo y
+  CI 51253831582 en fila.**
+- **Despliegue:** nada nuevo (`Chat:AgruparMs` no se prende en ningun servidor: es un prototipo). Sigue lo de la sesion 88.
+- **No se hizo:** el QR en el emulador o el telefono; C2, C4, C5, C8 y C6. Quedaron 3 lineas de error sin mirar en el registro
+  de la Api de la corrida del chat agrupado en el MSI.
+- **Sigue:** (1) el resultado de los tres runners; (2) C13 completo: proponer a Kamilo el cambio en webapp, Mission Control y
+  app (toca lo que ve la persona), y quitar el freno de 50 ms; (3) C2; (4) el QR; (5) C4, C5, C8 y C6. Anotado para la fase 6:
+  "lo mio" de Inicio sale en 3 o 4 pedidos (BUG-676).
+
+---
+
 ## 2026-12-21 (sesion 88): trabajo por persona (fase 6 nueva en el roadmap), C3 y C10
 
 - **Decisiones (Kamilo, en `decisiones.md` y el roadmap):** el objetivo es bajar el trabajo por persona, no "pasar 5.000" (fase 6
